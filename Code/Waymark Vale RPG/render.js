@@ -2700,11 +2700,7 @@ const WEAPON_LOOKS = { quarterstaff: "staff", greataxe: "axe", handaxe: "axe", i
 
 function lookFromPlayer() {
   const look = heroLookBase(player);
-  look.shield = getEquippedItem("shield");
-  look.armorType = getEquippedItem("armor")?.armorType || null;
-  const weapon = getEquippedItem("weapon");
-  look.weapon = weapon ? WEAPON_LOOKS[weapon.id] || "sword" : "none";
-  return look;
+  return dressInGear(look);
 }
 
 function lookFromRecord(record) {

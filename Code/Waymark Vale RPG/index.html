@@ -74,6 +74,9 @@
     <script defer src="comfort.js"></script>
     <script defer src="partylife.js"></script>
     <script defer src="presets.js"></script>
+    <script defer src="armory.js"></script>
+    <script defer src="gearart.js"></script>
+    <script defer src="packui.js"></script>
     <script defer src="testarea.js"></script>
     <script defer src="devconsole.js"></script>
   </head>
@@ -161,16 +164,7 @@
         </div>
         <button id="toggleKitButton" type="button" title="Toggle kit" aria-label="Toggle kit">&times;</button>
       </header>
-      <section class="kit-summary" aria-label="Carry summary">
-        <span>Load <strong id="carryWeight">0</strong></span>
-        <span>Value <strong id="carryValue">0</strong> g</span>
-        <span>Potions <strong id="potionCount">0</strong></span>
-      </section>
-      <section id="equipmentGrid" class="equipment-grid" aria-label="Equipped items"></section>
-      <section class="inventory-wrap" aria-label="Inventory">
-        <span>Inventory</span>
-        <div id="inventoryList" class="inventory-list"></div>
-      </section>
+      <div id="kitBody" class="kit-body"></div>
     </aside>
 
     <aside class="hud world-panel" aria-label="Settlement state">

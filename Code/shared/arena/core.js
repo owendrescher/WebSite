@@ -91,6 +91,7 @@
   /** Four roles per team, as on the MLB board: text that reads on dark, a fill, a deep fill and a trim. */
   A.palette = (abbr, color = "444444", alternate = "999999") => {
     const [main, trim] = A.sport.colors[abbr] || [color, alternate];
+    if (window.OTSpirit) return OTSpirit.palette(main, trim);
     let text = light(main) < 0.02 && light(trim) > 0.12 ? trim : main;
     for (let turn = 0; light(text) < 0.3 && turn < 12; turn++) text = mix(text, "ffffff", 0.16);
     let fill = main;

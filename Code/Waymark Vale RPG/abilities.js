@@ -85,6 +85,7 @@ function martialArtsDie() {
 // [count, sides, flat]. An unarmed strike without training is a flat 1.
 function weaponDice(weapon, style = "melee") {
   if (shillelaghWeapon(weapon, style)) return [1, 8, weapon.damage?.[2] || 0];
+  if (weapon?.versatile && style !== "ranged" && offHandFree()) return [weapon.versatile[0], weapon.versatile[1], weapon.damage[2] || 0];
   if (weapon?.damage) return weapon.damage;
   return player.classId === "monk" ? [1, martialArtsDie(), 0] : [1, 1, 0];
 }
@@ -163,7 +164,7 @@ function attackPreview(target, style) {
   const weapon = style === "ranged" ? heroRangedWeapon() : getEquippedItem("weapon");
   const edges = heroAttackEdges(target, style, weapon);
   const bonus = weaponAttackBonus(weapon, style);
-  const dice = weaponDice(weapon);
+  const dice = weaponDice(weapon, style);
   const flat = (dice[2] || 0) + abilityMod(weaponAttackAbility(weapon, style));
   return {
     name: weapon?.name || "Unarmed Strike",
@@ -203,8 +204,10 @@ function weaponDamageSpec(weapon, ability, style, target, crit, hadAdv) {
 // One weapon attack. `reaction` attacks (opportunity attacks) cost nothing else.
 async function heroWeaponAttack(target, style, options = {}) {
   const c = combatState;
-  const weapon = style === "ranged" ? heroRangedWeapon() : getEquippedItem("weapon");
+  const weapon = options.offhand ? getEquippedItem("shield") : style === "ranged" ? heroRangedWeapon() : getEquippedItem("weapon");
   if (!options.reaction) spendAttack();
+  const shot = style === "ranged" ? spendAmmo(weapon) : null;
+  gearAttack = { weapon, style, offhand: !!options.offhand, shot };
   const ability = weaponAttackAbility(weapon, style);
   const label = weapon?.name || "Unarmed Strike";
   const edges = heroAttackEdges(target, style, weapon);
@@ -215,7 +218,7 @@ async function heroWeaponAttack(target, style, options = {}) {
   else await lungeAt(c.heroF, targetF, 13);
   const boost = heroAttackBonusFromStatuses("weapon");
   const boostDice = rollStatusDice(boost.dice);
-  const result = rollD20(ability, foeEffectiveAc(target), options.reaction ? `Opportunity Attack: ${label}` : label, {
+  const result = rollD20(ability, foeEffectiveAc(target), options.offhand ? `Off Hand: ${label}` : options.reaction ? `Opportunity Attack: ${label}` : label, {
     attack: true,
     bonus: boost.bonus + boostDice.total,
     proficient: weaponIsProficient(weapon) || (player.magic?.pactBoon === "blade" && player.classId === "warlock"),
@@ -226,7 +229,7 @@ async function heroWeaponAttack(target, style, options = {}) {
     c.edge = null;
     c.edgeTarget = null;
   }
-  if (style === "ranged") await launchProjectile(c.heroF, targetF, { kind: weapon.improvised || /sling/.test(weapon.baseId || weapon.id) ? "stone" : "arrow", hit: result.success });
+  if (style === "ranged") await launchProjectile(c.heroF, targetF, { kind: weapon.improvised || /sling/.test(weapon.baseId || weapon.id) ? "stone" : "arrow", hit: result.success, tip: shot?.elem ? DAMAGE_COLORS[shot.elem.type] : weapon.elem && itemActive(weapon) ? DAMAGE_COLORS[weapon.elem.type] : null });
   await combatWait(0.42);
   if (!result.success) {
     combatSound("miss");
@@ -245,9 +248,13 @@ async function heroWeaponAttack(target, style, options = {}) {
     if (smite) spec.groups.push(smite);
   }
   const roll = await rollDamageTray(spec);
-  await hurtFoe(target, roll.total, { crit, label });
+  const typed = typedWeaponDamage(target, spec, roll, weapon, shot);
+  gearHitFx(target, weapon, shot, crit);
+  if (typed.total > 0) await hurtFoe(target, typed.total, { crit, label });
+  else fxFloat("Immune", "#d8d2c0", target.x, target.y - 72, 14);
   wakeOnDamage(target);
-  appendCombatLog(`${crit ? "Critical! " : ""}${label} hits ${target.kind} for ${roll.total}${roll.extras}.`);
+  appendCombatLog(`${crit ? "Critical! " : ""}${label} hits ${target.kind} for ${typed.total}${roll.extras}${typed.note}.`);
+  await gearAfterHit(target, weapon, shot, typed.total);
   for (const after of extras.after) await after.run(makeSpellContext({ spell: SPELLS[after.status.data?.spellId] || { id: "rider", name: after.status.name, fx: {} }, ability: spellAbility() || "cha" }, 1), target, after.status);
 }
 

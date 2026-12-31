@@ -191,7 +191,7 @@ function renderCreator() {
         <aside class="creator-preview">
           <canvas id="creatorCanvas" width="360" height="400"></canvas>
           <div class="pill-row facing-row">${[["down", "Front"], ["left", "Left"], ["up", "Back"], ["right", "Right"]].map(([id, label]) => `<button type="button" class="pill ${(creator.facing || "down") === id ? "on" : ""}" data-facing="${id}">${label}</button>`).join("")}</div>
-          ${step === "identity" ? `<div class="pill-row facing-row"><button type="button" class="pill ${creator.closeUp ? "on" : ""}" data-act="closeup">Close-up</button><button type="button" class="pill ${creator.hideGear ? "" : "on"}" data-act="gear">Gear</button></div>` : ""}
+          ${step === "identity" ? `<div class="pill-row facing-row"><button type="button" class="pill ${creator.closeUp ? "on" : ""}" data-act="closeup">Close-up</button><button type="button" class="pill ${creator.hideGear ? "" : "on"}" data-act="gear">Gear</button>${creator.draft.look.headwear === "none" ? "" : `<button type="button" class="pill ${creator.hideHat ? "" : "on"}" data-act="hat">Headwear</button>`}</div>` : ""}
           <div id="creatorSummary">${creatorSummary(draft)}</div>
         </aside>
       </div>
@@ -236,6 +236,7 @@ function drawCreatorPreview() {
     look.shield = null;
     look.weapon = "none";
   }
+  if (creator.hideHat && creator.step === "identity") look.headwear = "none";
   const facing = creator.facing || "down";
   if (creator.closeUp && creator.step === "identity") {
     // Head and shoulders, filling the frame.
@@ -380,6 +381,9 @@ function lookSections(draft, tab) {
   const racial = RACIAL_OPTIONS[draft.raceId];
   const colors = (key, label, swatches) => ({ type: "colors", key, label, swatches });
   const options = (key, label, list, mode = "bust", facing = "down") => ({ type: "options", key, label, list, mode, facing });
+  // Offered only while there's something on one side to choose for.
+  const side = (key, label) => ({ type: "side", key, label });
+  const { look } = draft;
   const sections = {
     body: [
       colors("skin", plan.scales ? "Scales" : "Skin", skinSwatchesFor(draft.raceId, draft.subraceId)),
@@ -392,12 +396,15 @@ function lookSections(draft, tab) {
       colors("eyes", "Eye Color", LOOK_COLORS.eyes),
       options("brows", "Eyebrows", LOOK_OPTIONS.brows, "face"),
       options("marks", "Markings", LOOK_OPTIONS.marks, "face"),
+      (SIDED_MARKS.includes(look.marks) || look.brows === "scarred") && side("markSide", SIDED_MARKS.includes(look.marks) ? "Marking Side" : "Split Brow Side"),
       options("accessory", "Accessory", LOOK_OPTIONS.accessory, "bust"),
+      SIDED_ACCESSORIES.includes(look.accessory) && side("accessorySide", `${LOOK_OPTIONS.accessory.find(([id]) => id === look.accessory)[1]} Side`),
       !plan.noHair && options("facial", "Facial Hair", LOOK_OPTIONS.facial, "bust"),
     ],
     hair: [
       !plan.noHair && colors("hair", "Hair Color", LOOK_COLORS.hair),
       !plan.noHair && options("hairStyle", "Hair Style", LOOK_OPTIONS.hairStyle, "bust"),
+      !plan.noHair && SIDED_HAIR.includes(look.hairStyle) && side("hairSide", "Hair Falls To"),
       options("headwear", "Headwear", LOOK_OPTIONS.headwear, "bust"),
     ],
     outfit: [
@@ -408,9 +415,11 @@ function lookSections(draft, tab) {
     ],
     gear: [
       options("cloak", "Cloak", LOOK_OPTIONS.cloak, "body", "right"),
+      look.cloak === "cape" && side("capeSide", "Cape Side"),
       colors("cape", "Cloak Color", LOOK_COLORS.outfit),
       options("boots", "Footwear", LOOK_OPTIONS.boots, "feet"),
       options("gloves", "Gloves", LOOK_OPTIONS.gloves, "hands"),
+      side("hand", "Weapon Hand"),
     ],
   };
   return sections[tab].filter(Boolean);
@@ -426,6 +435,12 @@ function lookSectionHtml(look, section) {
       <div class="swatch-row">${section.swatches.map((color) => `<button type="button" class="swatch ${color === value ? "on" : ""}" style="--c:${color}" data-look-key="${section.key}" data-look-value="${color}" title="${color}" aria-label="${section.label} ${color}"></button>`).join("")}
         <label class="swatch custom ${known ? "" : "on"}" style="--c:${value}" title="Pick any color"><input type="color" data-look="${section.key}" value="${value}" aria-label="Custom ${section.label}"></label>
       </div>
+    </section>`;
+  }
+  if (section.type === "side") {
+    return `<section class="look-section">
+      <header><h3>${section.label}</h3><span class="look-current">the hero's own left or right</span></header>
+      <div class="pill-row">${[["left", "Left"], ["right", "Right"]].map(([id, label]) => `<button type="button" class="pill ${current === id ? "on" : ""}" aria-pressed="${current === id}" data-look-key="${section.key}" data-look-value="${id}">${label}</button>`).join("")}</div>
     </section>`;
   }
   const index = section.list.findIndex(([id]) => id === current);
@@ -466,6 +481,8 @@ function thumbLook(key, value) {
   look.armorType = null;
   look.shield = null;
   look.weapon = "none";
+  // Nothing on their head to hide what's being chosen.
+  if (["hairStyle", "racial", "headShape", "brows", "marks", "accessory", "facial"].includes(key)) look.headwear = "none";
   return look;
 }
 
@@ -510,6 +527,15 @@ function cycleLook(key, dir) {
   draft.look[key] = list[(index + dir + list.length) % list.length][0];
 }
 
+// Turns the preview round if what was just picked is on the side that's hidden.
+function turnToShow(look, key) {
+  const facing = creator.facing || "down";
+  if (facing === "down") return;
+  const face = ["eyes", "brows", "marks", "markSide", "accessory", "accessorySide", "facial"].includes(key);
+  const side = { marks: SIDED_MARKS.includes(look.marks) && look.markSide, markSide: look.markSide, accessory: SIDED_ACCESSORIES.includes(look.accessory) && look.accessorySide, accessorySide: look.accessorySide, hairSide: look.hairSide, capeSide: look.capeSide }[key];
+  if (facing === "up" ? face : side && side !== facing) creator.facing = "down";
+}
+
 function shuffleLookTab(tab) {
   const draft = creator.draft;
   const fresh = randomLookFor(draft.raceId, draft.subraceId);
@@ -532,8 +558,17 @@ function creatorReviewStep(draft) {
     <h3>Skill Proficiencies</h3><p class="note">${skills.map((key) => `${SKILLS[key].name}${draft.expertise.includes(key) ? " (Expertise)" : ""}`).join(", ") || "None"}</p>`;
 }
 
+// How this race, subrace and ancestry look before anyone changes anything.
+function usualLook(draft) {
+  const look = defaultLook(draft.raceId, draft.subraceId);
+  if (draft.raceId === "dragonborn" && draft.look.skin !== look.skin) look.skin = look.hair = DRACONIC_ANCESTRIES[draft.draconic]?.color || look.skin;
+  return look;
+}
+
 function setRace(draft, raceId) {
+  if (raceId === draft.raceId) return;
   const race = RACES[raceId];
+  const before = { look: draft.look, usual: usualLook(draft), noHair: PERSON_PLANS[draft.raceId].noHair };
   draft.raceId = raceId;
   draft.subraceId = race.subraces ? Object.keys(race.subraces)[0] : null;
   draft.bonusChoices = [];
@@ -541,6 +576,17 @@ function setRace(draft, raceId) {
   const fresh = defaultLook(raceId, draft.subraceId);
   const old = draft.look;
   draft.look = { ...fresh, cape: old.cape, headwear: old.headwear, build: old.build, height: old.height, gloves: old.gloves, cloak: old.cloak, outfitTrim: old.outfitTrim, pants: old.pants };
+  // Whatever you'd changed from the old race's usual look comes with you. Hair waits for you
+  // while you try a race that has none.
+  const hair = ["hairStyle", "facial", "hair"];
+  const noHair = PERSON_PLANS[raceId].noHair;
+  if (noHair && !before.noHair && creator) creator.keptHair = Object.fromEntries(hair.filter((key) => old[key] !== before.usual[key]).map((key) => [key, old[key]]));
+  for (const key of Object.keys(fresh)) {
+    if (key === "racial" || old[key] === before.usual[key] || (hair.includes(key) && (noHair || before.noHair))) continue;
+    if (key === "skin" && !skinSwatchesFor(raceId, draft.subraceId).includes(String(old.skin).toLowerCase())) continue;
+    draft.look[key] = old[key];
+  }
+  if (!noHair && before.noHair && creator?.keptHair) Object.assign(draft.look, creator.keptHair);
   pruneSkills(draft);
 }
 
@@ -579,6 +625,8 @@ function assignForClass(draft, values) {
 function randomizeDraft() {
   const draft = creator.draft;
   setRace(draft, randomFrom(Object.keys(RACES)));
+  draft.bonusChoices = [];
+  draft.raceSkills = [];
   if (RACES[draft.raceId].subraces) draft.subraceId = randomFrom(Object.keys(RACES[draft.raceId].subraces));
   draft.look = randomLookFor(draft.raceId, draft.subraceId);
   draft.draconic = randomFrom(Object.keys(DRACONIC_ANCESTRIES));
@@ -636,18 +684,18 @@ function handleCreatorClick(event) {
   if (data.step) creator.step = data.step;
   else if (data.race) setRace(draft, data.race);
   else if (data.subrace) {
+    const usual = usualLook(draft);
     draft.subraceId = data.subrace;
     draft.bonusChoices = [];
     draft.raceSkills = [];
-    const sub = RACES[draft.raceId].subraces[data.subrace];
-    if (sub.skin) draft.look.skin = sub.skin;
-    else draft.look.skin = RACES[draft.raceId].skin;
-    if (sub.hair) draft.look.hair = sub.hair;
-    else draft.look.hair = RACES[draft.raceId].hair;
+    // Colors you picked yourself stay.
+    const fresh = defaultLook(draft.raceId, data.subrace);
+    for (const key of ["skin", "hair"]) if (draft.look[key] === usual[key]) draft.look[key] = fresh[key];
     pruneSkills(draft);
   } else if (data.draconic) {
+    const own = draft.look.skin !== usualLook(draft).skin;
     draft.draconic = data.draconic;
-    draft.look.skin = DRACONIC_ANCESTRIES[data.draconic].color;
+    if (!own) draft.look.skin = DRACONIC_ANCESTRIES[data.draconic].color;
     draft.look.hair = DRACONIC_ANCESTRIES[data.draconic].color;
   } else if (data.bonus) toggleInList(draft.bonusChoices, data.bonus, racialChoiceCount(draft));
   else if (data.class) {
@@ -673,7 +721,11 @@ function handleCreatorClick(event) {
   } else if (data.classSkill) toggleInList(draft.classSkills, data.classSkill, CLASSES[draft.classId].skillCount);
   else if (data.raceSkill) toggleInList(draft.raceSkills, data.raceSkill, racialSkillChoiceCount(draft));
   else if (data.expertise) toggleInList(draft.expertise, data.expertise, CLASSES[draft.classId].expertiseAt1 || 0);
-  else if (data.lookKey) draft.look[data.lookKey] = data.lookValue;
+  else if (data.lookKey) {
+    draft.look[data.lookKey] = data.lookValue;
+    if (data.lookKey === "headwear") creator.hideHat = false;
+    turnToShow(draft.look, data.lookKey);
+  }
   else if (data.lookTab) {
     creator.lookTab = data.lookTab;
     creator.closeUp = CLOSE_UP_TABS.includes(data.lookTab);
@@ -683,6 +735,7 @@ function handleCreatorClick(event) {
   else if (data.facing) creator.facing = data.facing;
   else if (data.act === "closeup") creator.closeUp = !creator.closeUp;
   else if (data.act === "gear") creator.hideGear = !creator.hideGear;
+  else if (data.act === "hat") creator.hideHat = !creator.hideHat;
   else if (data.act === "next") creator.step = CREATOR_STEPS[Math.min(stepIndex + 1, CREATOR_STEPS.length - 1)][0];
   else if (data.act === "back") creator.step = CREATOR_STEPS[Math.max(stepIndex - 1, 0)][0];
   else if (data.act === "reroll") {
@@ -799,7 +852,7 @@ function renderSheet() {
       <i></i><b>${modSign(skillModifier(key))}</b><span>${SKILLS[key].name} <small>${SKILLS[key].ability.toUpperCase()}</small></span><em>${whereParts.join("; ")}</em>
     </button>`;
   }).join("");
-  const encumbered = totalCarryWeight() > carryCapacity();
+  const load = loadState();
   root.innerHTML = `
     <div class="sheet">
       <header class="sheet-head">
@@ -830,7 +883,8 @@ function renderSheet() {
           ${spellAbility() ? `<h3>Spellcasting</h3><p class="sheet-line">${ABILITIES.find((entry) => entry.key === spellAbility()).name} · Save DC ${spellSaveDc()} · Attack ${modSign(spellAttackBonus())}${slotsMax ? ` · Slots ${classOf().slotTable === "pact" ? player.res.pact : totalSlotsLeft()}/${slotsMax}` : ""}${player.concentration ? ` · ◎ ${escapeHtml(player.concentration.name)}` : ""}</p><button type="button" class="sheet-spellbook" data-sheet="spellbook">Open Spellbook (B)${magicChoicesPending() ? ` · ${magicChoicesPending()} to choose` : ""}</button>` : ""}
           ${(player.activeSpells || []).length ? `<h3>Active Magic</h3><ul class="trait-list">${player.activeSpells.map((entry) => `<li><b>${escapeHtml(entry.name)}</b> · ${minutesText(entry.endsAt - worldMinutes())} left</li>`).join("")}</ul>` : ""}
           <h3>Carrying</h3>
-          <p class="sheet-line ${encumbered ? "warn" : ""}">${totalCarryWeight().toFixed(1)} / ${carryCapacity()} lb${encumbered ? " · Encumbered: −10 ft speed" : ""}</p>
+          <p class="sheet-line ${load.level ? "warn" : ""}">${load.weight.toFixed(1)} / ${load.cap} lb · ${load.name}. ${load.text}</p>
+          <p class="sheet-line">Encumbered past ${Math.round(load.at[0])} lb, heavily past ${Math.round(load.at[1])} lb. ${stowedStacks().length} of ${packSlots()} slots used.</p>
           <h3>Languages</h3>
           <p class="sheet-line">${race.languages.join(", ")}</p>
         </section>

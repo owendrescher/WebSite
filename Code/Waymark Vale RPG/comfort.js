@@ -661,6 +661,8 @@ function compareWithEquipped(item) {
     ["1, 2, 3, 4", "Perceive, Investigate, Attack, Rest"],
     ["H", "Heal with what you're carrying"],
     ["I, C, B, J, M", "Kit, sheet, spells, journal, map"],
+    ["X", "Swap between your two weapon sets"],
+    ["6, 7, 8, 9", "Use what's on your belt"],
     ["G, + and \u2212", "Tile grid, zoom"],
     ["Esc", "Close what's open"],
     ["In a fight", "Move with W A S D, Space to attack, Tab for the next target, E to end your turn"],

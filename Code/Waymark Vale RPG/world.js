@@ -1451,6 +1451,7 @@ function saveGame() {
     restEpoch: player.restEpoch || 0,
     inventory: player.inventory,
     equipment: player.equipment,
+    gear: player.gear || null,
     itemUidCounter,
     quests: activeQuests.map((quest) => ({ id: quest.id, marker: quest.marker, templateId: quest.template.id, reward: quest.template.reward, xp: quest.template.xp, x: quest.x, y: quest.y, completed: quest.completed, boardKey: quest.boardKey })),
     questsDone: [...completedQuestIds],
@@ -1516,6 +1517,7 @@ function applySave(data) {
   player.restEpoch = data.restEpoch || 0;
   player.inventory = data.inventory || [];
   player.equipment = data.equipment || player.equipment;
+  player.gear = data.gear || null;
   itemUidCounter = data.itemUidCounter || itemUidCounter;
   worldClock = data.clock ?? worldClock;
   worldMemory = { ...freshWorldMemory(), ...(data.memory || {}) };

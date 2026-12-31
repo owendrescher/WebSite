@@ -8,6 +8,7 @@ const read = () => { try { return new Set(JSON.parse(localStorage.getItem(KEEP) 
 
 let quotes = [], people = {}, kept = read(), shown = PAGE, found = [];
 const at = { craft: "", tag: "", person: "" };
+const craftOf = (quote) => quote.g || people[quote.p].g;
 const bare = (name) => name.replace(/ \([^)]*\)$/, "");
 
 function face(name, big) {
@@ -24,7 +25,7 @@ function slip(quote) {
   const who = el("button", { type: "button", className: "who" }, face(quote.p), el("span", {}, el("b", { textContent: bare(quote.p) }), el("small", { textContent: person.d || person.g })));
   who.addEventListener("click", () => showPerson(quote.p, true));
   const source = el("span", {}, `${quote.w}${quote.y && !quote.w.includes(quote.y) ? ` (${quote.y})` : ""}. `,
-    el("a", { href: quote.u, target: "_blank", rel: "noopener", textContent: quote.v === 1 ? "Checked against the text" : "Source given on Wikiquote" }));
+    el("a", { href: quote.u, target: "_blank", rel: "noopener", textContent: quote.v === 1 ? "Checked against the text" : quote.v === 3 ? `Found in ${quote.b}` : "Source given on Wikiquote" }));
   if (quote.s) source.append(", ", el("a", { href: quote.s, target: "_blank", rel: "noopener", textContent: "original" }));
   const keep = el("button", { type: "button", textContent: "Keep" });
   const mark = () => { const on = kept.has(quote.q); keep.setAttribute("aria-pressed", on); keep.textContent = on ? "Kept" : "Keep"; };
@@ -53,7 +54,7 @@ function draw(keepPlace) {
   const words = plain($("search").value.trim()).split(/\s+/).filter(Boolean);
   const topic = $("topic").value, [from, to] = $("era").value.split("-").map(Number);
   const only = $("saved").getAttribute("aria-pressed") === "true";
-  found = mix(quotes.filter((quote) => (!at.craft || people[quote.p].g === at.craft) && (!at.tag || people[quote.p].t.includes(at.tag)) && (!at.person || quote.p === at.person)
+  found = mix(quotes.filter((quote) => (!at.craft || craftOf(quote) === at.craft) && (!at.tag || people[quote.p].t.includes(at.tag)) && (!at.person || quote.p === at.person)
     && (!topic || quote.t.includes(topic)) && (!to || (quote.y && quote.y >= from && quote.y <= to)) && (!only || kept.has(quote.q)) && words.every((word) => quote.find.includes(word))));
   if (!keepPlace) { shown = PAGE; document.querySelector("main").scrollTop = 0; }
   const speakers = new Set(found.map((quote) => quote.p)).size;
@@ -107,11 +108,11 @@ function showPerson(name, open) {
   history.replaceState(null, "", `#${encodeURIComponent(name)}`);
 }
 
-fetch("craft.json?v=1").then((reply) => reply.json()).then((data) => {
+fetch("craft.json?v=2").then((reply) => reply.json()).then((data) => {
   ({ quotes, people } = data);
-  for (const quote of quotes) { const person = people[quote.p]; quote.find = plain([quote.p, quote.q, quote.w, person.g, person.t.join(" "), person.d].join(" ")); }
+  for (const quote of quotes) { const person = people[quote.p]; quote.find = plain([quote.p, quote.q, quote.w, craftOf(quote), person.g, person.t.join(" "), person.d].join(" ")); }
   const count = (list) => list.reduce((map, one) => map.set(one, (map.get(one) || 0) + 1), new Map());
-  const crafts = [...count(quotes.map((quote) => people[quote.p].g))].sort((a, b) => a[0].localeCompare(b[0]));
+  const crafts = [...count(quotes.map(craftOf))].sort((a, b) => a[0].localeCompare(b[0]));
   $("crafts").append(...[["", quotes.length], ...crafts].map(([craft, n]) => {
     const button = el("button", { type: "button" }, craft || "Everything", el("span", { textContent: n }));
     button.dataset.craft = craft;

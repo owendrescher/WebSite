@@ -290,7 +290,7 @@ function opportunityThreats(mover, from, to) {
   if (disengaged) return [];
   return combatState.fighters.filter((fighter) => fighterAlive(fighter) && sideOf(fighter) !== sideOf(mover)
     && fighter.reaction && !fighter.surprised && canReact(fighter.ent) && !fighter.ent.noAttack
-    && tileGap(fighterTile(fighter), from) <= 1 && tileGap(fighterTile(fighter), to) > 1);
+    && tileGap(fighterTile(fighter), from) <= (fighter.hero ? heroReach() : 1) && tileGap(fighterTile(fighter), to) > (fighter.hero ? heroReach() : 1));
 }
 
 // Squares caught by a cone or a line breathed or cast toward (tx, ty).
@@ -442,7 +442,7 @@ function launchProjectile(from, to, options = {}) {
   if (!c || !from || !to) return Promise.resolve();
   const proj = {
     x0: from.ent.x, y0: from.ent.y - 22, x1: to.ent.x + (options.hit === false ? (Math.random() - 0.5) * 34 : 0), y1: to.ent.y - 20 + (options.hit === false ? (Math.random() - 0.5) * 24 : 0),
-    p: 0, kind: options.kind || "arrow", style: options.style || null, color: options.color || "#e8dcc0", glow: options.glow || "#ffffff", curve: options.curve || 0,
+    p: 0, kind: options.kind || "arrow", style: options.style || null, color: options.color || "#e8dcc0", glow: options.glow || "#ffffff", tip: options.tip || null, curve: options.curve || 0,
   };
   c.projectiles.push(proj);
   const distance = Math.hypot(proj.x1 - proj.x0, proj.y1 - proj.y0);
@@ -1167,7 +1167,7 @@ function cunningCost() {
 }
 
 function heroMeleeTargets() {
-  return aliveFoeFighters().filter((fighter) => fighterGap(fighter, combatState.heroF) <= 1).map((fighter) => fighter.ent);
+  return aliveFoeFighters().filter(heroInReach).map((fighter) => fighter.ent);
 }
 
 function heroRangedTargets(maxFeet) {
@@ -1280,12 +1280,12 @@ function heroSmartAttack(foe) {
     return;
   }
   const gap = fighterGap(c.heroF, target);
-  if (gap <= 1) {
+  if (heroInReach(target)) {
     heroAct(() => heroWeaponAttack(foe, "melee"));
     return;
   }
   const range = weaponRange(heroRangedWeapon());
-  const canShoot = !!range && gap * GRID_FEET <= range[1] && fightersSee(c.heroF, target);
+  const canShoot = !rangedBlocked() && !!range && gap * GRID_FEET <= range[1] && fightersSee(c.heroF, target);
   if (canShoot && getEquippedItem("ranged")) {
     heroAct(() => heroWeaponAttack(foe, "ranged"));
     return;
@@ -1309,7 +1309,9 @@ function approachSquare(mover, target, budget) {
   const field = pathField(mover, budget);
   const t = fighterTile(target);
   let best = null;
-  for (const [dx, dy] of COMBAT_DIRS) {
+  const reach = mover.hero ? heroReach() : 1;
+  const around = reach > 1 ? reachSquares(reach) : COMBAT_DIRS;
+  for (const [dx, dy] of around) {
     const tx = t.tx + dx;
     const ty = t.ty + dy;
     if (!canStopAt(field, tx, ty)) continue;
@@ -1329,7 +1331,7 @@ function heroActionList() {
   const attackNote = eco.attacksLeft > 0 ? `Extra Attack: ${eco.attacksLeft} left` : "";
   list.push({
     id: "melee", icon: "⚔", label: melee?.name || "Unarmed Strike", cost: attackCost,
-    detail: `Melee, 5 ft · ${diceText(...weaponDice(melee).slice(0, 2))}${modText(weaponDice(melee)[2] + abilityMod(weaponAttackAbility(melee, "melee")))}${attackNote ? ` · ${attackNote}` : ""}`,
+    detail: `Melee, ${heroReach() * GRID_FEET} ft · ${diceText(...weaponDice(melee).slice(0, 2))}${modText(weaponDice(melee)[2] + abilityMod(weaponAttackAbility(melee, "melee")))}${attackNote ? ` · ${attackNote}` : ""}`,
     blocked: !canAttack() ? "No attacks left this turn." : "",
     run: () => setCombatMode({ kind: "melee" }),
   });
@@ -1338,7 +1340,7 @@ function heroActionList() {
     list.push({
       id: "ranged", icon: "➶", label: ranged === melee ? `Throw ${ranged.name}` : ranged.name, cost: attackCost,
       detail: `Ranged ${range[0]}/${range[1]} ft · ${diceText(ranged.damage[0], ranged.damage[1])}${modText((ranged.damage[2] || 0) + abilityMod(weaponAttackAbility(ranged, "ranged")))} · Disadvantage beyond ${range[0]} ft, or with an enemy within 5 ft`,
-      blocked: !canAttack() ? "No attacks left this turn." : "",
+      blocked: !canAttack() ? "No attacks left this turn." : rangedBlocked(), count: ammoLeftFor(ranged),
       run: () => setCombatMode({ kind: "ranged" }),
     });
   }
@@ -1364,8 +1366,7 @@ function heroActionList() {
   list.push({ id: "hide", icon: "◐", label: "Hide", cost: cunning, detail: "Stealth check. If they lose you, your next attack has advantage and theirs have disadvantage.", blocked: c.heroHidden ? "Already hidden." : heroIsEngaged() ? "Not with an enemy right beside you." : !canPay(cunning) ? "Nothing left to spend." : "", run: () => heroHide(cunning) });
   const potions = player.inventory.filter((item) => item.potion);
   list.push({ id: "potion", icon: "⚗", label: "Potion", cost: "action", count: potions.length, detail: "Drink a healing potion.", blocked: !potions.length ? "No potions left." : player.hp >= player.maxHp ? "You're unhurt." : !canPay("action") ? "No action left." : "", run: heroPotion });
-  const flasks = player.inventory.filter((item) => item.flask).length;
-  if (flasks) list.push({ id: "flask", icon: "✹", label: "Fire Flask", cost: "action", count: flasks, detail: "Throw up to 20 ft: 1d6 fire to the target and every foe beside it.", blocked: !canPay("action") ? "No action left." : "", run: () => setCombatMode({ kind: "flask" }) });
+  list.push(...gearActions());
   const escape = escapeReason();
   list.push({ id: "escape", icon: "⇥", label: "Escape", cost: "free", detail: "Leave the fight. You need to be at the edge of the field, or 30 ft from every foe.", blocked: escape, run: heroEscape });
   return list;
@@ -1397,7 +1398,7 @@ function setCombatMode(mode) {
     const range = weaponRange(heroRangedWeapon());
     c.status = `Choose a target. Up to ${range[0]} ft is a normal shot; ${range[0]}–${range[1]} ft has disadvantage.${heroIsEngaged() ? " So does shooting with an enemy beside you: step away first." : ""}`;
   } else if (c.mode?.kind === "flask") {
-    c.status = "Choose a foe within 20 ft to throw at.";
+    c.status = `${c.mode.item.name}: choose a foe within ${c.mode.item.zap.range} ft.`;
   } else if (c.mode?.kind === "spell" || c.mode?.kind === "sustain") {
     c.status = spellModeStatus(c.mode);
   } else if (c.mode?.kind === "ability") {
@@ -2004,7 +2005,7 @@ function renderActionButtons() {
     const button = document.createElement("button");
     button.type = "button";
     button.className = `combat-action cost-${entry.cost}${entry.kind ? ` ${entry.kind}` : ""}`;
-    const active = c.mode && ((c.mode.kind === entry.id) || (c.mode.kind === "ability" && c.mode.id === entry.id));
+    const active = c.mode && ((c.mode.kind === entry.id) || (c.mode.kind === "flask" && `use:${c.mode.id}` === entry.id) || (c.mode.kind === "ability" && c.mode.id === entry.id));
     button.classList.toggle("active", !!active);
     const key = hotkey <= 9 ? String(hotkey) : hotkey === 10 ? "0" : "";
     entry.key = key;
@@ -2179,12 +2180,12 @@ function combatTipText(at, foe) {
       const ok = gap <= mode.tactic.range && fightersSee(hero, foe);
       return `<b>${escapeHtml(mode.ability.name)}</b> → ${escapeHtml(foe.ent.kind)}<br>${ok ? `${gap} ft · click to cast` : gap > mode.tactic.range ? `Out of range (${gap} ft)` : "No line of sight"}`;
     }
-    if (mode?.kind === "flask") return `<b>Fire Flask</b> → ${escapeHtml(foe.ent.kind)}<br>${gap <= 20 ? "Click to throw" : `Too far (${gap} ft)`}`;
-    const style = mode?.kind === "ranged" || (gap > GRID_FEET && (getEquippedItem("ranged") || !approachSquare(hero, foe, heroMoveBudget())) && (!mode || mode.kind !== "melee")) ? "ranged" : "melee";
+    if (mode?.kind === "flask") return `<b>${escapeHtml(mode.item.name)}</b> → ${escapeHtml(foe.ent.kind)}<br>${gap <= mode.item.zap.range ? "Click to use it" : `Too far (${gap} ft)`}`;
+    const style = mode?.kind === "ranged" || (!heroInReach(foe) && (getEquippedItem("ranged") || !approachSquare(hero, foe, heroMoveBudget())) && (!mode || mode.kind !== "melee")) ? "ranged" : "melee";
     const p = attackPreview(foe.ent, style);
     if (!p) return "";
     let note = "";
-    if (style === "melee" && gap > GRID_FEET) {
+    if (style === "melee" && !heroInReach(foe)) {
       const spot = approachSquare(hero, foe, heroMoveBudget());
       note = spot ? `<br><small>Moves ${spot.cost} ft first</small>` : "<br><small>Out of reach this turn</small>";
     } else if (style === "ranged") {
@@ -2265,10 +2266,10 @@ function combatPointerDown(event) {
   }
   if (foe) {
     if (mode?.kind === "flask") {
-      if (fighterGap(c.heroF, foe) * GRID_FEET > 20) {
-        c.status = "Too far to throw: 20 ft at most.";
+      if (fighterGap(c.heroF, foe) * GRID_FEET > mode.item.zap.range) {
+        c.status = `Too far: ${mode.item.zap.range} ft at most.`;
         updateCombatPanel();
-      } else heroFlask(foe.ent);
+      } else heroZap(foe.ent, mode.item);
       return true;
     }
     if (mode?.kind === "ranged") {
@@ -2285,7 +2286,7 @@ function combatPointerDown(event) {
     }
     if (mode?.kind === "melee") {
       c.mode = null;
-      if (fighterGap(c.heroF, foe) <= 1) {
+      if (heroInReach(foe)) {
         c.enemy = foe.ent;
         heroAct(() => heroWeaponAttack(foe.ent, "melee"));
         return true;
@@ -2506,8 +2507,8 @@ function drawCombatGround(cam, now) {
       const range = weaponRange(heroRangedWeapon()) || [80, 320];
       rangeSquares = range[0] / GRID_FEET;
       longSquares = range[1] / GRID_FEET;
-    } else if (mode.kind === "flask") rangeSquares = 4;
-    else if (mode.kind === "melee") rangeSquares = 1;
+    } else if (mode.kind === "flask") rangeSquares = mode.item.zap.range / GRID_FEET;
+    else if (mode.kind === "melee") rangeSquares = heroReach();
     else if (mode.kind === "ability" && mode.tactic.target === "foe") rangeSquares = mode.tactic.range / GRID_FEET;
     if (rangeSquares) {
       for (let ty = b.y0; ty <= b.y1; ty += 1) for (let tx = b.x0; tx <= b.x1; tx += 1) {
@@ -2653,9 +2654,9 @@ function modeCanTarget(fighter) {
   const mode = c.mode;
   const gap = fighterGap(c.heroF, fighter);
   if (mode.kind === "spell" || mode.kind === "sustain") return spellModeCanTarget(fighter);
-  if (mode.kind === "melee") return gap <= 1 || !!approachSquare(c.heroF, fighter, heroMoveBudget());
+  if (mode.kind === "melee") return heroInReach(fighter) || !!approachSquare(c.heroF, fighter, heroMoveBudget());
   if (mode.kind === "ranged") return gap * GRID_FEET <= (weaponRange(heroRangedWeapon()) || [80, 320])[1] && fightersSee(c.heroF, fighter);
-  if (mode.kind === "flask") return gap * GRID_FEET <= 20;
+  if (mode.kind === "flask") return gap * GRID_FEET <= mode.item.zap.range;
   if (mode.kind === "ability" && mode.tactic.target === "foe") return gap * GRID_FEET <= mode.tactic.range && fightersSee(c.heroF, fighter);
   return false;
 }
@@ -2670,8 +2671,9 @@ function drawProjectile(proj, cam) {
   ctx.translate(x, y);
   ctx.rotate(angle);
   if (proj.kind === "arrow") {
+    if (proj.tip) fillCircle(8, 0, 8, colorWithAlpha(proj.tip, 0.45));
     strokeLine(-14, 0, 6, 0, "#5a3a22", 2);
-    fillPolygon("#d9d3bf", [6, -3], [12, 0], [6, 3]);
+    fillPolygon(proj.tip || "#d9d3bf", [6, -3], [12, 0], [6, 3]);
     strokeLine(-14, 0, -18, -3, "#e8dcc0", 1.5);
     strokeLine(-14, 0, -18, 3, "#e8dcc0", 1.5);
   } else if (proj.kind === "stone") {

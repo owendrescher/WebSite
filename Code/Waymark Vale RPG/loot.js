@@ -525,7 +525,7 @@ function renderLootTiles() {
 
 function updateLootFooter() {
   if (!lootState) return;
-  document.getElementById("lootCarry").textContent = `Pack ${totalCarryWeight().toFixed(1)} / ${carryCapacity()}`;
+  document.getElementById("lootCarry").textContent = `${totalCarryWeight().toFixed(0)} / ${carryCapacity()} lb · ${Math.max(0, packSlots() - stowedStacks().length)} slots free`;
   const left = lootState.entries.filter((entry) => !entry.taken).length;
   document.getElementById("lootTakeAll").textContent = left ? `Take All (${left})` : "Done";
   document.getElementById("lootLeave").classList.toggle("hidden", !left);
@@ -534,11 +534,12 @@ function updateLootFooter() {
 function takeLootEntry(entry, tile, quiet = false) {
   if (!lootState || entry.taken) return false;
   const { item } = entry;
-  if (totalCarryWeight() + (item.weight || 0) > carryCapacity()) {
+  const problem = carryProblem(item);
+  if (problem) {
     tile.classList.remove("too-heavy");
     void tile.offsetWidth;
     tile.classList.add("too-heavy");
-    document.getElementById("lootSubtitle").textContent = `${item.name} won't fit: your pack is too heavy. Leave it, or drop something from your inventory.`;
+    document.getElementById("lootSubtitle").textContent = `${item.name} won't fit: ${problem} Leave it, or drop something from your inventory.`;
     lootTone(130, 0.14, 0.05, "sawtooth");
     return false;
   }

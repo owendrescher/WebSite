@@ -49,3 +49,11 @@ On windows wider than 1000px no screen scrolls. `pages.js` measures each box lis
 - `WIDTH` lists tables that shrink to fit sideways; `SHRINK` lists views that must stay in one piece.
 - `pages.css` also holds the shared game badges: `.when.is-pre` (gold, upcoming), `.is-in` (red, live), `.is-post` (grey, final).
 - Player names on screen are always written in full. In MLB use `fullPlayerName`; `lastName` is only for matching.
+
+## Team color and type: `shared/spirit.css` and `shared/spirit.js`
+
+Loaded last on all four main sites. The labs do not load them.
+
+- `spirit.js` turns a team's real colors into four safe ones: `--t` (fill), `--td` (deep), `--t2` (trim), `--tx` (text on dark). Near-black colors are lifted so they stay visible. NHL and NBA get them through `A.palette` in `core.js`; MLB and NFL elements are tagged `.tm` by the logo inside them. To color a new element, add its selector to `TEAMS`.
+- `spirit.css` sets the type: condensed bold for team codes and numbers, condensed italic capitals for headings, bold Segoe UI for names, regular Segoe UI for details.
+- After changing either file, raise its `?v=` number in the five main HTML files.

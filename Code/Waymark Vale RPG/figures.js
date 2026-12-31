@@ -131,6 +131,37 @@ const LOOK_RACE_DEFAULTS = {
   goliath: { outfitStyle: "rags", hairStyle: "bald", facial: "none", racial: "linear", boots: "sandals", cloak: "none", outfitMain: "#5a5f52" },
 };
 
+// Things worn or marked on one side stay on that side whichever way the figure turns. "left"
+// and "right" are the figure's own. Gives where to draw it: -1 or 1 across the body from the
+// front or back; in profile, 1 if that side faces us and 0 if it's hidden.
+function lookSide(side, facing) {
+  if (facing === "left" || facing === "right") return side === facing ? 1 : 0;
+  return (side === "right") === (facing === "up") ? 1 : -1;
+}
+
+const SIDED_MARKS = ["scar", "eyescar", "nosescar", "claw", "mole"];
+const SIDED_ACCESSORIES = ["earring", "nosering", "eyepatch"];
+const SIDED_HAIR = ["swept", "part", "sidecut", "braid"];
+
+// Headwear that covers the hair: where its lower edge sits, in head heights from the middle.
+const HAT_LINES = { bandana: -0.44, cap: -0.38, feathercap: -0.44, widehat: -0.46, pointedhat: -0.46, tricorn: -0.55, helm: -0.05, hornedhelm: -0.05, greathelm: 0.7, hood: 0 };
+
+// Hair under a hat stays under it.
+function clipHairToHat(look, h) {
+  const line = HAT_LINES[look.headwear];
+  if (line === undefined) return;
+  ctx.beginPath();
+  if (look.headwear === "hood") ctx.ellipse(0, h.headY, h.rx + 1.2, h.ry + 1.2, 0, 0, TAU);
+  else ctx.rect(-80, h.headY + h.ry * line, 160, 160);
+  ctx.clip();
+}
+
+// How light a skin tone is, 0 to 1, so marks can be drawn to show up on it.
+function skinLightness(color) {
+  const value = parseInt(String(color).slice(1, 7), 16);
+  return Number.isNaN(value) ? 0.6 : (((value >> 16) & 255) * 0.3 + ((value >> 8) & 255) * 0.59 + (value & 255) * 0.11) / 255;
+}
+
 // Fills in anything an older saved hero doesn't have yet.
 function normalizeLook(look = {}, raceId = "human") {
   const race = RACES[raceId] || RACES.human;
@@ -156,6 +187,11 @@ function normalizeLook(look = {}, raceId = "human") {
     height: "average",
     build: "average",
     headShape: "oval",
+    markSide: "left",
+    accessorySide: "left",
+    hairSide: "left",
+    capeSide: "right",
+    hand: "right",
     racial: racial ? racial[1][0][0] : "",
     ...LOOK_RACE_DEFAULTS[raceId],
     ...look,
@@ -232,6 +268,11 @@ function randomLookFor(raceId, subraceId) {
     height: option("height"),
     build: option("build"),
     headShape: option("headShape"),
+    markSide: pick(["left", "right"]),
+    accessorySide: pick(["left", "right"]),
+    hairSide: pick(["left", "right"]),
+    capeSide: pick(["left", "right"]),
+    hand: Math.random() < 0.15 ? "left" : "right",
     racial: racial ? pick(racial[1])[0] : "",
   }, raceId);
   return look;
@@ -239,7 +280,11 @@ function randomLookFor(raceId, subraceId) {
 
 // ----------------------------------------------------------------- Weapons
 
-function drawPersonShield(sx, sy) {
+function drawPersonShield(sx, sy, held = null) {
+  if (held?.art) {
+    drawGearShield(held.art, sx, sy);
+    return;
+  }
   ctx.fillStyle = "#3d2a1a";
   ctx.beginPath();
   ctx.moveTo(sx - 7, sy - 7);
@@ -268,6 +313,11 @@ function drawPersonWeapon(hx, hy, angle, kind) {
   ctx.save();
   ctx.translate(hx, hy);
   ctx.rotate(angle);
+  if (kind.shape) {
+    drawGearWeapon(kind);
+    ctx.restore();
+    return;
+  }
   if (kind === "staff") {
     strokeLine(0, 8, 0, -28, "#6b4a2a", 2.8);
     fillCircle(0, -29, 2.6, "#9fd4dd");
@@ -336,12 +386,13 @@ function drawPersonTail(plan, look, facing, profile, stride, now, still) {
 }
 
 function bootColor(look) {
+  if (look.gear?.feet) return look.gear.feet.c1;
   return { shoes: "#4a3020", furboots: "#5a3f2a", wraps: "#cbbf9f", cuffed: "#2b211a" }[look.boots] || "#1f1714";
 }
 
 function drawPersonFoot(plan, look, fx, fy, profile, outward) {
   const w = plan.foot;
-  const kind = look.boots;
+  const kind = look.gear?.feet ? "boots" : look.boots;
   const boot = kind === "bare" || kind === "sandals" ? look.skin : bootColor(look);
   const fw = plan.bigFeet ? w * 1.25 : w;
   const left = profile ? fx - fw * 0.36 : fx - fw / 2 + outward;
@@ -371,6 +422,7 @@ function drawPersonFoot(plan, look, fx, fy, profile, outward) {
   } else if (kind === "furboots") {
     fillEllipse(left + fw / 2, fy - 3.4, fw / 2 + 0.6, 1.3, "#d8c8a8");
   }
+  if (look.gear?.feet) drawGearBoot(look.gear.feet, left, fy, fw, profile, outward);
   if (plan.claws) {
     ctx.fillStyle = "#e7dfc6";
     for (let i = 0; i < 3; i += 1) ctx.fillRect(left + fw * 0.08 + i * fw * 0.33, fy - 1.1, 1.4, 1.2);
@@ -380,7 +432,7 @@ function drawPersonFoot(plan, look, fx, fy, profile, outward) {
 function drawPersonLegs(plan, look, profile, stride, metal) {
   const swing = stride * plan.leg * 0.26;
   const top = -plan.leg + 1;
-  const pants = metal ? "#7c8791" : look.pants;
+  const pants = typeof metal === "string" ? metal : metal ? "#7c8791" : look.pants;
   const far = shade(pants, -0.16);
   const kind = look.boots;
   ctx.lineCap = "butt";
@@ -682,6 +734,10 @@ function drawPersonOutfit(plan, look, g, facing, profile, fine, beltColor) {
 function drawPersonArmor(plan, look, g, facing, profile) {
   const type = look.armorType;
   if (!type) return;
+  if (look.gear?.armor) {
+    drawGearArmor(plan, look, g, facing, profile);
+    return;
+  }
   const { top, bottom, sh } = g;
   ctx.save();
   torsoPath(g);
@@ -749,7 +805,9 @@ function drawPersonArm(plan, look, startX, startY, handX, handY, sleeve, glove) 
     strokeLine(bx, by, startX + (handX - startX) * 0.92, startY + (handY - startY) * 0.92, "#5a3b22", plan.armW + 0.8);
     strokeLine(bx, by, startX + (handX - startX) * 0.92, startY + (handY - startY) * 0.92, "rgba(224,180,87,0.5)", 0.6);
   }
-  fillCircle(handX, handY, plan.hand, glove || look.skin);
+  if (look.gear?.hands) drawGearCuff(look.gear.hands, plan, startX, startY, handX, handY);
+  fillCircle(handX, handY, plan.hand, look.gear?.hands?.bare ? look.skin : glove || look.skin);
+  if (look.gear?.ring) fillCircle(handX + plan.hand * 0.3, handY + plan.hand * 0.5, 0.75, look.gear.ring.c1);
   if (look.gloves === "fingerless" && glove) fillEllipse(handX, handY + plan.hand * 0.55, plan.hand * 0.8, plan.hand * 0.5, look.skin);
   if (look.gloves === "cloth" && glove) strokeLine(handX - plan.hand, handY - 0.4, handX + plan.hand, handY + 0.4, "rgba(90,70,40,0.45)", 0.5);
   if (plan.claws && (!glove || look.gloves === "fingerless" || look.gloves === "bracers")) {
@@ -839,6 +897,9 @@ function drawHairFront(look, h, facing, profile, detailFine) {
   const style = look.hairStyle;
   const { cx, headY, rx, ry } = h;
   const back = facing === "up";
+  if (style === "mohawk" && look.headwear in HAT_LINES) return;
+  // Which way it falls.
+  const fall = lookSide(look.hairSide || "left", facing);
   if (style === "bald") return;
   if (back) {
     if (style === "topknot") {
@@ -883,7 +944,18 @@ function drawHairFront(look, h, facing, profile, detailFine) {
       strokeLine(0, headY - ry * 0.8, 0, headY + ry + 6, color, 3.6);
     }
     if (style === "ponytail") strokeLine(0, headY + 1, 0, headY + ry + 9, color, 3.8);
-    if (style === "braid") drawBraidSegments(0, headY + ry - 1, 13, 4.2, color);
+    if (style === "braid") {
+      // From the nape, then forward over the shoulder.
+      for (let i = 0; i < 6; i += 1) fillEllipse(fall * rx * 0.17 * i, headY + ry * 0.6 + i * 1.5, 2.1, 1.7, i % 2 ? shade(color, -0.14) : color);
+    }
+    if (style === "sidecut") {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(fall > 0 ? -rx * 0.2 : -rx - 4, headY - ry - 6, rx * 1.2 + 4, ry * 3);
+      ctx.clip();
+      fillHeadShape(0, headY - 0.5, rx + 0.8, ry + 0.8, color);
+      ctx.restore();
+    }
     if (style === "twinbraids") {
       drawBraidSegments(-rx * 0.55, headY + ry - 2, 12, 3.4, color);
       drawBraidSegments(rx * 0.55, headY + ry - 2, 12, 3.4, color);
@@ -903,13 +975,15 @@ function drawHairFront(look, h, facing, profile, detailFine) {
       fillCircle(-1, headY - ry - 2, 2.8, color);
       return;
     }
-    if (style === "buzz" || style === "receding") {
-      ctx.fillStyle = colorWithAlpha(color, style === "buzz" ? 0.78 : 0.9);
+    const shaved = style === "sidecut" && !fall;
+    if (style === "buzz" || style === "receding" || shaved) {
+      ctx.fillStyle = colorWithAlpha(color, shaved ? 0.5 : style === "buzz" ? 0.78 : 0.9);
       ctx.beginPath();
-      headArc(-0.8, headY - 0.5, rx + 0.5, ry + 0.5, Math.PI * 0.7, Math.PI * (style === "buzz" ? 1.7 : 1.4));
+      headArc(-0.8, headY - 0.5, rx + 0.5, ry + 0.5, Math.PI * 0.7, Math.PI * (style === "receding" ? 1.4 : 1.7));
       ctx.lineTo(-rx * 0.3, headY);
       ctx.closePath();
       ctx.fill();
+      if (shaved) fillPolygon(color, -rx * 0.9, headY - ry * 0.66, -rx * 0.3, headY - ry - 1.4, rx * 0.6, headY - ry - 1.2, rx * 0.9, headY - ry * 0.6, 0, headY - ry * 0.76);
       return;
     }
     if (style === "afro") {
@@ -930,13 +1004,22 @@ function drawHairFront(look, h, facing, profile, detailFine) {
     if (style === "highpony") fillCircle(-rx * 0.4, headY - ry * 0.86, 2.6, shade(color, -0.08));
     if (style === "cornrows") for (let i = 0; i < 3; i += 1) strokeLine(rx * 0.3 - i * rx * 0.45, headY - ry * 0.9, -rx * 0.5 - i * rx * 0.3, headY + ry * 0.2, shade(color, 0.2), 0.6);
     if (style === "crownbraid") for (let t = 0; t < 8; t += 1) fillEllipse(-rx + t * rx * 0.28, headY - ry * 0.74 - Math.sin((t / 7) * Math.PI) * 1.4, 1.6, 1.4, t % 2 ? color : shade(color, -0.14));
-    if (style === "sidecut") fillPolygon(color, -rx, headY - ry * 0.6, rx * 0.6, headY - ry - 1.6, rx * 0.9, headY - ry * 0.5);
+    if (style === "sidecut") {
+      fillPolygon(color, -rx, headY - ry * 0.6, rx * 0.6, headY - ry - 1.6, rx * 0.9, headY - ry * 0.5);
+      fillEllipse(-rx * 0.52, headY + ry * 0.06, rx * 0.44, ry * 0.52, color);
+    }
     if (style === "spiky") for (let i = 0; i < 3; i += 1) fillPolygon(color, -rx * 0.7 + i * rx * 0.6, headY - ry + 1, -rx * 0.4 + i * rx * 0.6, headY - ry - 4, -rx * 0.1 + i * rx * 0.6, headY - ry + 1);
     if (style === "bun") fillCircle(-rx * 0.5, headY - ry - 1, 3.8, color);
-    if (style === "braid" || style === "twinbraids") drawBraidSegments(-rx * 0.8, headY + 2, 13, 3.6, color);
+    if (style === "twinbraids") drawBraidSegments(-rx * 0.8, headY + 2, 13, 3.6, color);
+    // One braid lies over one shoulder; from the other side only its root shows.
+    if (style === "braid") {
+      if (fall) drawBraidSegments(-rx * 0.3, headY + ry * 0.4, 14, 3.8, color);
+      else fillEllipse(-rx * 0.8, headY + ry * 0.5, 2.2, 2.6, color);
+    }
     if (style === "curly") for (const [ax, ay] of [[-0.8, -0.6], [-0.2, -1], [0.4, -0.9], [-0.9, 0.1]]) fillCircle(rx * ax, headY + ry * ay, 2.6, color);
     return;
   }
+  if (fall < 0 && SIDED_HAIR.includes(style)) ctx.scale(-1, 1);
   switch (style) {
     case "close":
       hairCap(0, headY, rx, ry, 0.72, shade(color, 0.08));
@@ -1253,6 +1336,8 @@ function drawFace(plan, look, h, facing, profile, fine) {
   const spread = rx * 0.46;
   const faceX = profile ? rx * 0.38 : 0;
   const eyeXs = profile ? [faceX + rx * 0.12] : [-spread, spread];
+  const markAt = lookSide(look.markSide || "left", facing);
+  const wornAt = lookSide(look.accessorySide || "left", facing);
 
   if (!plan.snout) {
     // Nose
@@ -1326,7 +1411,7 @@ function drawFace(plan, look, h, facing, profile, fine) {
       strokeLine(ex - halfLen, browY + (ex < 0 ? 0.3 : -0.2) * tilt, ex + halfLen, browY + (ex < 0 ? -0.2 : 0.3) * tilt, browColor, width);
       if (look.brows === "bushy") for (const at of [-0.6, 0, 0.6]) strokeLine(ex + halfLen * at, browY - 1, ex + halfLen * at + 0.6, browY + 0.2, browColor, 0.7);
     }
-    if (look.brows === "scarred" && ex === eyeXs[eyeXs.length - 1]) {
+    if (look.brows === "scarred" && (profile ? markAt : ex * markAt > 0)) {
       ctx.fillStyle = look.skin;
       ctx.fillRect(ex - 0.5, browY - 1.2, 1, 2.4);
     }
@@ -1337,26 +1422,32 @@ function drawFace(plan, look, h, facing, profile, fine) {
     ctx.fillRect(faceX - rx * 0.76, browY - 0.6, rx * 1.52, 1.8);
   }
 
-  // Marks
-  if (fine) {
-    const mark = look.marks;
+  // Marks: these are who somebody is, so they show at every zoom.
+  {
+    const mark = SIDED_MARKS.includes(look.marks) && look.marks !== "nosescar" && !markAt ? "none" : look.marks;
+    const m = markAt || 1;
+    const light = skinLightness(look.skin);
+    const scarColor = light > 0.68 ? "rgba(178,92,82,0.85)" : "rgba(240,210,190,0.85)";
     if (mark === "scar") {
-      strokeLine(faceX + rx * 0.2, headY + ry * 0.04, faceX + rx * 0.66, headY + ry * 0.54, "rgba(240,210,190,0.85)", 0.9);
+      strokeLine(profile ? rx * 0.26 : m * rx * 0.2, headY + ry * 0.08, profile ? rx * 0.68 : m * rx * 0.66, headY + ry * 0.54, scarColor, 0.9);
     } else if (mark === "eyescar") {
-      const ex = eyeXs[eyeXs.length - 1];
-      strokeLine(ex - 0.8, browY - 2, ex + 1.1, eyeY + 3.6, "rgba(240,210,190,0.9)", 0.9);
+      const ex = profile ? eyeXs[0] : m * spread;
+      strokeLine(ex - m * 0.8, browY - 2, ex + m * 1.1, eyeY + 3.6, scarColor, 0.9);
     } else if (mark === "freckles") {
-      ctx.fillStyle = "rgba(120,70,50,0.6)";
-      for (const [ax, ay] of [[-0.56, 0.2], [-0.34, 0.28], [-0.48, 0.38], [0.34, 0.28], [0.56, 0.2], [0.48, 0.38]]) ctx.fillRect(faceX + rx * ax, headY + ry * ay, 0.8, 0.8);
+      ctx.fillStyle = light < 0.42 ? shade(look.skin, -0.45) : "rgba(120,70,50,0.6)";
+      for (const [ax, ay] of [[-0.56, 0.2], [-0.34, 0.28], [-0.48, 0.38], [0.34, 0.28], [0.56, 0.2], [0.48, 0.38]]) if (!profile || ax < 0) ctx.fillRect(rx * (profile ? ax + 1 : ax), headY + ry * ay, 0.8, 0.8);
     } else if (mark === "warpaint") {
       ctx.fillStyle = "rgba(170,40,36,0.7)";
       ctx.fillRect(faceX - rx * 0.86, eyeY - 1.6, rx * 1.72, 3.2);
     } else if (mark === "nosescar") {
-      strokeLine(faceX - rx * 0.3 + (profile ? rx * 0.5 : 0), headY - ry * 0.02, faceX + rx * 0.3 + (profile ? rx * 0.5 : 0), headY + ry * 0.2, "rgba(240,210,190,0.9)", 0.9);
+      // Runs across the nose, higher on its own side.
+      const from = profile ? rx * 0.58 : m * rx * 0.3;
+      const to = profile ? rx * 1.1 : -m * rx * 0.3;
+      strokeLine(from, headY + ry * (markAt ? -0.02 : 0.2), to, headY + ry * (markAt ? 0.2 : -0.02), scarColor, 0.9);
     } else if (mark === "claw") {
-      for (let i = 0; i < 3; i += 1) strokeLine(faceX - rx * 0.7 + i * 1.6, headY - ry * 0.3, faceX - rx * 0.4 + i * 1.6, headY + ry * 0.5, "rgba(170,80,70,0.8)", 0.7);
+      for (let i = 0; i < 3; i += 1) strokeLine(profile ? faceX - rx * 0.7 + i * 1.6 : m * (rx * 0.7 - i * 1.6), headY - ry * 0.3, profile ? faceX - rx * 0.4 + i * 1.6 : m * (rx * 0.4 - i * 1.6), headY + ry * 0.5, "rgba(170,80,70,0.8)", 0.7);
     } else if (mark === "mole") {
-      fillCircle(faceX + rx * 0.34, headY + ry * 0.42, 0.6, "rgba(50,28,20,0.85)");
+      fillCircle(faceX + m * rx * 0.34, headY + ry * 0.42, 0.6, "rgba(50,28,20,0.85)");
     } else if (mark === "rosy") {
       for (const ex of eyeXs) fillCircle(ex + (profile ? 0 : ex < 0 ? -0.6 : 0.6), headY + ry * 0.32, 2, "rgba(220,100,90,0.34)");
     } else if (mark === "kohl") {
@@ -1378,18 +1469,21 @@ function drawFace(plan, look, h, facing, profile, fine) {
       fillCircle(faceX, headY - ry * 0.52, 0.9, "rgba(40,70,110,0.75)");
     }
     if (plan.stone) {
+      // The two sides of the face are marked differently, and each profile shows its own.
+      const leftSide = facing === "left";
       if (look.racial === "linear") {
-        strokeLine(faceX - rx * 0.56, headY - ry * 0.4, faceX - rx * 0.3, headY + ry * 0.36, "rgba(38,50,74,0.75)", 0.9);
+        if (leftSide) strokeLine(faceX - rx * 0.44, headY - ry * 0.46, faceX - rx * 0.58, headY + ry * 0.2, "rgba(38,50,74,0.75)", 0.9);
+        else strokeLine(faceX - rx * 0.56, headY - ry * 0.4, faceX - rx * 0.3, headY + ry * 0.36, "rgba(38,50,74,0.75)", 0.9);
         if (!profile) strokeLine(faceX + rx * 0.44, headY - ry * 0.46, faceX + rx * 0.58, headY + ry * 0.2, "rgba(38,50,74,0.75)", 0.9);
-      } else if (look.racial === "spiral") {
+      } else if (look.racial === "spiral" && !leftSide) {
         ctx.strokeStyle = "rgba(38,50,74,0.75)";
         ctx.lineWidth = 0.8;
         ctx.beginPath();
         ctx.arc(faceX - rx * 0.44, headY + ry * 0.2, 1.8, 0, Math.PI * 1.6);
         ctx.stroke();
       } else if (look.racial === "dotted") {
-        for (const [ax, ay] of [[-0.6, -0.3], [-0.5, 0], [-0.4, 0.3], [0.5, -0.3], [0.6, 0]]) if (!profile || ax < 0) fillCircle(faceX + rx * ax, headY + ry * ay, 0.6, "rgba(38,50,74,0.8)");
-      } else if (look.racial === "jagged") {
+        for (const [ax, ay] of [[-0.6, -0.3], [-0.5, 0], [-0.4, 0.3], [0.5, -0.3], [0.6, 0]]) if (!profile || ax > 0 === leftSide) fillCircle(faceX + rx * (profile ? -Math.abs(ax) : ax), headY + ry * ay, 0.6, "rgba(38,50,74,0.8)");
+      } else if (look.racial === "jagged" && !leftSide) {
         ctx.strokeStyle = "rgba(38,50,74,0.75)";
         ctx.lineWidth = 0.8;
         ctx.beginPath();
@@ -1402,7 +1496,7 @@ function drawFace(plan, look, h, facing, profile, fine) {
         ctx.fillStyle = "rgba(38,50,74,0.5)";
         ctx.fillRect(faceX - rx * 0.86, headY + ry * 0.12, rx * (profile ? 1.1 : 1.72), 1.2);
       }
-      fillEllipse(faceX + rx * 0.5, headY - ry * 0.56, 1.8, 1.2, shade(look.skin, -0.22));
+      if (!profile || leftSide) fillEllipse(faceX + rx * (profile ? 0.2 : 0.5), headY - ry * 0.56, 1.8, 1.2, shade(look.skin, -0.22));
     }
     if (look.accessory === "spectacles") {
       ctx.strokeStyle = "#c79a4e";
@@ -1415,24 +1509,34 @@ function drawFace(plan, look, h, facing, profile, fine) {
       if (profile) strokeLine(eyeXs[0] - 2.3, eyeY, -rx * 0.2, eyeY - 0.6, "#c79a4e", 0.6);
       else strokeLine(eyeXs[0] + 2.3, eyeY, eyeXs[1] - 2.3, eyeY, "#c79a4e", 0.6);
     }
-    if (look.accessory === "nosering" && !plan.snout) {
+    if (look.accessory === "nosering" && !plan.snout && wornAt) {
       ctx.strokeStyle = "#e0b457";
       ctx.lineWidth = 0.6;
       ctx.beginPath();
-      ctx.arc(profile ? rx * 0.94 : 0.9, headY + ry * 0.34, 0.9, 0, TAU);
+      ctx.arc(profile ? rx * 0.94 : wornAt * 0.9, headY + ry * 0.34, 0.9, 0, TAU);
       ctx.stroke();
     }
     if (look.accessory === "eyepatch") {
-      const ex = eyeXs[eyeXs.length - 1];
-      fillEllipse(ex, eyeY, 2.6, 2.4, "#17120e");
-      strokeLine(ex - 2.6, eyeY - 1.4, ex + 5, eyeY - ry * 0.7, "#17120e", 0.9);
-      if (!profile) strokeLine(ex - 2.6, eyeY - 1.4, -rx, eyeY - 3, "#17120e", 0.9);
+      const strap = "#17120e";
+      if (!profile) {
+        const ex = wornAt * spread;
+        fillEllipse(ex, eyeY, 2.6, 2.4, strap);
+        strokeLine(ex + wornAt * 2, eyeY - 1.4, wornAt * rx, eyeY - 2.4, strap, 0.9);
+        strokeLine(ex - wornAt * 2.2, eyeY - 1.4, -wornAt * rx * 0.86, eyeY - ry * 0.5, strap, 0.9);
+      } else {
+        // The patch on its own side; from the other, only the strap running round.
+        if (wornAt) fillEllipse(eyeXs[0], eyeY, 2.6, 2.4, strap);
+        strokeLine(wornAt ? eyeXs[0] - 2 : rx * 0.84, wornAt ? eyeY - 1 : eyeY - ry * 0.5, -rx * 0.96, eyeY - (wornAt ? 2.4 : ry * 0.4), strap, 0.9);
+      }
     }
   }
 }
 
-function drawEars(plan, look, h, profile, back) {
+function drawEars(plan, look, h, profile, facing) {
   const { headY, rx } = h;
+  // Under a hood or a great helm they don't show.
+  if (look.headwear === "greathelm" || look.headwear === "hood") return;
+  const ringAt = lookSide(look.accessorySide || "left", facing);
   const sides = profile ? [-0.2] : [-1, 1];
   if (plan.snout) return;
   for (const side of sides) {
@@ -1449,7 +1553,7 @@ function drawEars(plan, look, h, profile, back) {
       fillEllipse(at + dir * size * 0.3, headY, size * 0.7, size * 0.95, look.skin);
       fillEllipse(at + dir * size * 0.26, headY, size * 0.38, size * 0.55, shade(look.skin, -0.12));
     }
-    if (look.accessory === "earring" && side === sides[sides.length - 1]) {
+    if (look.accessory === "earring" && (profile ? ringAt : side === ringAt)) {
       fillCircle(at + dir * (plan.ears && !plan.earsRound ? 0.8 : 1), headY + (plan.ears ? 3 : 2.4), 1, "#e0b457");
     }
   }
@@ -1463,6 +1567,8 @@ function drawRacialHead(plan, look, h, facing, profile, fine) {
     const color = "#3a2b2a";
     const kind = look.racial || "curved";
     for (const horn of profile ? [-1] : [-1, 1]) {
+      // It's always the left one that's broken.
+      const snapped = kind === "broken" && (profile ? facing === "left" : horn === (back ? -1 : 1));
       const baseX = (profile ? rx * 0.2 : horn * rx * 0.54);
       const baseY = headY - ry * 0.78;
       if (kind === "crown") {
@@ -1482,8 +1588,8 @@ function drawRacialHead(plan, look, h, facing, profile, fine) {
       } else if (kind === "swept") {
         const dirX = profile ? -1 : horn;
         fillPolygon(color, baseX - 1.4, baseY + 1.5, baseX + 1.4, baseY + 0.5, baseX + dirX * 9, baseY - 3.4);
-      } else if (kind === "broken" && horn === 1) {
-        fillPolygon(color, baseX - 1.6, baseY + 1, baseX + 1.6, baseY + 1, baseX + horn * 1.8, baseY - 3.2, baseX + horn * 0.2, baseY - 2.4);
+      } else if (snapped) {
+        fillPolygon(color, baseX - 1.6, baseY + 1, baseX + 1.6, baseY + 1, baseX + horn * 2.6, baseY - 6.6, baseX + horn * 0.8, baseY - 4.6, baseX - horn * 0.4, baseY - 6);
       } else if (kind === "straight") {
         fillPolygon(color, baseX - 1.6, baseY + 1, baseX + 1.6, baseY + 1, baseX + horn * 2.5, baseY - 11);
       } else if (kind === "small") {
@@ -1590,7 +1696,7 @@ function drawRacialHead(plan, look, h, facing, profile, fine) {
         ctx.quadraticCurveTo(tx + side * 0.2, baseY - toothH * 0.5, tx - 1.2, baseY);
         ctx.fill();
       } else {
-        const height = kind === "chipped" && side === 1 ? toothH * 0.45 : toothH;
+        const height = kind === "chipped" && (profile ? facing === "left" : side === 1) ? toothH * 0.45 : toothH;
         fillPolygon("#f3edd7", tx - 1.2, baseY, tx + 1.2, baseY, tx + side * 0.3, baseY - height);
       }
     }
@@ -1599,6 +1705,10 @@ function drawRacialHead(plan, look, h, facing, profile, fine) {
 
 function drawHeadwear(look, plan, h, facing, profile) {
   const kind = look.headwear;
+  if (look.gear?.head) {
+    drawGearHead(look.gear.head, h, facing, profile);
+    return;
+  }
   if (!kind || kind === "none") return;
   const { headY, rx, ry } = h;
   const back = facing === "up";
@@ -1664,7 +1774,8 @@ function drawHeadwear(look, plan, h, facing, profile) {
     ctx.fillRect(-rx * 0.84, headY - ry * 0.74, rx * 1.68, 1.7);
   } else if (kind === "pointedhat") {
     fillEllipse(0, headY - ry * 0.46, rx * 1.36, 2.2, shade(main, -0.14));
-    fillPolygon(main, -rx * 0.9, headY - ry * 0.5, rx * 0.9, headY - ry * 0.5, rx * 0.2, headY - ry - 9, -rx * 0.46, headY - ry - 13);
+    const flop = back ? -1 : 1;
+    fillPolygon(main, -rx * 0.9, headY - ry * 0.5, rx * 0.9, headY - ry * 0.5, flop * rx * 0.2, headY - ry - 9, -flop * rx * 0.46, headY - ry - 13);
     ctx.fillStyle = trim;
     ctx.fillRect(-rx * 0.86, headY - ry * 0.72, rx * 1.72, 1.6);
   } else if (kind === "headband") {
@@ -1694,6 +1805,19 @@ function drawHeadwear(look, plan, h, facing, profile) {
     for (let i = -2; i <= 2; i += 1) fillPolygon("#e0b457", i * rx * 0.36 - 1.2, headY - ry * 0.72, i * rx * 0.36 + 1.2, headY - ry * 0.72, i * rx * 0.36, headY - ry - 2.6 - (i === 0 ? 1 : 0));
     if (!back) fillCircle(0, headY - ry * 0.62, 0.9, "#c9574a");
   } else if (kind === "feathercap") {
+    // The feather is tucked in on the left; from the right, only its tip shows past the cap.
+    const plume = () => {
+      ctx.strokeStyle = "#c9574a";
+      ctx.lineWidth = 1.6;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      const out = profile || back ? -1 : 1;
+      const fx = out * rx * 0.5;
+      ctx.moveTo(fx, headY - ry * 0.6);
+      ctx.quadraticCurveTo(fx + (profile ? -9 : out * 5), headY - ry - 4, fx + (profile ? -12 : out * 9), headY - ry - 1);
+      ctx.stroke();
+    };
+    if (facing === "right") plume();
     ctx.fillStyle = main;
     ctx.beginPath();
     ctx.ellipse(0, headY - ry * 0.36, rx + 1.2, ry * 0.8, -0.12, Math.PI, TAU);
@@ -1701,14 +1825,7 @@ function drawHeadwear(look, plan, h, facing, profile) {
     ctx.fill();
     ctx.fillStyle = trim;
     ctx.fillRect(-rx - 1.2, headY - ry * 0.4, rx * 2 + 2.4, 1.4);
-    ctx.strokeStyle = "#c9574a";
-    ctx.lineWidth = 1.6;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    const fx = profile ? -rx * 0.5 : rx * 0.5;
-    ctx.moveTo(fx, headY - ry * 0.6);
-    ctx.quadraticCurveTo(fx + (profile ? -9 : 5), headY - ry - 4, fx + (profile ? -12 : 9), headY - ry - 1);
-    ctx.stroke();
+    if (facing !== "right") plume();
   } else if (kind === "tricorn") {
     ctx.fillStyle = main;
     if (profile) {
@@ -1799,7 +1916,7 @@ function drawPerson(x, y, facing, stride, look, options = {}) {
   const breathe = still ? 0 : Math.sin(now / 520 + (options.phase || 0)) * 0.5;
   const { bw, bottom } = geo;
   const shape = BUILD_SHAPES[look.build] || BUILD_SHAPES.average;
-  const metalLegs = look.armorType === "heavy";
+  const metalLegs = look.gear?.armor ? look.gear.armor.legs || false : look.armorType === "heavy";
   const g = {
     sh: plan.shoulder * shape.sh * (profile ? 0.72 : 1),
     wa: plan.waist * shape.wa * (profile ? 0.8 : 1),
@@ -1817,8 +1934,8 @@ function drawPerson(x, y, facing, stride, look, options = {}) {
   };
   const top = g.top;
   const swing = stride * Math.max(2.6, plan.arm * 0.26);
-  const sleeve = look.armorType === "medium" || look.armorType === "heavy" ? "#7c8791" : shade(["vest", "waistcoat", "jerkin"].includes(look.outfitStyle) ? look.outfitTrim : look.outfitMain, -0.14);
-  const glove = look.armorType === "heavy" || look.gloves === "metal" ? "#a9b2ba" : { leather: "#4f3722", fingerless: "#4f3722", cloth: "#d8cfb4" }[look.gloves] || null;
+  const sleeve = look.gear?.armor?.sleeve ? look.gear.armor.sleeve : look.armorType === "medium" || look.armorType === "heavy" ? "#7c8791" : shade(["vest", "waistcoat", "jerkin"].includes(look.outfitStyle) ? look.outfitTrim : look.outfitMain, -0.14);
+  const glove = look.gear?.hands ? look.gear.hands.c1 : look.gear?.armor?.glove ? look.gear.armor.glove : look.armorType === "heavy" || look.gloves === "metal" ? "#a9b2ba" : { leather: "#4f3722", fingerless: "#4f3722", cloth: "#d8cfb4" }[look.gloves] || null;
   const shoulderDrop = -(head.headY - top) + 2;
 
   ctx.save();
@@ -1836,11 +1953,24 @@ function drawPerson(x, y, facing, stride, look, options = {}) {
   const armPlan = bw === 1 ? plan : { ...plan, armW: plan.armW * bw };
   const shoulderY = top + 5 + g.slope;
   const handOut = Math.max(2, plan.armW * 0.56);
+  // The weapon stays in one hand and the shield in the other.
+  const armed = lookSide(look.hand || "right", facing);
+  const reach = Math.max(0, options.attack || 0);
+  const guard = options.guard ? 1 : 0;
+  const holdWeapon = (hx, hy, angle, flip) => {
+    ctx.save();
+    ctx.translate(hx, hy);
+    ctx.scale(flip, 1);
+    drawPersonWeapon(0, 0, angle, look.weapon);
+    ctx.restore();
+  };
 
   // Behind everything: tail, cloak and any long hair.
   if (!back) drawPersonTail(plan, look, facing, profile, stride, now, still);
+  if (!back && look.gear) drawGearOnBack(plan, look, g, profile ? "side" : "down");
   const cloakKind = look.cloak || "none";
   const hasCloak = cloakKind !== "none" && cloakKind !== "scarf";
+  const capeAt = lookSide(look.capeSide || "right", facing);
   const cloakReach = { long: -plan.leg * 0.28, tattered: -plan.leg * 0.22, short: bottom - 1, cape: bottom - 1, mantle: top + plan.torso * 0.42, furmantle: top + plan.torso * 0.46 }[cloakKind] ?? bottom - 1;
   // A ragged hem for the tattered cloak, from right to left.
   const raggedHem = (left, right, reach) => {
@@ -1852,7 +1982,14 @@ function drawPerson(x, y, facing, stride, look, options = {}) {
     const reach = cloakReach;
     ctx.fillStyle = shade(look.cape, -0.24);
     ctx.beginPath();
-    if (profile) {
+    if (profile && cloakKind === "cape") {
+      // Only its edge shows behind; the cape itself hangs over the near shoulder or the far one.
+      ctx.moveTo(-1, top + 4);
+      ctx.lineTo(-g.sh - 1, top + 6);
+      ctx.lineTo(-g.sh - 2.5 + flutter * 2, reach);
+      ctx.lineTo(-1, reach - 1);
+      ctx.closePath();
+    } else if (profile) {
       ctx.moveTo(-2, top + 3);
       ctx.quadraticCurveTo(-g.sh - 6 + flutter, (top + reach) / 2, -g.sh - 6 + flutter * 2, reach);
       if (cloakKind === "tattered") {
@@ -1863,10 +2000,11 @@ function drawPerson(x, y, facing, stride, look, options = {}) {
       ctx.lineTo(0, reach - 2);
       ctx.closePath();
     } else if (cloakKind === "cape") {
-      ctx.moveTo(-g.sh - 1, top + 3);
+      ctx.moveTo(capeAt * (g.sh + 1), top + 3);
       ctx.lineTo(0, top + 3);
-      ctx.lineTo(-1, reach);
-      ctx.lineTo(-g.sh - 3, reach);
+      ctx.lineTo(capeAt, reach);
+      ctx.lineTo(capeAt * (g.sh + 7), reach);
+      ctx.lineTo(capeAt * (g.sh + 4), top + 7);
       ctx.closePath();
     } else {
       ctx.moveTo(-g.sh, top + 3);
@@ -1878,7 +2016,12 @@ function drawPerson(x, y, facing, stride, look, options = {}) {
     }
     ctx.fill();
   }
-  if (!back) drawHairBack(look, { headY: head.headY, rx: head.rx, ry: head.ry }, facing, profile, stride, shoulderDrop);
+  if (!back) {
+    ctx.save();
+    clipHairToHat(look, head);
+    drawHairBack(look, head, facing, profile, stride, shoulderDrop);
+    ctx.restore();
+  }
 
   drawPersonLegs(plan, look, profile, stride, metalLegs);
 
@@ -1899,9 +2042,15 @@ function drawPerson(x, y, facing, stride, look, options = {}) {
   if (profile && poseFar) {
     drawPersonArm(armPlan, look, -1, shoulderY, poseFar.x, poseFar.y, shade(sleeve, -0.16), glove);
     if (pose.farTool) pose.farTool(poseFar, poseNear, poseInfo);
+  } else if (profile && !armed && !pose) {
+    const handX = 2 + plan.arm * 0.36 + reach * 8 - swing * 0.4;
+    const handY = shoulderY + plan.arm * 0.8 - reach * 8 - guard * 4;
+    drawPersonWeapon(handX, handY, 0.62 + reach * 1.05 - guard * 0.3, look.weapon);
+    drawPersonArm(armPlan, look, -1, shoulderY, handX, handY, shade(sleeve, -0.16), glove);
   } else if (profile) {
     drawPersonArm(armPlan, look, -1, shoulderY, -2 - swing * 0.5, shoulderY + plan.arm - 1, shade(sleeve, -0.16), glove);
-    if (look.shield) drawPersonShield(-5, shoulderY + plan.arm * 0.6 - swing * 0.2);
+    if (look.shield) drawPersonShield(-5, shoulderY + plan.arm * 0.6 - swing * 0.2, look.shield);
+    if (look.offhand) drawPersonWeapon(-2 - swing * 0.5, shoulderY + plan.arm - 1, 0.5, look.offhand);
   } else if (back && pose) {
     const nearHand = poseNear || { x: g.sh + handOut, y: shoulderY + plan.arm };
     const farHand = poseFar || { x: -g.sh - handOut, y: shoulderY + plan.arm };
@@ -1911,7 +2060,7 @@ function drawPerson(x, y, facing, stride, look, options = {}) {
     const weaponSideFirst = back;
     if (weaponSideFirst) {
       drawPersonArm(armPlan, look, g.sh - 0.5, shoulderY, g.sh + handOut, shoulderY + plan.arm + swing * 0.5, sleeve, glove);
-      drawPersonWeapon(g.sh + handOut, shoulderY + plan.arm + swing * 0.5, 0.25 + swing * 0.02, look.weapon);
+      holdWeapon(armed * (g.sh + handOut), shoulderY + plan.arm + armed * swing * 0.5, 0.25 + swing * 0.02, armed);
       drawPersonArm(armPlan, look, -g.sh + 0.5, shoulderY, -g.sh - handOut, shoulderY + plan.arm - swing * 0.5, sleeve, glove);
     }
   }
@@ -1919,6 +2068,7 @@ function drawPerson(x, y, facing, stride, look, options = {}) {
   drawPersonSkirt(plan, look, g, facing, stride);
   drawPersonOutfit(plan, look, g, facing, profile, fine, options.belt);
   drawPersonArmor(plan, look, g, facing, profile);
+  if (look.gear) drawGearBody(plan, look, g, facing, profile);
   if (look.accessory === "pendant" && !back) {
     const cx = profile ? g.sh * 0.4 : 0;
     ctx.strokeStyle = "#e0b457";
@@ -1944,9 +2094,9 @@ function drawPerson(x, y, facing, stride, look, options = {}) {
       ctx.beginPath();
       if (cloakKind === "cape") {
         ctx.moveTo(0, top + 2);
-        ctx.lineTo(g.sh - 0.4, top + 2);
-        ctx.lineTo(g.sh + 1 + spread, reach);
-        ctx.lineTo(0.5, reach + 1);
+        ctx.lineTo(capeAt * (g.sh - 0.4), top + 2);
+        ctx.lineTo(capeAt * (g.sh + 1 + spread), reach);
+        ctx.lineTo(capeAt * 0.5, reach + 1);
       } else {
         ctx.moveTo(-g.sh + 0.4, top + 2);
         ctx.lineTo(g.sh - 0.4, top + 2);
@@ -1957,14 +2107,17 @@ function drawPerson(x, y, facing, stride, look, options = {}) {
       ctx.closePath();
       ctx.fill();
       ctx.fillStyle = shade(look.cape, -0.24);
-      ctx.fillRect(g.sh * 0.32, top + 3, g.sh * 0.5, reach - top - 3);
+      ctx.fillRect(cloakKind === "cape" && capeAt < 0 ? -g.sh * 0.82 : g.sh * 0.32, top + 3, g.sh * 0.5, reach - top - 3);
+      if (look.gear?.cloak) drawGearCloakBack(look.gear.cloak, g, top, reach, spread);
       if (cloakKind === "furmantle") for (const ax of [-1, -0.5, 0, 0.5, 1]) fillCircle(g.sh * ax * 0.9, top + 2, 2, "#d8c8a8");
     } else if (cloakKind === "scarf") {
       strokeLine(-g.sh * 0.6, top + 1, g.sh * 0.6, top + 1, look.cape, 3.2);
-      strokeLine(g.sh * 0.3, top + 1, g.sh * 0.5 + Math.abs(stride), top + 9, shade(look.cape, -0.1), 2.6);
+      strokeLine(-g.sh * 0.3, top + 1, -g.sh * 0.5 - Math.abs(stride), top + 9, shade(look.cape, -0.1), 2.6);
     }
     drawPersonTail(plan, look, facing, profile, stride, now, still);
-    if (look.shield) drawPersonShield(-g.sh - handOut, shoulderY + plan.arm * 0.8);
+    if (look.shield) drawPersonShield(-armed * (g.sh + handOut), shoulderY + plan.arm * 0.8, look.shield);
+    if (look.offhand) drawOffhand(-armed * (g.sh + handOut), shoulderY + plan.arm, -armed, look);
+    if (look.gear) drawGearOnBack(plan, look, g, "up");
   }
 
   // Neck, then the head and all that goes with it.
@@ -1972,7 +2125,7 @@ function drawPerson(x, y, facing, stride, look, options = {}) {
     ctx.fillStyle = shade(look.skin, -0.1);
     ctx.fillRect(-head.rx * 0.42, top - plan.neck - 1, head.rx * 0.84, plan.neck + 3);
   }
-  drawEars(plan, look, head, profile, back);
+  drawEars(plan, look, head, profile, facing);
   if (!look.headShape || look.headShape === "oval") fillEllipse(0, head.headY, head.rx, head.ry, look.skin);
   else {
     ctx.fillStyle = look.skin;
@@ -1990,7 +2143,11 @@ function drawPerson(x, y, facing, stride, look, options = {}) {
     drawFace(plan, look, head, facing, profile, fine);
     drawFacialHair(look, plan, head, profile);
   }
+  if (back && look.accessory === "eyepatch") strokeLine(-head.rx, head.headY - head.ry * 0.3, head.rx, head.headY - head.ry * 0.3, "#17120e", 0.9);
+  ctx.save();
+  clipHairToHat(look, head);
   drawHairFront(look, head, facing, profile, fine);
+  ctx.restore();
   drawRacialHead(plan, look, head, facing, profile, fine);
   drawHeadwear(look, plan, head, facing, profile);
 
@@ -2016,19 +2173,32 @@ function drawPerson(x, y, facing, stride, look, options = {}) {
     ctx.ellipse(0, top + 0.6, (profile ? g.sh * 0.8 : g.sh * 0.66) + 0.6, 2.4, 0, 0, TAU);
     ctx.fill();
     const tailX = profile ? g.sh * 0.3 : g.sh * 0.32;
-    strokeLine(tailX, top + 1.5, tailX + (profile ? -1 : 0.6), top + 10, shade(scarf, -0.12), 2.6);
-    ctx.fillStyle = shade(scarf, 0.14);
-    ctx.fillRect(tailX - 1.3 + (profile ? -1 : 0.6), top + 8.6, 2.6, 0.8);
-  } else if (cloakKind === "cape" && !back && fine) {
-    fillCircle(-g.sh * 0.4, top + 2.4, 1.1, "#e0b457");
+    // The loose end hangs on the left.
+    if (facing !== "right") {
+      strokeLine(tailX, top + 1.5, tailX + (profile ? -1 : 0.6), top + 10, shade(scarf, -0.12), 2.6);
+      ctx.fillStyle = shade(scarf, 0.14);
+      ctx.fillRect(tailX - 1.3 + (profile ? -1 : 0.6), top + 8.6, 2.6, 0.8);
+    }
+  } else if (cloakKind === "cape" && !back) {
+    if (profile && capeAt) {
+      const drift = -Math.abs(stride) * 2.4;
+      ctx.fillStyle = look.cape;
+      ctx.beginPath();
+      ctx.moveTo(g.sh * 0.7, top + 3);
+      ctx.quadraticCurveTo(-g.sh * 0.2, top, -g.sh - 0.6, top + 4);
+      ctx.lineTo(-g.sh - 3 + drift, cloakReach);
+      ctx.lineTo(g.sh * 0.1 + drift * 0.5, cloakReach + 1);
+      ctx.closePath();
+      ctx.fill();
+    }
+    if (fine && capeAt) fillCircle(profile ? g.sh * 0.5 : capeAt * g.sh * 0.4, top + 2.8, 1.1, "#e0b457");
   } else if (hasCloak && !back && fine) {
     // A clasp shows where the cloak is tied.
-    fillCircle(0, top + 2.4, 1.1, "#e0b457");
+    fillCircle(0, top + 2.4, 1.1, look.gear?.cloak?.c2 || "#e0b457");
+    if (look.gear?.cloak) drawGearCloakFront(look.gear.cloak, g, top, cloakReach, profile);
   }
 
   // Near arm with weapon and shield
-  const guard = options.guard ? 1 : 0;
-  const attack = options.attack || 0;
   if (pose && profile) {
     const hand = poseNear || { x: 3 + plan.arm * 0.3, y: shoulderY + plan.arm * 0.84 };
     if (pose.tool) pose.tool(hand, poseFar, poseInfo);
@@ -2045,8 +2215,13 @@ function drawPerson(x, y, facing, stride, look, options = {}) {
   } else if (pose && back) {
     // Seen from behind, the work in their hands still shows past them.
     if (pose.tool) pose.tool(poseNear || { x: g.sh + handOut, y: shoulderY + plan.arm }, poseFar, poseInfo);
+  } else if (profile && !armed) {
+    const handX = 1 + swing * 0.5 + (look.shield ? 2 : 0);
+    const handY = shoulderY + plan.arm - 1 - (look.shield ? plan.arm * 0.2 + guard * 4 : 0);
+    drawPersonArm(armPlan, look, 0, shoulderY, handX, handY, sleeve, glove);
+    if (look.shield) drawPersonShield(handX, handY - 1, look.shield);
+    if (look.offhand) drawPersonWeapon(handX, handY, 0.62, look.offhand);
   } else if (profile) {
-    const reach = attack > 0 ? attack : 0;
     const handX = 3 + plan.arm * 0.3 + reach * 8 + swing * 0.4;
     const handY = shoulderY + plan.arm * 0.84 - reach * 8 - guard * 4;
     drawPersonWeapon(handX, handY, 0.62 + reach * 1.05 - guard * 0.3, look.weapon);
@@ -2055,9 +2230,14 @@ function drawPerson(x, y, facing, stride, look, options = {}) {
     const leftY = shoulderY + plan.arm - swing * 0.5;
     const rightY = shoulderY + plan.arm + swing * 0.5;
     drawPersonArm(armPlan, look, -g.sh + 0.5, shoulderY, -g.sh - handOut, leftY, sleeve, glove);
-    if (look.shield) drawPersonShield(-g.sh - handOut, leftY + 1);
-    drawPersonWeapon(g.sh + handOut + 0.4, rightY - 1, 0.22, look.weapon);
+    if (armed > 0) holdWeapon(g.sh + handOut + 0.4, rightY - 1, 0.22, 1);
     drawPersonArm(armPlan, look, g.sh - 0.5, shoulderY, g.sh + handOut, rightY, sleeve, glove);
+    if (armed < 0) {
+      holdWeapon(-g.sh - handOut - 0.4, leftY - 1, 0.22, -1);
+      fillCircle(-g.sh - handOut, leftY, plan.hand, glove || look.skin);
+    }
+    if (look.shield) drawPersonShield(-armed * (g.sh + handOut), (armed > 0 ? leftY : rightY) + 1, look.shield);
+    if (look.offhand) drawOffhand(-armed * (g.sh + handOut), (armed > 0 ? leftY : rightY) - 1, -armed, look);
   }
   ctx.lineCap = "butt";
   ctx.restore();
@@ -2113,6 +2293,9 @@ function personLookForNpc(npc) {
     facial,
     brows: hash % 7 === 0 ? "thick" : "normal",
     marks: a.freckles ? "freckles" : a.weathered && hash % 4 === 0 ? "scar" : "none",
+    markSide: hash % 2 ? "left" : "right",
+    hairSide: hash % 3 ? "left" : "right",
+    hand: hash % 9 ? "right" : "left",
     headwear,
     build: a.shoulder > 1.06 ? "broad" : a.shoulder < 0.94 ? "slim" : "average",
     height: hash % 5 === 0 ? "short" : hash % 5 === 1 ? "tall" : "average",

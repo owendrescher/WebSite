@@ -1,0 +1,207 @@
+/* Type and team color for the MLB, NFL, NHL and NBA Game Centers. Loaded last by all four.
+   Colors (--t fill, --td deep, --t2 trim, --tx text) come from spirit.js. The !important marks beat older rules for the same parts.
+
+   Type roles, the same everywhere:
+     jersey   condensed bold       team codes, scores, stat values
+     headline condensed italic caps page and section titles, final stories
+     name     Segoe UI bold         people, always full
+     detail   Segoe UI              nothing a person has to read goes under 11px */
+:root { --f-jersey: "Bahnschrift", "Roboto Condensed", "DIN Alternate", "Arial Narrow", sans-serif; --f-text: "Segoe UI", system-ui, sans-serif; --gold: #ffd166; }
+
+/* NHL and NBA write their team colors inline; give them the shared names. */
+.arena [style*="--team-fill"] { --t: var(--team-fill); --td: var(--team-deep); --t2: var(--team-trim); --tx: var(--team-text); }
+
+/* ---------- header: headline title, and the day's games as a ribbon ---------- */
+.hd .hd-title, .hd-title { font: italic 700 25px/1 var(--f-jersey) !important; font-stretch: 80% !important; letter-spacing: .01em !important; text-transform: uppercase !important; }
+.hd { border-bottom-width: 6px !important; border-bottom-style: solid !important; border-image: var(--slate, linear-gradient(var(--hd-line), var(--hd-line))) 1 !important; }
+.hd .hd-leagues > * { font: 700 15px/1 var(--f-jersey) !important; font-stretch: 85% !important; }
+.hd .hd-tabs button { font: 700 15.5px/1 var(--f-jersey) !important; font-stretch: 88% !important; letter-spacing: .01em !important; }
+.pg button { font: 700 14px/1 var(--f-jersey) !important; font-stretch: 88% !important; letter-spacing: .015em !important; }
+.pg.is-small button { font-size: 18px !important; } .pg.is-small span { font: 700 14px/1 var(--f-jersey) !important; }
+
+/* ---------- headlines ---------- */
+.arena .page-head h2, .arena .section, .arena .panel > header strong,
+.gc-mlb.gc-site.gc-site.dashboard-page :is(.leaders-section-title, .panel-tab-btn, .panel-tab-btn *, .retro-panel .panel-header strong, .panel-title),
+.gc-nfl :is(.section-head > div > strong, .forecast-page-head h1, .rail .touchdown-card > header .eyebrow, .tool-card > header > strong) { font: italic 700 22px/1.1 var(--f-jersey) !important; font-stretch: 80% !important; letter-spacing: .01em !important; text-transform: uppercase !important; color: #fff !important; }
+.arena .section small, .arena .section span, .arena .teams caption :is(small, span) { font: 400 13px/1.2 var(--f-text) !important; text-transform: none; }
+.arena .panel > header strong, .gc-mlb.gc-site.gc-site.dashboard-page .panel-tab-btn, .gc-nfl .rail .touchdown-card > header .eyebrow { font-size: 20px !important; }
+.gc-nfl .forecast-page-head h1 { font-size: 32px !important; }
+.gc-nfl .section-head .eyebrow, .gc-nfl .forecast-page-head .eyebrow { display: none !important; }
+
+/* ---------- jersey: anything that belongs to one team ---------- */
+.arena .row, .arena :is(.moment, .tracked), .arena .leader,
+.gc-mlb.gc-site.gc-site :is(.score-row, .hr-item, .player-track-item, .leader-item, .leader-spotlight, .lineup-team-header).tm,
+.gc-nfl.gc-site.gc-site :is(.nfl-score-row, .td-item, .leader-row).tm {
+  background:
+    linear-gradient(90deg, var(--t2) 5px, transparent 5px),
+    linear-gradient(108deg, transparent calc(100% - 150px), color-mix(in srgb, var(--t2) 30%, transparent) calc(100% - 150px) calc(100% - 132px), transparent calc(100% - 132px) calc(100% - 124px), color-mix(in srgb, var(--t2) 18%, transparent) calc(100% - 124px) calc(100% - 114px), transparent calc(100% - 114px)),
+    linear-gradient(100deg, var(--t), var(--td) 88%) !important;
+}
+.arena .seed:not(.is-open), .gc-mlb.gc-site.gc-site .ps-team.tm { background: linear-gradient(90deg, var(--t2) 5px, transparent 5px), linear-gradient(100deg, var(--t), var(--td) 88%) !important; }
+/* where text runs across the row, the sleeve stripes stay faint */
+.arena .row, .arena :is(.moment, .tracked), .gc-mlb.gc-site.gc-site :is(.score-row, .hr-item, .player-track-item, .lineup-team-header).tm, .gc-nfl.gc-site.gc-site :is(.nfl-score-row, .td-item).tm {
+  background: linear-gradient(90deg, var(--t2) 5px, transparent 5px), linear-gradient(108deg, transparent calc(100% - 118px), color-mix(in srgb, var(--t2) 13%, transparent) calc(100% - 118px) calc(100% - 98px), transparent calc(100% - 98px) calc(100% - 90px), color-mix(in srgb, var(--t2) 9%, transparent) calc(100% - 90px) calc(100% - 78px), transparent calc(100% - 78px)), linear-gradient(100deg, var(--t), var(--td) 88%) !important;
+}
+.gc-mlb.gc-site.gc-site :is(.leader-item, .leader-spotlight, .hr-item, .ps-team).tm { background-origin: border-box !important; }
+/* a losing team goes quiet but stays readable */
+.arena .game.state-post .row.is-loser, .gc-mlb.gc-site.gc-site .score-row.is-loser, .gc-nfl.gc-site.gc-site .nfl-score-row.is-loser { filter: none !important; }
+.arena .row.is-loser, .gc-mlb.gc-site.gc-site .score-row.tm.is-loser, .gc-nfl.gc-site.gc-site .nfl-score-row.tm.is-loser { background: linear-gradient(90deg, color-mix(in srgb, var(--t2) 60%, #10161e) 5px, transparent 5px), linear-gradient(100deg, color-mix(in srgb, var(--t) 48%, #10161e), color-mix(in srgb, var(--t) 14%, #10161e) 88%) !important; }
+.arena .row.is-loser :is(.who b, .score) { opacity: 1; } .arena .row.is-loser .who b, .gc-mlb.gc-site.gc-site .score-row.is-loser .team, .gc-nfl.gc-site.gc-site .is-loser .compact-team strong { color: rgba(255,255,255,.74) !important; }
+.arena .game.state-post { opacity: 1; } .arena .game.state-post .row.is-loser .score { background: rgba(255,255,255,.13) !important; color: rgba(255,255,255,.86) !important; box-shadow: none !important; }
+.gc-mlb.gc-site.gc-site.dashboard-page .game-card:has(.away-row.is-loser) .away-score, .gc-mlb.gc-site.gc-site.dashboard-page .game-card:has(.home-row.is-loser) .home-score, .gc-nfl.gc-site.gc-site .is-loser .nfl-score { background: #323b46 !important; color: rgba(255,255,255,.88) !important; box-shadow: none !important; } .gc-nfl.gc-site.gc-site .is-loser .nfl-score * { color: inherit !important; }
+/* logos keep a thin light edge so they never sink into their own color */
+.arena :is(.row, .moment, .side, .seed, .leader) .logo, .gc-mlb :is(.team-logo, .hr-logo, .lineup-logo, .ps-team img, .leader-team-logo, .leader-spotlight-logo), body.gc-nfl.gc-site.gc-site.gc-site :is(.compact-team-logo img, .leader-row > img, .td-team-badge, .dialog-team-pick img, .nfl-table img, .forecast-team img) { filter: drop-shadow(0 0 .7px rgba(255,255,255,1)) drop-shadow(0 0 .7px rgba(255,255,255,.9)) !important; }
+
+/* ---------- scoreboard type ---------- */
+.arena .who b, .gc-mlb.gc-site.gc-site .game-card .score-row .team, .gc-nfl.gc-site.gc-site .compact-team > span > strong:first-child { font: 700 27px/1 var(--f-jersey) !important; font-stretch: 82% !important; letter-spacing: .01em !important; }
+.arena .who small, .gc-mlb.gc-site.gc-site .game-card .team-record, .gc-nfl.gc-site.gc-site .compact-team > span > small { font: 600 12.5px/1.2 var(--f-text) !important; color: rgba(255,255,255,.86) !important; }
+.arena .row .meta { font-size: 13px; line-height: 1.3; } .arena .row .meta span { font-size: 14px; } .arena .row .meta small { font-size: 12.5px; }
+.gc-mlb.gc-site.gc-site .game-card .matchup-line b { font: 700 14px/1.25 var(--f-text) !important; } .gc-mlb.gc-site.gc-site .game-card .matchup-line small { font: 600 12px/1.25 var(--f-text) !important; }
+.arena .score { font: 700 35px/1 var(--f-jersey); font-stretch: 85%; min-width: 54px; height: 50px; } .gc-mlb.gc-site.gc-site .game-card .score { font: 700 33px/46px var(--f-jersey) !important; font-stretch: 85% !important; } .gc-nfl.gc-site.gc-site .nfl-score > b { font: 700 27px/1 var(--f-jersey) !important; font-stretch: 85% !important; } .gc-nfl.gc-site.gc-site .nfl-score > small { font-size: 9px !important; }
+.gc-nfl.gc-site.gc-site .quarter-scores b { font: 700 14px/1.1 var(--f-jersey) !important; } .gc-nfl.gc-site.gc-site .quarter-scores small { font: 600 10px/1.2 var(--f-text) !important; color: rgba(255,255,255,.72) !important; }
+.arena .last { font-size: 13px; color: var(--ink); } .gc-mlb.gc-site.gc-site .score-mini-last-play, .gc-nfl.gc-site.gc-site .score-state-strip strong { font: italic 700 15px/1.2 var(--f-jersey) !important; font-stretch: 86% !important; letter-spacing: .01em !important; }
+.when { font: 700 12.5px/1.1 var(--f-jersey) !important; letter-spacing: .03em !important; text-transform: uppercase; }
+
+/* ---------- feeds ---------- */
+.arena :is(.moment-main, .tracked-main) b, .gc-mlb.gc-site.gc-site .hr-item :is(.hr-name, .hr-name *), .gc-nfl.gc-site.gc-site .td-item .td-main > strong { font: 700 15px/1.2 var(--f-text) !important; color: #fff !important; }
+.arena .moment small, .arena .tracked small, .gc-mlb.gc-site.gc-site .hr-item :is(.hr-meta, .hr-meta *), .gc-nfl.gc-site.gc-site .td-item .td-main > :not(:first-child) { font: 400 12.5px/1.35 var(--f-text) !important; color: rgba(255,255,255,.9) !important; }
+.gc-nfl.gc-site.gc-site .td-item .td-main > .td-result { font: 700 15px/1.25 var(--f-jersey) !important; font-stretch: 88% !important; color: var(--gold) !important; }
+.arena .moment-main { padding-left: 13px !important; } .gc-mlb.gc-site.gc-site .hr-item { padding-left: 13px !important; } .gc-nfl.gc-site.gc-site .td-item { padding-left: 13px !important; }
+.arena .grade, .gc-mlb.gc-site.gc-site .hr-item .hr-rating { font: 700 23px/1 var(--f-jersey) !important; font-stretch: 85% !important; }
+
+/* ---------- leaders ---------- */
+.arena .leader { padding: 5px 12px 5px 15px !important; color: #fff; } .arena .leader + .leader { border-top: 1px solid rgba(0,0,0,.35); }
+.arena .leader:not(.is-first), .gc-mlb.gc-site.gc-site .leader-item.tm, .gc-nfl.gc-site.gc-site .leader-row.tm:not(.is-first) { background: linear-gradient(90deg, var(--t2) 4px, transparent 4px), linear-gradient(95deg, color-mix(in srgb, var(--t) 78%, #10161e), color-mix(in srgb, var(--t) 16%, #10161e) 82%) !important; }
+.arena .leader > i, .gc-nfl .leader-row > strong:first-child { font: 700 16px/1 var(--f-jersey) !important; color: rgba(255,255,255,.85) !important; }
+.arena .leader span b { font-size: 14.5px; } .arena .leader small { font-size: 12.5px; color: rgba(255,255,255,.8); }
+.arena .leader > strong { font: 700 23px/1 var(--f-jersey); font-stretch: 85%; } .arena .leader.is-first > strong { font-size: 36px; } .arena .leader .abbr { color: rgba(255,255,255,.85); font-size: 12px; }
+.arena .board header b { font: italic 700 21px/1 var(--f-jersey); font-stretch: 82%; text-transform: uppercase; } .arena .board header span { font-size: 13px; }
+.gc-nfl.gc-site.gc-site .leader-row { padding: 6px 11px 6px 13px !important; border-left: 0 !important; } .gc-nfl.gc-site.gc-site .leader-row > img { width: 32px !important; height: 32px !important; } .gc-nfl.gc-site.gc-site .leader-row { grid-template-columns: 24px 32px minmax(0, 1fr) auto !important; }
+.gc-nfl.gc-site.gc-site .leader-main strong { font: 700 15px/1.2 var(--f-text) !important; color: #fff !important; } .gc-nfl.gc-site.gc-site .leader-main span { font: 400 12.5px/1.25 var(--f-text) !important; color: rgba(255,255,255,.82) !important; }
+.gc-nfl.gc-site.gc-site .leader-value { font: 700 24px/1 var(--f-jersey) !important; font-stretch: 85% !important; color: #fff !important; } .gc-nfl.gc-site.gc-site .leader-row.is-first .leader-value { color: var(--gold) !important; font-size: 30px !important; }
+.gc-nfl.gc-site.gc-site .leader-card > header .eyebrow { font: italic 700 19px/1.1 var(--f-jersey) !important; font-stretch: 82% !important; text-transform: uppercase !important; color: var(--gold) !important; letter-spacing: .01em !important; }
+.gc-mlb.gc-site.gc-site .leader-card-label { padding: 0 !important; border: 0 !important; background: none !important; font: italic 700 20px/1 var(--f-jersey) !important; font-stretch: 82% !important; color: var(--gold) !important; letter-spacing: .01em !important; } .gc-mlb.gc-site.gc-site .leader-card-meta, .gc-mlb.gc-site.gc-site .leader-card-meta * { font: 400 12px/1 var(--f-text) !important; letter-spacing: 0 !important; text-transform: none !important; }
+.gc-mlb.gc-site.gc-site .leader-name { font: 700 14px/1.15 var(--f-text) !important; color: #fff !important; text-shadow: none !important; } .gc-mlb.gc-site.gc-site .leader-detail { font: 400 12px/1.2 var(--f-text) !important; color: rgba(255,255,255,.82) !important; letter-spacing: 0 !important; } .gc-mlb.gc-site.gc-site .leader-item .leader-team-chip { display: none !important; }
+.gc-mlb.gc-site.gc-site .leader-value { font: 700 22px/1 var(--f-jersey) !important; font-stretch: 85% !important; color: #fff !important; } .gc-mlb.gc-site.gc-site .leader-rank { font: 700 14px/1 var(--f-jersey) !important; border: 0 !important; background: none !important; color: rgba(255,255,255,.85) !important; }
+.gc-mlb.gc-site.gc-site .leader-spotlight-kicker { display: none !important; } .gc-mlb.gc-site.gc-site .leader-spotlight-name { font: 700 17px/1.15 var(--f-text) !important; color: #fff !important; } .gc-mlb.gc-site.gc-site .leader-spotlight-team { display: none !important; }
+.gc-mlb.gc-site.gc-site :is(.leader-spotlight-summary, .leader-spotlight-trend) { font: 400 11.5px/1.3 var(--f-text) !important; color: rgba(255,255,255,.88) !important; letter-spacing: 0 !important; white-space: normal !important; } .gc-mlb.gc-site.gc-site .leader-spotlight-value { font: 700 36px/1 var(--f-jersey) !important; font-stretch: 85% !important; color: #fff !important; } .gc-mlb.gc-site.gc-site .leader-spotlight-value-label { display: none !important; }
+
+/* ---------- team tables ---------- */
+.arena table.teams tbody th, .gc-nfl.gc-site.gc-site .nfl-table tbody tr.tm > :first-child, .gc-mlb.gc-site.gc-site .team-stats-table tbody tr.tm > :first-child { background: linear-gradient(90deg, var(--t2) 5px, transparent 5px), linear-gradient(95deg, var(--t), color-mix(in srgb, var(--t) 20%, transparent)) !important; }
+.arena table.teams tbody th { padding-left: 14px; } .arena table.teams tbody th b { font: 700 18px/1 var(--f-jersey); font-stretch: 85%; color: #fff; } .arena table.teams tbody th span { color: rgba(255,255,255,.9); }
+.gc-nfl.gc-site.gc-site .nfl-table tbody tr.tm > :first-child { padding-left: 14px !important; } .gc-nfl.gc-site.gc-site .nfl-table tbody tr.tm > :first-child * { color: #fff !important; }
+.gc-nfl.gc-site.gc-site .division-title, .arena .teams caption, .gc-mlb.gc-site.gc-site .team-stats-division-head strong { font: italic 700 19px/1.1 var(--f-jersey) !important; font-stretch: 82% !important; text-transform: uppercase; }
+
+/* ---------- game cards ---------- */
+.arena .side { background: linear-gradient(90deg, var(--t2) 7px, transparent 7px), linear-gradient(100deg, var(--t), var(--td)) !important; padding-left: 18px; } .arena .side.home { background: linear-gradient(270deg, var(--t2) 7px, transparent 7px), linear-gradient(260deg, var(--t), var(--td)) !important; padding-left: 14px; padding-right: 18px; }
+.arena .side .link { font: 700 24px/1 var(--f-jersey); font-stretch: 82%; } .arena .odds { font: 700 31px/1 var(--f-jersey); font-stretch: 85%; } .arena .side small { font-size: 12.5px; }
+.gc-mlb.gc-site.gc-site .lineup-team-header.lineup-team-header-home.tm { background: linear-gradient(270deg, var(--t2) 7px, transparent 7px), linear-gradient(260deg, var(--t), var(--td)) !important; } .gc-mlb.gc-site.gc-site .lineup-team-header.tm:not(.lineup-team-header-home) { background: linear-gradient(90deg, var(--t2) 7px, transparent 7px), linear-gradient(100deg, var(--t), var(--td)) !important; }
+.gc-mlb.gc-site.gc-site .lineup-team-header :is(.away-lineup-team, .home-lineup-team) { font: 700 27px/1 var(--f-jersey) !important; font-stretch: 82% !important; color: #fff !important; } .gc-mlb.gc-site.gc-site .lineup-team-last7 { font: 600 12.5px/1.2 var(--f-text) !important; color: rgba(255,255,255,.9) !important; }
+.arena .card-body h4, .gc-mlb.gc-site.gc-site .lineup-live-details h4 { font: italic 700 17px/1.2 var(--f-jersey) !important; font-stretch: 84% !important; text-transform: uppercase; letter-spacing: .01em !important; }
+
+@media (max-width: 1000px) { .hd .hd-tabs button { font-size: 15px !important; } }
+
+/* ---------- MLB layout for the bigger type ---------- */
+.gc-mlb.gc-site.gc-site .game-card .team-left { grid-template-columns: 40px 60px minmax(0, 1fr) !important; } .gc-mlb.gc-site.gc-site .game-card :is(.team-id, .team) { overflow: visible !important; }
+.gc-mlb.gc-site.gc-site .hr-item { padding: 8px 8px 8px 14px !important; }
+.gc-mlb.gc-site.gc-site .hr-item { grid-template-columns: 38px minmax(0, 1fr) 48px !important; }
+.gc-mlb.gc-site.gc-site .team-logo-streak:is([hidden], :empty) { display: none !important; }
+.gc-mlb.gc-site.gc-site .player-tracker-list .lineup-empty { font: 400 13.5px/1.4 var(--f-text) !important; }
+.gc-mlb.gc-site.gc-site .team-stats-table-wrap { border-color: var(--sk-edge) !important; } .gc-mlb.gc-site.gc-site .team-stats-table tbody tr.tm > :first-child * { color: #fff !important; text-shadow: none !important; } .gc-mlb.gc-site.gc-site .team-stats-table tbody tr.tm > :first-child { padding-left: 12px !important; }
+.gc-mlb.gc-site.gc-site .team-stats-table td { font-size: 13.5px !important; } .gc-mlb.gc-site.gc-site .team-stats-table th * { font-size: 12px !important; letter-spacing: 0 !important; }
+
+/* lineups */
+.gc-mlb.gc-site.gc-site .lineup-modal-header { background: linear-gradient(100deg, color-mix(in srgb, var(--at, #111a24) 55%, #111a24), #111a24 34%, #111a24 66%, color-mix(in srgb, var(--ht, #111a24) 55%, #111a24)) !important; }
+.gc-mlb.gc-site.gc-site .lineup-modal-matchup, .arena .card-top > strong { font: italic 700 23px/1 var(--f-jersey) !important; font-stretch: 82% !important; } .arena .card-top > strong small { font: 400 13px/1 var(--f-text); }
+.gc-mlb.gc-site.gc-site .lineup-modal-team .lineup-list > li { margin: 0 0 3px !important; padding-left: 8px !important; border-radius: 6px !important; background: linear-gradient(90deg, var(--t2) 4px, transparent 4px), linear-gradient(95deg, color-mix(in srgb, var(--t) 50%, #10161e), color-mix(in srgb, var(--t) 8%, #10161e) 80%) !important; }
+.gc-mlb.gc-site.gc-site .lineup-list .lineup-name-text { font: 700 14.5px/1.2 var(--f-text) !important; color: #fff !important; } .gc-mlb.gc-site.gc-site .lineup-list .lineup-slot { font: 700 15px/1 var(--f-jersey) !important; }
+.gc-mlb.gc-site.gc-site .lineup-list .lineup-dashboard-stats { white-space: normal !important; overflow: visible !important; height: auto !important; max-height: none !important; font: 600 11.5px/1.25 var(--f-text) !important; color: rgba(255,255,255,.84) !important; } .gc-mlb.gc-site.gc-site .lineup-list .lineup-today { font-size: 12.5px !important; color: #fff !important; }
+.gc-mlb.gc-site.gc-site .lineup-team-pitcher :is(.pitcher-identity-name) { font: 700 15px/1.2 var(--f-text) !important; } .gc-mlb.gc-site.gc-site .lineup-team-pitcher .lineup-team-pitcher-meta, .gc-mlb.gc-site.gc-site .lineup-team-pitcher .lineup-team-pitcher-meta * { font-size: 12px !important; }
+.gc-mlb.gc-site.gc-site .lineup-live-details :is(.ticker, .ticker *, .status) { font-size: 13px !important; line-height: 1.35 !important; } .gc-mlb.gc-site.gc-site .lineup-live-details .ticker-name { font-weight: 700 !important; }
+.arena .lineup li:not(.is-hot, .is-cold) { border-left: 0; background: linear-gradient(90deg, var(--t2) 4px, transparent 4px), linear-gradient(95deg, color-mix(in srgb, var(--t) 58%, #10161e), color-mix(in srgb, var(--t) 10%, #10161e) 80%); } .arena .lineup li button { padding-left: 11px; }
+.arena .lineup .name b { font-size: 15px; color: #fff; } .arena .lineup li .line { font-size: 12.5px; } .arena .lineup li strong { font-size: 12.5px; } .arena :is(.ovr, .proj) { font: 700 18px/1 var(--f-jersey); font-stretch: 88%; } .arena :is(.ovr, .proj) small { font: 600 10px/1 var(--f-text); }
+
+/* player cards wear the team */
+.arena .player-card .card-top, .arena .team-card .card-top { background: linear-gradient(90deg, var(--t2) 7px, transparent 7px), linear-gradient(100deg, var(--t), var(--td) 62%, var(--panel)); padding-left: 18px; } .arena .player-name strong { font: 700 21px/1.1 var(--f-text); color: #fff; } .arena .player-name small { color: rgba(255,255,255,.88); font-size: 13px; }
+.arena .bars i.is-over { background: var(--t2); } .arena .bars b { font: 700 13px/1.3 var(--f-jersey); } .arena .stat-table thead th { font-size: 12px; } .arena .results span, .arena .player-body :is(.bio, dl) { font-size: 12px; } .arena .why small { font-size: 12px; }
+
+/* brackets */
+.arena .banner h2, .gc-mlb.gc-site.gc-site .ps-title { font: italic 700 34px/1.1 var(--f-jersey) !important; font-stretch: 82% !important; text-transform: uppercase; letter-spacing: .01em !important; } .arena .banner p { font-size: 13px; color: rgba(255,255,255,.82); } .arena .half h3, .arena .is-real h3 { font: italic 700 17px/22px var(--f-jersey); font-stretch: 85%; text-transform: uppercase; } .arena .half h4 { font: 600 12px/1.3 var(--f-text) !important; text-transform: none; }
+.arena .seed { min-height: 38px; } .arena .bracket-wide .seed { min-height: 40px; padding-left: 10px !important; } .arena .seed b { font: 700 18px/1 var(--f-jersey); font-stretch: 85%; } .arena .bracket-wide .seed.is-open b { font: 400 12px/1.2 var(--f-text); } .arena .seed em, .arena .bracket-wide .seed em { font: 700 17px/1 var(--f-jersey); } .arena .seed i { font-size: 12px; } .arena .bracket-wide .seed i { width: auto; min-width: 10px; } .arena .bracket-wide .seed .logo { width: 26px; height: 26px; }
+.gc-mlb.gc-site.gc-site .ps-team { min-height: 34px !important; } .gc-mlb.gc-site.gc-site .ps-team.tm { padding-left: 10px !important; } .gc-mlb.gc-site.gc-site .ps-team strong { font: 700 17px/1 var(--f-jersey) !important; font-stretch: 85% !important; color: #fff !important; } .gc-mlb.gc-site.gc-site .ps-team small { font: 600 11.5px/1.1 var(--f-text) !important; color: rgba(255,255,255,.85) !important; }
+.gc-mlb.gc-site.gc-site .ps-series header :is(span, b), .gc-mlb.gc-site.gc-site .ps-series footer, .gc-mlb.gc-site.gc-site .ps-round-label { font: 600 11px/1.3 var(--f-text) !important; letter-spacing: 0 !important; text-transform: none !important; } .gc-mlb.gc-site.gc-site .ps-round-label { font-size: 12.5px !important; font-weight: 700 !important; } .gc-mlb.gc-site.gc-site .ps-league-card h3 { font: italic 700 18px/1.3 var(--f-jersey) !important; font-stretch: 85% !important; letter-spacing: .01em !important; } .gc-mlb.gc-site.gc-site .ps-head small { font: 400 13px/1.4 var(--f-text) !important; letter-spacing: 0 !important; text-transform: none !important; } .gc-mlb.gc-site.gc-site .ps-head > span { font: 700 14px/1.4 var(--f-jersey) !important; letter-spacing: .02em !important; }
+
+/* ---------- forecasts ---------- */
+.arena .forecast header b, .arena .forecast header button { font: 700 19px/1 var(--f-jersey); font-stretch: 85%; } .arena .forecast header span, .arena .forecast footer { font-size: 13px; }
+.arena .forecast { gap: 7px; padding: 10px 13px; } .arena .forecast .projected { gap: 8px; } .arena .forecast .projected > span { padding: 2px 8px 5px; } .arena .forecast .projected .logo { width: 30px; height: 30px; } .arena .projected > span { flex: 1; justify-content: center; padding: 7px 10px; border-radius: 9px; background: linear-gradient(0deg, var(--t2) 4px, transparent 4px), linear-gradient(160deg, var(--t), var(--td)); color: #fff; } .arena .projected > small { flex: none; } .arena .projected b { font: 700 28px/1 var(--f-jersey); font-stretch: 85%; } .arena .projected.big b { font-size: 42px; } .arena .chance b { font: 700 24px/1 var(--f-jersey); font-stretch: 85%; } .arena .reasons li { font-size: 13.5px; }
+.gc-nfl.gc-site.gc-site .forecast-matchup-card { padding: 0 !important; background: var(--sk-panel) !important; } .gc-nfl.gc-site.gc-site .forecast-team.tm { align-self: stretch; align-content: center; padding: 16px 12px !important; background: linear-gradient(90deg, var(--t2) 7px, transparent 7px), linear-gradient(100deg, var(--t), var(--td)) !important; } .gc-nfl.gc-site.gc-site .forecast-team.home.tm { background: linear-gradient(270deg, var(--t2) 7px, transparent 7px), linear-gradient(260deg, var(--t), var(--td)) !important; }
+.gc-nfl.gc-site.gc-site .forecast-team strong { font: 700 50px/1 var(--f-jersey) !important; font-stretch: 82% !important; letter-spacing: .01em !important; color: #fff !important; } .gc-nfl.gc-site.gc-site .forecast-team span { font: 700 17px/1.2 var(--f-text) !important; color: rgba(255,255,255,.92) !important; } .gc-nfl.gc-site.gc-site .forecast-vs strong { font: italic 700 21px/1.1 var(--f-jersey) !important; font-stretch: 84% !important; } .gc-nfl.gc-site.gc-site .forecast-vs { padding: 12px 0; }
+.gc-nfl.gc-site.gc-site .score-build { grid-template-columns: 44px 1fr 1fr !important; } .gc-nfl.gc-site.gc-site .score-build > header { font-size: 13px !important; } .gc-nfl.gc-site.gc-site .score-build-row { grid-template-columns: 30px 84px repeat(5, minmax(0, 1fr)) !important; padding: 8px 8px !important; } .gc-nfl.gc-site.gc-site .score-build-row.tm { background: linear-gradient(100deg, color-mix(in srgb, var(--t) 75%, #10161e), color-mix(in srgb, var(--t) 18%, #10161e)) !important; }
+.gc-nfl.gc-site.gc-site .score-build-row > strong { font: 700 20px/1 var(--f-jersey) !important; font-stretch: 85% !important; color: #fff !important; -webkit-text-stroke: 0 !important; text-shadow: none !important; } .gc-nfl.gc-site.gc-site .score-build-row span { font: 600 11px/1.3 var(--f-text) !important; letter-spacing: 0 !important; color: rgba(255,255,255,.8) !important; } .gc-nfl.gc-site.gc-site .score-build-row span b { font: 700 16px/1.1 var(--f-jersey) !important; color: #fff !important; }
+.gc-nfl.gc-site.gc-site .baseline-math > b { font-size: 11px !important; letter-spacing: 0 !important; max-width: 90px !important; } .gc-nfl.gc-site.gc-site .baseline-math-row strong { font: 700 15px/1.2 var(--f-jersey) !important; color: #fff !important; } .gc-nfl.gc-site.gc-site .baseline-math-row span { font: 600 12px/1.35 var(--f-text) !important; } .gc-nfl.gc-site.gc-site .baseline-math-row small { font: 400 11.5px/1.35 var(--f-text) !important; white-space: normal !important; overflow: visible !important; color: rgba(255,255,255,.72) !important; }
+
+/* ---------- NFL game card ---------- */
+.gc-nfl.gc-site.gc-site .dialog-head { background: linear-gradient(100deg, var(--at, #111a24), color-mix(in srgb, var(--at, #111a24) 25%, #0b1118) 38%, #0b1118 50%, color-mix(in srgb, var(--ht, #111a24) 25%, #0b1118) 62%, var(--ht, #111a24)) !important; border-radius: 10px !important; } .gc-nfl.gc-site.gc-site .dialog-head h2 { font: italic 700 28px/1.05 var(--f-jersey) !important; font-stretch: 82% !important; text-transform: uppercase !important; }
+.gc-nfl.gc-site.gc-site .matchup-table .matchup-team-head strong { font: 700 17px/1.1 var(--f-text) !important; } .gc-nfl.gc-site.gc-site .matchup-table .matchup-team-head small { font: 600 11px/1.2 var(--f-text) !important; letter-spacing: 0 !important; } .gc-nfl.gc-site.gc-site .matchup-table thead th:has(.tm) { background: linear-gradient(100deg, var(--th, var(--sk-raised)), var(--sk-panel)) !important; }
+.gc-nfl.gc-site.gc-site .matchup-table .matchup-line small { font: 600 11px/1.1 var(--f-text) !important; letter-spacing: 0 !important; } .gc-nfl.gc-site.gc-site .matchup-table .matchup-line b { font: 700 20px/1 var(--f-jersey) !important; font-stretch: 88% !important; } .gc-nfl.gc-site.gc-site .matchup-table .matchup-line em { font: 600 12.5px/1 var(--f-text) !important; } .gc-nfl.gc-site.gc-site .matchup-table .matchup-rating { font: 700 15px/1.2 var(--f-jersey) !important; }
+.gc-nfl.gc-site.gc-site .matchup-table .matchup-row > th { font: 700 15.5px/1.15 var(--f-jersey) !important; letter-spacing: .01em !important; } .gc-nfl.gc-site.gc-site .matchup-table .matchup-row > th small, .gc-nfl.gc-site.gc-site .matchup-table .matchup-section small { font: 400 11.5px/1.2 var(--f-text) !important; letter-spacing: 0 !important; } .gc-nfl.gc-site.gc-site .matchup-table .matchup-section span { font: italic 700 16px/1.1 var(--f-jersey) !important; letter-spacing: .02em !important; }
+.gc-nfl.gc-site.gc-site .team-comparison > header p { font: 700 15px/1.2 var(--f-text) !important; } .gc-nfl.gc-site.gc-site .team-comparison > :is(header small, footer) { font: 400 12px/1.3 var(--f-text) !important; }
+.gc-nfl.gc-site.gc-site .coverage-side.tm > header { margin: -1px -1px 8px !important; padding: 6px 14px !important; border-radius: 10px 10px 0 0; background: linear-gradient(90deg, var(--t2) 6px, transparent 6px), linear-gradient(100deg, var(--t), var(--td)) !important; } .gc-nfl.gc-site.gc-site .coverage-side > header strong { font: italic 700 19px/1.1 var(--f-jersey) !important; font-stretch: 84% !important; color: #fff !important; }
+.gc-nfl.gc-site.gc-site .alignment-row small { font: 600 12px/1.2 var(--f-text) !important; } .gc-nfl.gc-site.gc-site .alignment-row .position-label { font: 700 13px/1.2 var(--f-jersey) !important; }
+.gc-mlb.gc-site.gc-site .ps-series.is-pending .ps-pips { display: none !important; } .gc-mlb.gc-site.gc-site .ps-team :is(strong, small) { overflow: visible !important; text-overflow: clip !important; }
+
+/* ---------- MLB pitching tab ---------- */
+.gc-mlb.gc-site.gc-site .lineup-pitching-panel.tm > .lineup-pitching-header { margin: 0 0 6px !important; padding: 8px 12px !important; border-radius: 7px !important; background: linear-gradient(90deg, var(--t2) 5px, transparent 5px), linear-gradient(100deg, var(--t), var(--td)) !important; font: italic 700 20px/1 var(--f-jersey) !important; font-stretch: 84% !important; text-transform: uppercase; } .gc-mlb.gc-site.gc-site .lineup-pitching-header * { font: inherit !important; color: #fff !important; }
+.gc-mlb.gc-site.gc-site .lineup-pitching-panel .pitcher-identity-name { font: 700 14.5px/1.2 var(--f-text) !important; color: #fff !important; } .gc-mlb.gc-site.gc-site .lineup-pitching-panel :is(.bullpen-meta, .pitching-card-meta, .bullpen-today) { font-size: 12.5px !important; color: rgba(255,255,255,.88) !important; } .gc-mlb.gc-site.gc-site .lineup-pitching-panel .relief-prediction-line { font: 600 12.5px/1.3 var(--f-text) !important; }
+.gc-mlb.gc-site.gc-site .lineup-pitching-subhead { font: italic 700 16px/1.2 var(--f-jersey) !important; font-stretch: 85% !important; color: var(--gold) !important; } .gc-mlb.gc-site.gc-site .lineup-pitching-panel :is(.pitching-card-label, .bullpen-summary-label) { font: italic 700 14px/1.2 var(--f-jersey) !important; } .gc-mlb.gc-site.gc-site .bullpen-summary-window { font: 400 11px/1.2 var(--f-text) !important; } .gc-mlb.gc-site.gc-site .bullpen-summary-grid span { font: 700 13px/1.2 var(--f-jersey) !important; } .gc-mlb.gc-site.gc-site .bullpen-summary-grid b { font: 600 11px/1.3 var(--f-text) !important; }
+
+/* ---------- MLB player card: team band, and larger when the window has room ---------- */
+.gc-mlb.gc-site.gc-site .player-stat-header { background: linear-gradient(100deg, color-mix(in srgb, var(--player-team-primary, #1c2836) 82%, #0b1118), color-mix(in srgb, var(--player-team-primary, #1c2836) 22%, #111a24) 70%) !important; } .gc-mlb.gc-site.gc-site #playerStatName { font: 700 20px/1.1 var(--f-text) !important; color: #fff !important; white-space: normal !important; } .gc-mlb.gc-site.gc-site #playerStatMeta { font-size: 13px !important; color: rgba(255,255,255,.88) !important; }
+@media (min-width: 1380px) and (min-height: 840px) { .gc-mlb.gc-site.gc-site .player-stat-modal { zoom: 1.15; width: 900px !important; max-width: 900px !important; } }
+.gc-mlb.gc-site.gc-site #playerStatName * { display: inline !important; margin-left: 5px; }
+
+/* ---------- MLB roster tab ---------- */
+.gc-mlb.gc-site.gc-site :is(.lineup-roster-panel, .roster-panel).tm > :is(.lineup-roster-header, .lineup-pitching-header, header) { background: linear-gradient(90deg, var(--t2) 5px, transparent 5px), linear-gradient(100deg, var(--t), var(--td)) !important; }
+
+/* ---------- NFL pre-game card: split into tabs by pages.js, so its text can be full size ---------- */
+@media (min-width: 1001px) { .gc-nfl.gc-site.gc-site .game-detail-tab-panel.forecast-stage-panel:not(:has(> .team-comparison)) { zoom: 1.22; } }
+.gc-nfl.gc-site.gc-site .dialog-forecast-team strong { font: 700 34px/1 var(--f-jersey) !important; font-stretch: 82% !important; letter-spacing: .01em !important; color: #fff !important; } .gc-nfl.gc-site.gc-site .dialog-forecast-team :is(span, small) { font: 600 13px/1.3 var(--f-text) !important; color: rgba(255,255,255,.92) !important; -webkit-text-stroke: 0 !important; text-shadow: none !important; }
+.gc-nfl.gc-site.gc-site .dialog-forecast-team.tm { background: linear-gradient(90deg, var(--t2) 6px, transparent 6px), linear-gradient(100deg, var(--t), var(--td)) !important; box-shadow: none !important; } .gc-nfl.gc-site.gc-site .dialog-forecast-team.tm:last-child { background: linear-gradient(270deg, var(--t2) 6px, transparent 6px), linear-gradient(260deg, var(--t), var(--td)) !important; }
+
+/* outlined team-color lettering was hard to read: plain white instead */
+body.gc-nfl.gc-site.gc-site.gc-site .dialog-forecast-team:first-child span,
+body.gc-nfl.gc-site.gc-site.gc-site .dialog-forecast-team:last-child span,
+body.gc-nfl.gc-site.gc-site.gc-site .score-build-row > strong,
+body.gc-nfl.gc-site.gc-site.gc-site .roster-evolution-card > header strong,
+body.gc-nfl.gc-site.gc-site.gc-site .equation-line > strong,
+body.gc-nfl.gc-site.gc-site.gc-site .dialog-unit-hero > article:first-child > strong,
+body.gc-nfl.gc-site.gc-site.gc-site .forecast-personnel-panel > header strong,
+body.gc-nfl.gc-site.gc-site.gc-site .defense-identity-card header strong,
+body.gc-nfl.gc-site.gc-site.gc-site .offense-scheme-card header strong,
+body.gc-nfl.gc-site.gc-site.gc-site .defense-identity-card > div b,
+body.gc-nfl.gc-site.gc-site.gc-site .player-edge-card > header .player-name-button,
+body.gc-nfl.gc-site.gc-site.gc-site .receiving-team-board > header strong,
+body.gc-nfl.gc-site.gc-site.gc-site .defensive-team-board > header strong,
+body.gc-nfl.gc-site.gc-site.gc-site .receiving-player .player-name-button,
+body.gc-nfl.gc-site.gc-site.gc-site .defensive-player .player-name-button,
+body.gc-nfl.gc-site.gc-site.gc-site .defense-imbalance-card > header strong,
+body.gc-nfl.gc-site.gc-site.gc-site .matchup-equation-card > header strong,
+body.gc-nfl.gc-site.gc-site.gc-site .starter-unit-panel > header strong { -webkit-text-stroke: 0 !important; text-shadow: none !important; color: #fff !important; }
+.gc-nfl.gc-site.gc-site #gameDialog .pg { margin: 6px 0 10px !important; } .gc-nfl.gc-site.gc-site .dialog-head :is(.eyebrow, p, small) { font: 600 13px/1.3 var(--f-text) !important; color: rgba(255,255,255,.88) !important; }
+.gc-nfl.gc-site.gc-site .forecast-stage-footer button { border: 1px solid var(--sk-edge) !important; border-radius: 99px !important; background: var(--sk-raised) !important; color: #fff !important; font: 700 13px/1 var(--f-jersey) !important; } .gc-nfl.gc-site.gc-site .forecast-stage-footer button.next { border-color: var(--hd-line) !important; background: var(--hd-line) !important; color: #1d1400 !important; }
+.gc-nfl.gc-site.gc-site .dialog-favorite .probability-ring span { font: 600 9px/1.1 var(--f-text) !important; letter-spacing: 0 !important; }
+.gc-nfl.gc-site.gc-site .madden-dialog-tabs button { font: 700 15px/1.05 var(--f-jersey) !important; font-stretch: 88% !important; }
+.gc-mlb.gc-site.gc-site .team-detail-modal .lineup-modal-header { background: linear-gradient(100deg, color-mix(in srgb, var(--team-color, #1c2836) 80%, #1c2836), #111a24 70%) !important; }
+.gc-nfl.gc-site.gc-site .forecast-personnel-panel :is(.player-name-button, strong) { color: #fff !important; } .gc-nfl.gc-site.gc-site .forecast-personnel-panel [class*="player"], .gc-nfl.gc-site.gc-site .forecast-personnel-panel [class*="row"] { opacity: 1 !important; }
+.gc-mlb.gc-site.gc-site .lineup-pitching-panel .pitching-card-meta { white-space: normal !important; overflow: visible !important; }
+
+/* ---------- smaller windows: the same roles, one step down ---------- */
+@media (min-width: 1001px) and (max-height: 800px) {
+  .gc-nfl.gc-site.gc-site .coverage-side.tm > header { margin-bottom: 4px !important; padding: 4px 12px !important; }
+  .gc-mlb.gc-site.gc-site .lineup-live-details :is(.ticker, .ticker *, .status) { font-size: 12px !important; line-height: 1.25 !important; }
+}
+@media (min-width: 1001px) and (max-width: 1200px) {
+  .hd .hd-tabs button { padding: 0 7px !important; font-size: 13.5px !important; font-stretch: 80% !important; } .hd-title { font-size: 18.5px !important; }
+  .arena .player-name strong { font-size: 17px; } .arena .player-card .card-body { padding-top: 6px; padding-bottom: 6px; } .arena .player-card .card-body h4 { font-size: 14px !important; }
+  .gc-mlb.gc-site.gc-site .lineup-live-details :is(.ticker, .ticker *, .status) { font-size: 11px !important; }
+}
