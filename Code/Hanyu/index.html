@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script src="../shared/ot-load.js?v=6"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hanyu</title>
+  <link rel="icon" type="image/svg+xml" href="../shared/icons/hanyu.svg?v=90d2b4">
+  <meta name="description" content="A guided path from pinyin to fluent Mandarin: lessons, spaced-repetition review, stroke-order practice, tone training and graded vocabulary exposure.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <div class="paper" aria-hidden="true"></div>
+  <nav class="rail" aria-label="Sections">
+    <span class="rail-group" aria-hidden="true">学</span>
+    <a href="#path" data-route="path" title="Path: the curriculum"><b>路</b><span>Path</span></a>
+    <a href="#review" data-route="review" title="Spaced review"><b>复</b><span>Review</span><i id="due-badge" class="badge" hidden></i></a>
+    <a href="#class" data-route="class" title="Class: study, speak, test"><b>课</b><span>Class</span><i id="test-badge" class="badge gold" hidden></i></a>
+    <span class="rail-group" aria-hidden="true">练</span>
+    <a href="#sounds" data-route="sounds" title="Sounds and tones"><b>音</b><span>Sounds</span></a>
+    <a href="#hanzi" data-route="hanzi" title="Characters"><b>字</b><span>Hanzi</span></a>
+    <a href="#listen" data-route="listen" title="Listening"><b>听</b><span>Listen</span></a>
+    <a href="#read" data-route="read" title="Reading and reading aloud"><b>读</b><span>Read</span></a>
+    <a href="#type" data-route="type" title="Typing"><b>打</b><span>Type</span></a>
+    <a href="#flow" data-route="flow" title="Exposure flow"><b>流</b><span>Flow</span></a>
+    <span class="rail-group" aria-hidden="true">查</span>
+    <a href="#words" data-route="words" title="Word list"><b>词</b><span>Words</span></a>
+    <a href="#guide" data-route="guide" title="The guide to fluency"><b>道</b><span>Guide</span></a>
+    <span class="rail-group" aria-hidden="true">赏</span>
+    <a href="#idioms" data-route="idioms" title="Idioms, metaphors and sayings"><b>喻</b><span>Idioms</span></a>
+    <a href="#poetry" data-route="poetry" title="Poetry"><b>诗</b><span>Poetry</span></a>
+    <button class="rail-settings" type="button" id="open-settings" aria-label="Settings"></button>
+  </nav>
+  <main id="view" class="view"></main>
+
+  <!-- data -->
+  <script src="data/words.js"></script>
+  <script src="data/chars.js"></script>
+  <script src="data/syllables.js"></script>
+  <!-- engine -->
+  <script src="../shared/vendor/hanzi-writer.min.js"></script>
+  <script src="js/core.js"></script>
+  <!-- curriculum -->
+  <script src="content/stage0-sounds.js?v=20261223"></script>
+  <script src="content/stage1-survival.js?v=20261223"></script>
+  <script src="content/stage2-foundations.js?v=20261223"></script>
+  <script src="content/stage3-building.js?v=20261223"></script>
+  <script src="content/stage4-intermediate.js?v=20261223"></script>
+  <script src="content/stage5-advanced.js?v=20261223"></script>
+  <script src="content/stage6-mastery.js?v=20261223"></script>
+  <script src="content/track-hanzi.js?v=20261223"></script>
+  <script src="content/guide.js?v=20261223"></script>
+  <script src="content/passages.js"></script>
+  <script src="content/tone-changes.js"></script>
+  <script src="content/readings.js?v=20261223"></script>
+  <script src="content/readings-more-1.js?v=20261223"></script>
+  <script src="content/readings-more-2.js?v=20261223"></script>
+  <script src="content/readings-more-3.js?v=20261223"></script>
+  <script src="content/listening.js?v=20261223"></script>
+  <script src="content/listening-more-1.js?v=20261223"></script>
+  <script src="content/listening-more-2.js?v=20261223"></script>
+  <script src="content/listening-more-3.js?v=20261223"></script>
+  <script src="content/idioms-chengyu.js?v=20261223"></script>
+  <script src="content/idioms-sayings.js?v=20261223"></script>
+  <script src="content/poems-1.js?v=20261223"></script>
+  <script src="content/poems-2.js?v=20261223"></script>
+  <!-- views -->
+  <script src="js/voice.js?v=20261223"></script>
+  <script src="js/path.js?v=20261223"></script>
+  <script src="js/lesson.js?v=20261223"></script>
+  <script src="js/review.js?v=20261223"></script>
+  <script src="js/hanzi.js?v=20261223"></script>
+  <script src="js/sounds.js?v=20261223"></script>
+  <script src="js/words.js"></script>
+  <script src="js/flow.js"></script>
+  <script src="js/guide.js?v=20261223"></script>
+  <script src="js/class.js?v=20261223"></script>
+  <script src="js/reader.js?v=20261223"></script>
+  <script src="js/read.js?v=20261223"></script>
+  <script src="js/listen.js?v=20261223"></script>
+  <script src="js/idioms.js"></script>
+  <script src="js/poetry.js"></script>
+  <script src="js/type.js?v=20261223"></script>
+  <script src="js/main.js?v=20261223"></script>
+<script src="../shared/ot-corner.js?v=9" defer></script>
+</body>
+</html>

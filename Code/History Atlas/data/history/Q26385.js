@@ -1,0 +1,1 @@
+(window.ATLAS_H||={})["Q26385"]={"s":["Vermandois"],"c":[],"e":[[1077,0,0,0,"In 1077, the last count of the first house of Vermandois, Herbert IV, received the county of Valois through his wife.",[],0,1]],"k":[],"g":[],"cap":[],"pop":[]};

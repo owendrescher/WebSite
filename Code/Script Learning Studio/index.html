@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <script src="../shared/ot-load.js?v=6"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Script Learning Studio</title>
+    <link rel="icon" type="image/svg+xml" href="../shared/icons/scripts.svg?v=d9dcdd">
+    <link rel="stylesheet" href="styles.css?v=20261222b" />
+  </head>
+  <body data-script="none" data-stage="scripts">
+    <div class="app">
+      <header id="script-toolbar" class="topbar">
+        <nav class="crumbs" aria-label="Where you are">
+          <button id="browse-scripts" class="crumb crumb-root" type="button">Scripts</button>
+          <span class="crumb-sep crumb-for-script" aria-hidden="true">/</span>
+          <button id="toolbar-title" class="crumb crumb-for-script" type="button"></button>
+          <span class="crumb-sep crumb-for-mode" aria-hidden="true">/</span>
+          <span id="crumb-mode" class="crumb crumb-current crumb-for-mode"></span>
+        </nav>
+        <button id="help-toggle" class="sound-toggle help-toggle" type="button" popovertarget="help-menu" aria-label="Help and sources" title="Help and sources">?</button>
+        <button id="sound-toggle" class="sound-toggle" type="button" popovertarget="sound-menu" aria-label="Sound settings" title="Sound settings">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor" />
+            <path class="sound-waves" d="M15.5 9.2a4 4 0 0 1 0 5.6M18.2 6.6a7.6 7.6 0 0 1 0 10.8" />
+            <path class="sound-muted" d="M16 9.5l5 5M21 9.5l-5 5" />
+          </svg>
+        </button>
+        <div id="script-switcher" class="script-switcher" aria-label="Switch script"></div>
+        <div id="help-menu" class="sound-menu help-menu" popover></div>
+        <div id="sound-menu" class="sound-menu" popover>
+          <p class="sound-menu-label">Sounds</p>
+          <div id="sound-sets" class="sound-sets" role="group" aria-label="Sound set"></div>
+          <label class="sound-menu-label" for="sound-volume">Volume</label>
+          <input id="sound-volume" class="sound-volume" type="range" min="0" max="100" step="1" />
+          <p class="sound-menu-label">Voice</p>
+          <div class="sound-voice" role="group" aria-label="Reading voice">
+            <button id="voice-female" class="toggle-option" type="button">Female</button>
+            <button id="voice-male" class="toggle-option" type="button">Male</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="stage">
+        <section id="script-panel" class="panel" aria-label="Choose a script">
+          <div id="script-grid" class="script-grid"></div>
+        </section>
+
+        <section id="mode-panel" class="panel is-hidden" aria-label="Choose a practice mode">
+          <div class="mode-grid">
+            <button id="mode-match" class="mode-card" type="button">
+              <span id="mode-match-art" class="mode-art" aria-hidden="true"></span>
+              <span class="mode-foot">
+                <strong>Speed Match</strong>
+                <span>Drag each character onto its sound</span>
+              </span>
+            </button>
+            <button id="mode-choice" class="mode-card" type="button">
+              <span id="mode-choice-art" class="mode-art" aria-hidden="true"></span>
+              <span class="mode-foot">
+                <strong>Quick Choice</strong>
+                <span>One character, four answers</span>
+              </span>
+            </button>
+            <button id="mode-trace" class="mode-card" type="button">
+              <span id="mode-trace-art" class="mode-art" aria-hidden="true"></span>
+              <span class="mode-foot">
+                <strong>Trace</strong>
+                <span>Learn the shape stroke by stroke</span>
+              </span>
+            </button>
+          </div>
+        </section>
+
+        <section id="match-panel" class="panel play-panel is-hidden" aria-label="Speed match">
+          <div class="hud">
+            <div class="hud-stats">
+              <div class="stat stat-time"><span>Time</span><strong id="time-left">0:00.0</strong></div>
+              <div class="stat"><span>Score</span><strong id="score-value">0</strong></div>
+              <div class="stat stat-streak"><span>Streak</span><strong id="streak-value">0</strong></div>
+              <div class="stat"><span>Accuracy</span><strong id="accuracy-value">--</strong></div>
+            </div>
+            <div class="hud-actions">
+              <div class="choice-type-toggle" role="group" aria-label="Speed match set">
+                <button id="match-type-letters" class="toggle-option is-active" type="button">Sounds</button>
+                <button id="match-type-words" class="toggle-option" type="button">Words</button>
+              </div>
+              <div class="pair-picker" role="group" aria-label="Number of pairs">
+                <label for="match-pairs">Pairs</label>
+                <button id="match-pairs-less" type="button" aria-label="Fewer pairs">−</button>
+                <input id="match-pairs" type="number" inputmode="numeric" min="2" max="28" value="6" />
+                <button id="match-pairs-more" type="button" aria-label="More pairs">+</button>
+                <button id="match-pairs-max" type="button">Max</button>
+              </div>
+              <button class="button" type="button" popovertarget="match-best">Best</button>
+              <button id="match-reset" class="button" type="button">Reset</button>
+            </div>
+            <div class="time-meter" aria-hidden="true"><div id="time-meter-fill" class="time-meter-fill"></div></div>
+          </div>
+
+          <div class="match-board-wrap">
+            <div id="answer-grid" class="answer-grid" role="group" aria-label="Matching tiles"></div>
+            <p id="match-feedback" class="feedback" aria-live="polite"></p>
+            <div id="match-summary" class="summary-card is-hidden">
+              <h3>Round complete</h3>
+              <p id="summary-copy"></p>
+            </div>
+          </div>
+
+          <div class="sr-only" aria-live="polite">
+            <p id="match-prompt-label"></p>
+            <p id="match-letter"></p>
+            <p id="match-letter-name"></p>
+            <p id="match-copy"></p>
+          </div>
+
+          <div id="match-best" class="best-pop" popover>
+            <h3>Fastest clears</h3>
+            <p id="match-best-set" class="best-set"></p>
+            <ol id="leaderboard-list" class="leaderboard-list"></ol>
+          </div>
+        </section>
+
+        <section id="choice-panel" class="panel play-panel is-hidden" aria-label="Quick choice">
+          <div class="hud">
+            <div class="hud-stats">
+              <div class="stat stat-time"><span>Time</span><strong id="choice-time">0:00.0</strong></div>
+              <div class="stat"><span>Score</span><strong id="choice-score">0</strong></div>
+              <div class="stat stat-streak"><span>Streak</span><strong id="choice-streak">0</strong></div>
+              <div class="stat"><span>Accuracy</span><strong id="choice-accuracy">--</strong></div>
+            </div>
+            <p id="choice-prompt-label" class="hud-note"></p>
+            <div class="hud-actions">
+              <div class="choice-type-toggle" role="group" aria-label="Quick choice game type">
+                <button id="choice-type-letters" class="toggle-option is-active" type="button">Sounds</button>
+                <button id="choice-type-names" class="toggle-option" type="button">Names</button>
+                <button id="choice-type-words" class="toggle-option" type="button">Words</button>
+              </div>
+              <button class="button" type="button" popovertarget="choice-best">Best</button>
+              <button id="choice-reset" class="button" type="button">Reset</button>
+            </div>
+            <div class="time-meter" aria-hidden="true"><div id="choice-progress-fill" class="time-meter-fill"></div></div>
+          </div>
+
+          <div class="choice-stage">
+            <div class="choice-symbol-wrap">
+              <div id="choice-symbol-pair" class="choice-symbol-pair" aria-live="polite">
+                <div id="choice-context-sample" class="choice-glyph-sample choice-context-sample">
+                  <span id="choice-context-symbol" class="choice-symbol" dir="rtl">?</span>
+                  <small>Before alif</small>
+                </div>
+                <div class="choice-glyph-sample choice-isolated-sample">
+                  <span id="choice-symbol" class="choice-symbol">?</span>
+                  <small>By itself</small>
+                </div>
+              </div>
+              <p id="choice-reveal" class="choice-reveal"></p>
+              <div id="choice-summary" class="summary-card is-hidden">
+                <h3>Round complete</h3>
+                <p id="choice-summary-copy"></p>
+              </div>
+            </div>
+            <div id="choice-options" class="choice-options" role="group" aria-label="Multiple choice answers"></div>
+            <p id="choice-copy" class="choice-hint"></p>
+          </div>
+
+          <p id="choice-feedback" aria-live="polite"></p>
+
+          <div id="choice-best" class="best-pop" popover>
+            <h3>Fastest runs</h3>
+            <p id="choice-best-set" class="best-set"></p>
+            <ol id="choice-leaderboard-list" class="leaderboard-list"></ol>
+          </div>
+        </section>
+
+        <section id="trace-panel" class="panel trace-panel is-hidden" aria-label="Trace">
+          <aside class="trace-info">
+            <div class="choice-type-toggle trace-type-toggle" role="group" aria-label="Trace letters or words">
+              <button id="trace-type-letters" class="toggle-option is-active" type="button">Letters</button>
+              <button id="trace-type-words" class="toggle-option" type="button">Words</button>
+            </div>
+            <div class="trace-identity">
+              <p id="trace-symbol" class="trace-symbol"></p>
+              <div>
+                <h3 id="trace-name"></h3>
+                <p id="trace-sound" class="trace-sound"></p>
+              </div>
+            </div>
+            <div class="trace-demo">
+              <canvas id="trace-demo-canvas" class="trace-demo-canvas" width="1" height="1" aria-hidden="true"></canvas>
+              <div class="trace-demo-row">
+                <span id="trace-demo-caption" class="trace-demo-caption" aria-live="polite"></span>
+                <button id="trace-demo" class="button trace-demo-replay" type="button">Replay strokes</button>
+              </div>
+            </div>
+            <button id="trace-pronounce" class="button button-wide" type="button">Play name</button>
+            <button id="trace-random" class="button button-wide" type="button">Random</button>
+            <label class="select-wrap" for="letter-select">
+              <span id="letter-select-label" class="sr-only">Pick a letter</span>
+              <select id="letter-select"></select>
+            </label>
+            <div class="mastery-chip">
+              <span>Mastered</span>
+              <strong id="mastery-count">0 / 0</strong>
+            </div>
+          </aside>
+
+          <div class="trace-center">
+            <div class="trace-board-slot">
+              <div class="trace-board">
+                <svg id="trace-board-svg" viewBox="0 0 200 200" aria-label="Tracing surface"></svg>
+                <span id="trace-complete-badge" class="complete-badge is-hidden">Complete</span>
+              </div>
+            </div>
+            <div class="trace-bar">
+              <span id="trace-status" class="status-pill"></span>
+              <div class="trace-bar-actions">
+                <button id="trace-clear" class="button" type="button" title="Ctrl+Z takes back just the last stroke">Clear</button>
+                <button id="trace-next" class="button button-primary" type="button">Next</button>
+              </div>
+            </div>
+            <p id="trace-message" class="feedback" aria-live="polite"></p>
+          </div>
+
+          <aside class="trace-notes">
+            <div class="trace-map-card">
+              <div id="trace-map-host" class="trace-map-host">
+                <svg id="trace-map" class="trace-map" role="img" aria-label="Numbered map of the strokes"></svg>
+              </div>
+              <p class="trace-map-caption">Stroke map</p>
+            </div>
+            <p id="trace-note-copy" class="note-copy"></p>
+          </aside>
+        </section>
+      </main>
+    </div>
+
+    <script src="../shared/supabase-config.js?v=20260510f"></script>
+    <script>
+      window.OWENTOOLS_SYNC = {
+        toolId: "script-learning",
+        label: "Script Learning progress",
+        include: [/^script-learning-studio:.*-leaderboard$/]
+      };
+    </script>
+    <script src="../shared/owentools-sync.js?v=20261222a"></script>
+    <script src="script-data.js?v=20261210a"></script>
+    <script src="arabic-data.js?v=20261210a"></script>
+    <script src="korean-data.js?v=20261210a"></script>
+    <script src="cyrillic-data.js?v=20261210a"></script>
+    <script src="audio-manifest.js?v=20261210o"></script>
+    <script src="app-shell.js?v=20261210v"></script>
+    <script src="app-audio.js?v=20261210h"></script>
+    <script src="app-match.js?v=20261210w"></script>
+    <script src="app-choice.js?v=20261210z"></script>
+    <script src="stroke-data.js?v=20261210x"></script>
+    <script src="app-trace.js?v=20261210v"></script>
+    <script src="app-help.js?v=20261210v"></script>
+  <script src="../shared/ot-corner.js?v=9" defer></script>
+  </body>
+</html>

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<!-- Content and engine checks. Open directly, or tests.html?id=calc1,calc2 for some classes. Add &n=200 for more random draws. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script src="../shared/ot-load.js?v=6"></script>
+<link rel="icon" type="image/svg+xml" href="../shared/icons/math-quiz.svg?v=457032">
+    <title>Math Quiz tests</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="js/math.js"></script>
+<script src="js/fig.js"></script>
+<script src="js/render.js"></script>
+<script src="data/catalog.js"></script>
+<script src="data/sciences.js"></script>
+<script>MQ.VIDEO_FILES.forEach((f) => document.write(`<script src="data/videos-${f}.js"><\/script>`));</script>
+<script src="data/science-school.js"></script>
+<script src="data/science-ug.js"></script>
+<script src="data/science-grad1.js"></script>
+<script src="data/science-grad2.js"></script>
+</head>
+<body>
+<pre id="out">running</pre>
+<script src="js/words.js"></script>
+<script>MQ.WORD_FILES.forEach((f) => document.write(`<script src="data/words-${f}.js"><\/script>`));</script>
+<script src="data/words-figs.js"></script>
+<script src="data/people.js"></script>
+<script>
+(async function () {
+  const P = new URLSearchParams(location.search), N = Number(P.get("n") || 40), log = [];
+  let errors = 0, warns = 0;
+  const err = (w, m) => { errors++; log.push("ERROR " + w + ": " + m); };
+  const warn = (w, m) => { warns++; log.push("warn  " + w + ": " + m); };
+  const load = (src) => new Promise((res) => { const s = document.createElement("script"); s.src = src; s.onload = () => res(true); s.onerror = () => res(false); document.head.append(s); });
+  window.addEventListener("error", (e) => { if (e.message) err("script " + (e.filename || "").split("/").pop() + ":" + e.lineno, e.message); });
+
+  /* ---- engine ---- */
+  if (!P.get("id") || P.get("id") === "engine") {
+    const t = (q, r, want, opt) => { const g = MQ.check(MQ.make(q, 1), r, opt), s = g.ok ? "ok" : g.nudge ? "nudge" : "no"; if (s !== want) err("engine", JSON.stringify(q) + " <- " + JSON.stringify(r) + " gave " + s + ", wanted " + want); };
+    t({ a: "(2x+3)^2" }, "2x+3^2", "no"); t({ a: "(2x+3)^2" }, "4x^2+12x+9", "ok"); t({ a: "sqrt(45)" }, "sqrt(45)", "ok"); t({ a: "sqrt(45)" }, "3sqrt5", "ok"); t({ a: "sqrt(45)" }, "6.7082", "ok"); t({ a: "sqrt(45)" }, "6.71", "ok"); t({ a: "sqrt(45)" }, "6.7", "no"); t({ a: "sqrt(45)" }, "6.72", "no"); t({ a: "sqrt(45)", exact: true }, "6.7082", "nudge");
+    t({ a: "3/4" }, "6/8", "nudge"); t({ a: "3/4" }, "0.75", "ok"); t({ a: "-3/4" }, "-3/4", "ok"); t({ a: 12 }, "3*4", "nudge"); t({ a: 12 }, "x = 12", "ok"); t({ a: 1234 }, "1,234", "ok"); t({ a: "1/2" }, "sin(pi/6)", "nudge"); t({ a: "sqrt(3)/2" }, "sin(pi/3)", "nudge"); t({ a: 12 }, "", "nudge"); t({ a: 12 }, "3+*", "nudge");
+    t({ a: "x^3/3", plusC: true }, "x^3/3 + C", "ok"); t({ a: "x^3/3", plusC: true }, "x^3/3+7", "ok"); t({ a: "x^3/3", plusC: true }, "x^3", "no"); t({ a: "ln(abs(x))", plusC: true }, "ln x", "ok"); t({ a: "sin(x)^2", plusC: true }, "-cos^2 x", "ok");
+    t({ a: "cos(x)^2" }, "cos^2(x)", "ok"); t({ a: "x^2-5x+6", form: "expanded" }, "(x-2)(x-3)", "nudge"); t({ a: "(x-2)(x-3)", form: "factored" }, "x^2-5x+6", "nudge"); t({ a: "(x-2)(x-3)", form: "factored" }, "(x-3)(x-2)", "ok"); t({ a: "5x", form: "simple" }, "2x+3x+0+0+0", "nudge");
+    t({ a: "3+4i" }, "4i+3", "ok"); t({ a: "e^(i*pi/3)" }, "1/2 + sqrt(3)/2 i", "ok"); t({ set: [2, -3] }, "-3, 2", "ok"); t({ set: [2, -2] }, "±2", "ok"); t({ set: [2, -2] }, "2", "no"); t({ set: [2, 2] }, "2", "no"); t({ set: [] }, "none", "ok");
+    t({ iv: "(-inf,3)" }, "x<3", "ok"); t({ iv: "(-inf,3)" }, "3 > x", "ok"); t({ iv: "(-inf,3)" }, "x<=3", "no"); t({ iv: "(-1,4]" }, "-1<x<=4", "ok"); t({ iv: "(-inf,1)U(3,inf)" }, "x<1 or x>3", "ok"); t({ iv: "(-inf,1)U(3,inf)" }, "(-inf,1) U (3,inf)", "ok"); t({ iv: "all reals" }, "R", "ok"); t({ iv: "[1/2,inf)" }, "x >= 0.5", "ok");
+    t({ a: [1, 2] }, ["1", "2"], "ok"); t({ a: [1, 2] }, ["1", ""], "nudge"); t({ a: [1, 2] }, ["2", "1"], "no"); t({ mat: [[1, 0], [0, "1/2"]] }, [["1", "0"], ["0", "1/2"]], "ok"); t({ a: "DNE" }, "dne", "ok"); t({ a: "DNE" }, "3", "no"); t({ a: 0 }, "0", "ok"); t({ a: 0 }, "0.001", "no"); t({ a: "ln(2)" }, "ln 2", "ok"); t({ a: "11/4" }, "2 3/4", "ok"); t({ a: "-11/4" }, "-2 3/4", "ok"); t({ a: "11/4" }, "2 6/8", "nudge"); t({ a: "2(x-1)(x+2)", form: "factored" }, "(2x-2)(x+2)", "nudge"); t({ a: "x^12", form: "simple" }, "(x^3)^4", "nudge"); t({ a: "ln(2)" }, "log(2)", "no"); t({ a: "ln(2)" }, "log(2)", "ok", { logE: true }); t({ a: "log_2(x)" }, "ln(x)/ln(2)", "ok"); t({ a: "r*e^(2i)" }, "re^(2i)", "ok"); t({ a: "inf" }, "∞", "ok"); t({ a: "-inf" }, "inf", "no");
+    const x = (s, w) => { const g = MQ.tex(s).replace(/\s/g, ""); if (g !== w) err("tex", s + " gave " + g); };
+    x("3x^2+-2x+0", "3x^{2}-2x"); x("1x-1", "x-1"); x("-(x+1)", "-\\left(x+1\\right)"); x("2*3^x", "2\\cdot3^{x}"); x("-3/4", "-\\frac{3}{4}"); x("sin(x)^2", "\\sin^{2}\\left(x\\right)"); x("(x+1)^2/(x-1)", "\\frac{\\left(x+1\\right)^{2}}{x-1}"); x("(x+y)^1*(x-y)^1", "\\left(x+y\\right)\\left(x-y\\right)"); x("(-2)^n", "\\left(-2\\right)^{n}");
+  }
+
+  /* every science page sits in exactly one place on the science side */
+  if (!P.get("id")) {
+    const at = {};
+    MQ.SCIENCES.forEach((sc) => sc.subjects.forEach((s) => { try { MQ.md("$" + s.glyph + "$", true); } catch (e) { err("sciences " + s.id, e.message); } s.groups.forEach((g) => g.pages.forEach(([c, p]) => { const k = c + "/" + p; at[k] = (at[k] || 0) + 1; if (!(MQ.SCI[c] || []).some((x) => x.id === p)) err("sciences.js", "no page " + k); })); }));
+    Object.entries(MQ.SCI).forEach(([c, l]) => l.forEach((x) => { if (at[c + "/" + x.id] !== 1) err("sciences.js", `${c}/${x.id} is listed ${at[c + "/" + x.id] || 0} times`); }));
+  }
+
+  /* ---- words and people: tests.html?id=words ---- */
+  let terms = 0, faces = 0;
+  if (!P.get("id") || P.get("id") === "words") {
+    const tokens = new Set([...MQ.STAGES.map((s) => s.id), ...MQ.CATALOG.map((c) => c.id), "sci", "@fluid", "@hall", ...MQ.CATALOG.map((c) => "sci:" + c.id)]), seen = {};
+    const plainLen = (s) => s.replace(/\$[^$]+\$/g, "xxxx").length;
+    for (const e of MQ.WORDS) {
+      terms++;
+      const w = "word " + e.name;
+      if (!e.def) { err(w, "no definition"); continue; }
+      try { MQ.md(e.name, true); MQ.md(e.def, true); } catch (x) { err(w, x.message.slice(0, 120)); }
+      if (plainLen(e.def) > 260) warn(w, "long definition: " + plainLen(e.def));
+      if (e.fig) { if (!MQ.wordFigs[e.fig]) err(w, "no drawing called " + e.fig); else if (/NaN|undefined|Infinity/.test(MQ.wordFigs[e.fig]())) err(w, "bad drawing " + e.fig); }
+      e.scope.forEach((s) => { if (!tokens.has(s)) err(w, "unknown scope " + s); });
+      if (new Set(e.forms).size !== e.forms.length) err(w, "repeated form");
+      [...new Set(e.forms.map((f) => f.toLowerCase()))].forEach((f) => (e.scope.length ? e.scope : ["all"]).forEach((s) => { const k = f + " in " + s; if (seen[k]) err(w, `"${k}" is already used by ${seen[k]}`); seen[k] = e.name; }));
+    }
+    Object.keys(MQ.wordFigs).forEach((k) => { if (!MQ.WORDS.some((e) => e.fig === k)) err("drawing " + k, "not used"); });
+    const keys = new Set();
+    for (const p of MQ.PEOPLE) {
+      terms++;
+      const w = "person " + p.key, n = p.sum.replace(/\b[A-Z]\. /g, "").split(/[.?!]["”]?(?= |$)/).filter((x) => x.trim()).length;
+      if (keys.has(p.key)) err(w, "repeated"); keys.add(p.key);
+      if (!p.name || !p.sum || !p.degrees || !p.forms[0]) err(w, "something is missing");
+      if (n > 2) err(w, n + " sentences");
+      if (p.sum.length > 200) warn(w, "long summary");
+      try { MQ.md(p.sum, true); } catch (x) { err(w, x.message.slice(0, 120)); }
+      const y = /^(\d{3,4})–(\d{4})$/.exec(p.dates);
+      if (y ? y[2] - y[1] < 20 || y[2] - y[1] > 111 : !/^(born \d{4}|c\. |around )/.test(p.dates)) err(w, "odd dates: " + p.dates);
+      p.scope.forEach((s) => { if (!tokens.has(s)) err(w, "unknown scope " + s); });
+      p.forms.forEach((f) => { const [a, b] = f.split(":"); if (b && !a.includes(b)) err(w, "bad form " + f); });
+      if (p.photo) { faces++; await new Promise((r) => { const i = new Image(); i.onload = () => { if (i.width !== 184 || i.height !== 232) err(w, `photo is ${i.width} by ${i.height}`); r(); }; i.onerror = () => { err(w, "photo missing"); r(); }; i.src = `img/people/${p.key}.jpg`; }); }
+    }
+    /* the right sense in the right place */
+    const says = (text, ctx, want) => { const got = MQ.scanText(text, ctx).map((h) => (h.e.person ? "@" + h.e.key : h.e.name + (h.e.scope.length ? "/" + h.e.scope[0] : ""))).join(", "); if (got !== want) err("matching", `"${text}" in ${ctx.c || "science"} gave ${got}, wanted ${want}`); };
+    says("The kernel of a homomorphism", { c: "abstract" }, "kernel/abstract, homomorphism"); says("Its kernel is a line", { c: "linear" }, "kernel/linear");
+    says("Cauchy-Schwarz", { c: "linear" }, "@cauchy, @schwarz"); says("the Fourier series", { c: "diffeq" }, "Fourier series"); says("Hopf", { c: "dynamics" }, "@ehopf"); says("Hopf", { c: "algtop" }, "@hopf"); says("a green field", { c: "calc1" }, ""); says("Neyman-Pearson", { c: "mathstats" }, "@neyman, @pearson"); says("Pearson's statistic", { c: "mathstats" }, "@kpearson");
+  }
+
+  /* ---- videos (check_videos.py checks them against YouTube) ---- */
+  let clips = 0, without = 0;
+  function videos(c) {
+    const V = MQ.VID[c.id] || {};
+    Object.keys(V).forEach((k) => { if (!c.topics.some((t) => t.id === k)) err(c.id, "videos for unknown topic " + k); });
+    for (const t of c.topics) {
+      const L = V[t.id] || [], w = c.id + "/" + t.id + " video ";
+      if (!L.length) without++;
+      if (L.length > 3) err(w, "more than 3");
+      if (new Set(L.map((v) => v.id)).size !== L.length) err(w, "repeated");
+      for (const v of L) {
+        clips++;
+        if (!/^[\w-]{11}$/.test(v.id) || !v.title || !v.by || (v.len !== undefined && !(v.len > 0)) || (v.at && v.len && !(v.at < v.len))) err(w + v.id, "bad details");
+        if (v.note && v.note.length > 170) err(w + v.id, "note over 170 characters");
+        else if (v.note) try { MQ.md(v.note, true); } catch (e) { err(w + v.id, e.message.slice(0, 100)); }
+      }
+    }
+  }
+
+  /* ---- links to science ---- */
+  let links = 0, sums = 0;
+  function science(c) {
+    const L = MQ.SCI[c.id] || [], seen = new Set();
+    if (L.length < 3 || L.length > 5) err(c.id, L.length + " science links, wanted 3 to 5");
+    for (const x of L) {
+      const w = c.id + " science/" + x.id;
+      links++;
+      if (!/^[a-z0-9-]+$/.test(x.id) || seen.has(x.id)) err(w, "bad or repeated id");
+      seen.add(x.id);
+      if (!MQ.FIELDS[x.field]) err(w, "unknown field " + x.field);
+      const text = (where, s, max) => {
+        if (typeof s !== "string" || !s.trim()) return err(w, where + " missing");
+        if (/undefined|NaN|\[object/.test(s)) err(w, where + " contains undefined/NaN");
+        try { MQ.md(s, true); } catch (e) { err(w, where + ": " + e.message.slice(0, 140)); }
+        if ((s.match(/\$/g) || []).length % 2) err(w, where + " has an unpaired $");
+        if (s.length > max) warn(w, where + " is long (" + s.length + " > " + max + ")");
+      };
+      text("title", x.title, 48); text("sum", x.sum, 130); text("tags", x.tags, 260);
+      if (/\$/.test(x.title)) err(w, "no formulas in titles");
+      if (!Array.isArray(x.uses) || !x.uses.length || x.uses.some((u) => !c.topics.some((t) => t.id === u))) err(w, "uses must list topic ids of this class: " + x.uses);
+      if ((x.what || []).length < 2) err(w, "what needs 2 to 4 paragraphs");
+      (x.what || []).forEach((s, i) => text("what" + i, s, 420));
+      const e = x.ex || {};
+      text("ex.q", e.q, 420); (e.s || []).forEach((s, i) => text("ex.s" + i, s, 380)); text("ex.a", e.a, 240);
+      if ((e.s || []).length < 2) err(w, "example needs steps");
+      if (x.fig) { try { const s = x.fig(); if (typeof s !== "string" || !s.startsWith("<svg") || /NaN|undefined/.test(s)) err(w, "bad figure"); } catch (z) { err(w, "figure threw " + z.message); } text("cap", x.cap, 200); }
+      /* v: [[value computed here, value quoted in the text], ...] must agree to the rounding shown (1% unless a third entry says otherwise) */
+      if (e.v) e.v().forEach(([a, b, tol], i) => { sums++; if (!(Math.abs(a - b) <= (tol || 0.01) * Math.max(Math.abs(b), 1e-300))) err(w, "v" + i + ": computed " + a + " but text says " + b); });
+      else warn(w, "no numeric check");
+      if (!(x.src || []).length || x.src.some(([t, u]) => !t || !/^https:\/\//.test(u))) err(w, "src needs [title, https link]");
+    }
+  }
+
+  /* ---- content ---- */
+  const ids = P.get("id") ? P.get("id").split(",").filter((i) => i !== "engine" && i !== "words") : MQ.CATALOG.map((c) => c.id);
+  let defs = 0, draws = 0, verified = 0, gens = 0, figs = 0;
+  for (const id of ids) {
+    const c = MQ.course(id);
+    if (!c) { err(id, "not in catalog"); continue; }
+    science(c);
+    videos(c);
+    if (P.get("only") === "science") continue;
+    if (!(await load("data/" + id + ".js")) || !MQ.data[id]) { err(id, "data file missing or broken"); continue; }
+    const D = MQ.data[id], opt = { logE: c.stage === "grad" };
+    c.pre.forEach((p) => { if (!MQ.course(p)) err(id, "unknown prerequisite " + p); });
+    Object.keys(D).forEach((k) => { if (!c.topics.some((t) => t.id === k)) err(id, "topic not in catalog: " + k); });
+    for (const t of c.topics) {
+      const w = id + "/" + t.id, d = D[t.id];
+      if (!d) { err(w, "missing topic"); continue; }
+      const text = (where, s, max) => {
+        if (typeof s !== "string") { err(where, "expected text, got " + typeof s); return; }
+        if (/NaN|\[object/.test(s) || s.split("$").some((m, i) => i % 2 && /undefined|Infinity/.test(m))) err(where, "bad value in text: " + s.slice(0, 90));
+        if (/[\x00-\x09\x0b-\x1f]/.test(s)) err(where, "control character: a backslash was lost, use R`...`: " + s.slice(0, 60));
+        if ((s.replace(/\$\$/g, "").match(/\$/g) || []).length % 2) err(where, "unbalanced $: " + s.slice(0, 90));
+        if (/\$[^$]*[+-]\s*-\s*\d[^$]*\$/.test(s)) warn(where, "double sign: " + s.slice(0, 110));
+        if (/\$[^$]*(^|[^\w.\\}{^_,])1[xyzt](?![a-z])[^$]*\$/.test(s)) warn(where, "coefficient 1: " + s.slice(0, 110));
+        try { MQ.md(s, true); } catch (e) { err(where, "LaTeX: " + e.message.slice(0, 140) + " in " + s.slice(0, 80)); }
+        if (max && s.length > max) warn(where, "long text (" + s.length + " > " + max + ")");
+      };
+      const fig = (where, s) => { if (s === undefined) return; figs++; if (typeof s !== "string" || !s.startsWith("<svg")) err(where, "fig is not an SVG string"); else if (/NaN|undefined/.test(s)) err(where, "NaN/undefined in figure"); };
+      const g = d.guide;
+      if (!g) err(w, "no guide");
+      else {
+        ["ideas", "approach", "traps"].forEach((k) => { const L = g[k] || []; if (L.length < (k === "traps" ? 2 : 3)) err(w, "guide." + k + " too short"); L.forEach((s, i) => text(w + " guide." + k + i, s, 420)); });
+        const exs = [].concat(g.ex || []);
+        if (!exs.length) err(w, "guide.ex missing");
+        exs.forEach((e) => { text(w + " ex.q", e.q, 500); (e.s || []).forEach((s) => text(w + " ex.s", s, 420)); text(w + " ex.a", e.a, 260); if ((e.s || []).length < 2) err(w, "example needs steps"); fig(w + " ex.fig", e.fig); });
+        fig(w + " guide.fig", g.fig);
+        if (g.figcap) text(w, g.figcap, 220);
+      }
+      const Q = d.qs || [];
+      if (Q.length < 5) err(w, "only " + Q.length + " questions");
+      Q.forEach((def, k) => {
+        defs++;
+        const wq = w + " q" + k, isGen = typeof def === "function", seen = new Set(), n = isGen ? N : 3;
+        if (isGen) gens++;
+        let ver = false, shown = 0;
+        for (let s = 0; s < n && shown < 3; s++) {
+          const before = errors + warns;
+          let q;
+          try { q = MQ.make(def, 1000 + s * 7919); } catch (e) { err(wq, "threw " + e.message); break; }
+          draws++;
+          seen.add(q.q + JSON.stringify(q.fig ? q.fig.length : 0) + JSON.stringify(q.mc || q.multi || "").length);
+          const kind = MQ.kind(q);
+          text(wq, q.q, 480);
+          if (q.hint) text(wq + " hint", q.hint, 300);
+          if (kind !== "proof" && (!Array.isArray(q.why) || !q.why.length)) err(wq, "no why steps");
+          (Array.isArray(q.why) ? q.why : []).forEach((x) => text(wq + " why", x, 480));
+          fig(wq, q.fig); fig(wq, q.whyfig);
+          const bad = (x) => x === undefined || x === null || x === "" || /NaN|undefined|Infinity/.test(String(x));
+          try {
+            if (kind === "expr") { if (bad(q.a)) err(wq, "bad answer " + q.a); else { const r = MQ.check(q, String(q.a), opt); if (!r.ok) err(wq, "own answer rejected: " + q.a + (r.nudge ? " (" + r.nudge + ")" : "")); } }
+            if (kind === "fields") { if (q.a.some(bad)) err(wq, "bad answer " + q.a); else { const r = MQ.check(q, q.a.map(String), opt); if (!r.ok) err(wq, "own answer rejected: " + q.a + (r.nudge || "")); } if (!q.labels || q.labels.length !== q.a.length) err(wq, "labels must match a[]"); else q.labels.forEach((l) => text(wq, "$" + l + "$")); }
+            if (kind === "set") { if (q.set.some(bad)) err(wq, "bad answer"); else { const r = MQ.check(q, q.set.length ? q.set.join(", ") : "none", opt); if (!r.ok) err(wq, "own answer rejected: " + q.set + (r.nudge || "")); } }
+            if (kind === "mat") { const r = MQ.check(q, q.mat.map((x) => x.map(String)), opt); if (!r.ok) err(wq, "own matrix rejected " + JSON.stringify(q.mat) + (r.nudge || "")); if (q.mat.flat().some(bad)) err(wq, "bad matrix"); }
+            if (kind === "iv") { const r = MQ.check(q, q.iv, opt); if (!r.ok) err(wq, "own interval rejected: " + q.iv); }
+            if (kind === "mc") { q.mc.forEach((x) => text(wq + " option", x, 260)); if (!q.keep && q.mc.length < 3) err(wq, "fewer than 3 distinct options: " + q.mc.join(" | ")); if (q.mc.length > 6) err(wq, "too many options"); if (q.mc[q.ans] === undefined) err(wq, "ans out of range"); if (q.mc.length !== new Set(q.mc.map((x) => x.replace(/\s/g, ""))).size) err(wq, "duplicate options"); }
+            if (kind === "multi") { q.multi.forEach((m) => { text(wq + " option", m[0], 220); if (typeof m[1] !== "boolean") err(wq, "multi needs [text, true/false]"); }); if (q.multi.length < 3 || q.multi.length > 6) err(wq, "multi needs 3 to 6 options"); if (!q.multi.some((m) => m[1])) err(wq, "multi needs at least one true option"); }
+            if (kind === "order") { q.order.forEach((x) => text(wq + " step", x, 260)); if (q.order.length < 3 || q.order.length > 7) err(wq, "order needs 3 to 7 steps"); }
+            if (kind === "proof") { (q.proof.model || []).forEach((x) => text(wq + " model", x, 480)); (q.proof.rubric || []).forEach((x) => text(wq + " rubric", x, 220)); if ((q.proof.model || []).length < 2 || (q.proof.rubric || []).length < 2) err(wq, "proof needs model and rubric"); }
+            text(wq + " answer", MQ.answerText(q));
+            if (q.v !== undefined) {
+              ver = true;
+              const val = (a, env) => MQ.evalAst(MQ.parse(String(a)), env || {}, opt)[0], cl = (a, b) => Math.abs(a - b) <= 1e-5 * Math.max(1, Math.abs(a), Math.abs(b));
+              if (q.v === false || (typeof q.v === "number" && Number.isNaN(q.v))) err(wq, "verification failed: " + q.q);
+              else if (typeof q.v === "number") { if (!cl(q.v, val(q.a))) err(wq, "v says " + q.v + " but a = " + q.a + " (" + val(q.a) + "): " + q.q); }
+              else if (Array.isArray(q.v)) { const A = (q.set || (q.mat ? q.mat.flat() : q.a)).map((a) => val(a)), B = q.v.flat(); if (q.set) { A.sort((a, b) => a - b); B.sort((a, b) => a - b); } if (A.length !== B.length || A.some((a, i) => !cl(a, B[i]))) err(wq, "v says " + B + " but answer " + A); }
+              else if (typeof q.v === "function") for (const x of q.at || [0.6, 1.1, 1.7]) { const b = q.plusC ? MQ.num.d((y) => val(q.a, { [q.in || "x"]: y }), x) : val(q.a, { [q.in || "x"]: x }), a = q.v(x); if (!(Math.abs(a - b) <= 2e-4 * Math.max(1, Math.abs(a)))) { err(wq, "v(" + x + ") = " + a + " but answer gives " + b + ": " + q.q + " a=" + q.a); break; } }
+            }
+          } catch (e) { err(wq, "check threw: " + e.message); }
+          if (errors + warns > before) shown++;
+        }
+        if (ver) verified++;
+        if (isGen && N >= 40 && shown < 3 && seen.size < 5) warn(wq, "only " + seen.size + " distinct versions");
+      });
+    }
+  }
+  document.getElementById("out").textContent = log.slice(0, 120).join("\n") + (log.length > 120 ? "\n... " + (log.length - 120) + " more" : "") + `\n\nDONE ${ids.length} classes, ${defs} question types (${gens} generated, ${verified} independently verified), ${draws} draws, ${figs} figure renders, ${terms} words and people, ${faces} photos, ${links} science links (${sums} numbers recomputed), ${clips} videos (${without} topics without): ${errors} errors, ${warns} warnings`;
+})();
+</script>
+<script src="../shared/ot-corner.js?v=9" defer></script>
+</body>
+</html>

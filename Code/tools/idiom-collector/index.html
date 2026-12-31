@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script src="../../shared/ot-load.js?v=6"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Idiom Collector</title>
+<link rel="icon" type="image/svg+xml" href="../../shared/icons/idioms.svg?v=aa5542">
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261229">
+</head>
+<body>
+<main>
+  <h1>Idiom Collector</h1>
+  <nav aria-label="Views">
+    <button type="button" data-view="library">Library</button>
+    <button type="button" data-view="text">Your text</button>
+    <button type="button" data-view="world">Other languages</button>
+    <button type="button" data-view="quiz">Quiz</button>
+  </nav>
+
+  <section class="sheet" id="library" hidden>
+    <div class="bar">
+      <input id="search" type="search" placeholder="Search a phrase or a meaning" aria-label="Search the library">
+      <select id="subject" aria-label="Subject"></select>
+      <select id="place" aria-label="Where it is said"><option value="">Said anywhere</option><option value="B">Mostly British</option><option value="A">Mostly American</option><option value="U">Australian</option><option value="O">Old-fashioned</option></select>
+      <button id="random" type="button">Pick one for me</button>
+    </div>
+    <div class="scroll" id="list"></div>
+  </section>
+
+  <section class="sheet" id="text" hidden>
+    <div class="bar">
+      <div id="kinds"></div><span></span>
+      <button id="open" type="button">Open a file</button><input id="file" type="file" accept=".txt,.md,.srt,.lrc,text/plain" hidden>
+      <button id="sample" type="button">Try a sample</button>
+      <button id="edit" type="button">Mark it up</button>
+    </div>
+    <div class="page">
+      <textarea id="source" aria-label="Your text" placeholder="Paste lyrics, a poem, a page of a book, an email..."></textarea>
+      <div id="marked" hidden></div>
+    </div>
+    <p id="stats" role="status"></p>
+  </section>
+
+  <section class="sheet" id="world" hidden>
+    <div class="bar"><input id="worldsearch" type="search" placeholder="Search in any language, or in English" aria-label="Search other languages"><select id="language" aria-label="Language"></select></div>
+    <div class="scroll" id="worldlist"></div>
+  </section>
+
+  <section class="sheet" id="quiz" hidden>
+    <div class="bar">
+      <select id="quizkind" aria-label="Kind of question"><option value="mean">What does it mean?</option><option value="finish">Finish the phrase</option><option value="which">Which one fits?</option><option value="world">Other languages</option></select>
+      <select id="quizfrom" aria-label="Questions from"></select><span></span><p id="score"></p>
+    </div>
+    <div class="scroll" id="question"></div>
+  </section>
+</main>
+<aside>
+  <div class="head"><h2>Collection</h2><span id="total"></span></div>
+  <input id="filter" type="search" placeholder="Search your collection" aria-label="Search your collection">
+  <div id="cards"></div>
+  <details id="own"><summary>Add your own</summary><form id="add"><input id="ownphrase" placeholder="Phrase" aria-label="Phrase" required maxlength="160"><input id="ownmeans" placeholder="What it means" aria-label="What it means" maxlength="300"><button>Add</button></form></details>
+  <footer><button id="copy" type="button">Copy all</button><button id="export" type="button">Save as text</button><button id="cardsfile" type="button">Save for Anki</button><button id="empty" type="button">Empty it</button></footer>
+</aside>
+<div id="tip" role="status" hidden></div>
+<button id="keepsel" type="button" hidden>Keep this</button>
+<script src="library.js?v=20261229"></script>
+<script src="stories.js?v=20261229"></script>
+<script src="world.js?v=20261229"></script>
+<script src="find.js?v=20261229"></script>
+<script src="app.js?v=20261229"></script>
+<script src="../../shared/ot-corner.js?v=9" defer></script>
+</body>
+</html>

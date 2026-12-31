@@ -1,0 +1,909 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <script src="../../shared/ot-load.js?v=6"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Solar System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="icon" type="image/svg+xml" href="../../shared/icons/solar-system.svg?v=632ad4">
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Arial, sans-serif;
+      }
+
+      body {
+        margin: 0;
+        overflow: hidden;
+        background:
+          radial-gradient(900px 620px at 20% 10%, rgba(82, 114, 255, 0.14), transparent 60%),
+          radial-gradient(720px 480px at 86% 16%, rgba(255, 214, 115, 0.12), transparent 58%),
+          #04060c;
+      }
+
+
+      #overlay {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background:
+          radial-gradient(circle at 50% 45%, rgba(79, 102, 184, 0.18), transparent 42%),
+          rgba(0, 0, 0, 0.72);
+        color: #f5f8ff;
+        text-align: center;
+        z-index: 10;
+        cursor: pointer;
+      }
+
+      #overlay.hidden {
+        display: none;
+      }
+
+      .panel {
+        max-width: 760px;
+        padding: clamp(1.1rem, 3vw, 1.8rem);
+        background: rgba(16, 20, 34, 0.97);
+        border: 1px solid rgba(162, 186, 255, 0.35);
+        border-radius: 1.2rem;
+      }
+
+      .panel h1 {
+        margin: 0 0 0.8rem;
+        font-size: clamp(2rem, 5vw, 4.4rem);
+        line-height: 0.92;
+        letter-spacing: -0.06em;
+      }
+
+      .panel p {
+        color: rgba(245, 248, 255, 0.82);
+        line-height: 1.58;
+      }
+
+      #reticle {
+        position: fixed;
+        left: 50%;
+        top: 50%;
+        width: 10px;
+        height: 10px;
+        transform: translate(-50%, -50%);
+        border: 1px solid rgba(235, 245, 255, 0.9);
+        border-radius: 50%;
+        box-shadow: 0 0 18px rgba(255, 245, 190, 0.32);
+        z-index: 5;
+        pointer-events: none;
+      }
+
+      #hud {
+        position: fixed;
+        left: 1rem;
+        bottom: 1rem;
+        color: #d6e2ff;
+        background: rgba(10, 14, 26, 0.97);
+        border: 1px solid rgba(155, 184, 255, 0.3);
+        border-radius: 999px;
+        padding: 0.72rem 0.95rem;
+        z-index: 6;
+        font-size: 0.92rem;
+      }
+
+      #mobile-controls {
+        position: fixed;
+        inset: auto 0 max(12px, env(safe-area-inset-bottom)) 0;
+        z-index: 8;
+        display: none;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+        padding: 0 14px;
+        pointer-events: none;
+      }
+
+      .mobile-pad {
+        display: grid;
+        grid-template-columns: repeat(3, 48px);
+        grid-template-rows: repeat(3, 48px);
+        gap: 8px;
+        pointer-events: auto;
+      }
+
+      .mobile-pad button {
+        border: 1px solid rgba(235, 245, 255, 0.18);
+        border-radius: 7px;
+        background: rgba(10, 14, 26, 0.97);
+        color: #f5f8ff;
+        font: 800 0.86rem/1 Inter, ui-sans-serif, system-ui;
+      }
+
+      .mobile-pad button[data-move="forward"] { grid-column: 2; grid-row: 1; }
+      .mobile-pad button[data-move="left"] { grid-column: 1; grid-row: 2; }
+      .mobile-pad button[data-move="back"] { grid-column: 2; grid-row: 3; }
+      .mobile-pad button[data-move="right"] { grid-column: 3; grid-row: 2; }
+
+      .mobile-actions {
+        justify-self: end;
+        align-self: end;
+        display: grid;
+        gap: 8px;
+        pointer-events: auto;
+      }
+
+      .mobile-actions button {
+        min-width: 104px;
+        min-height: 46px;
+        border: 1px solid rgba(235, 245, 255, 0.18);
+        border-radius: 5px;
+        background: rgba(10, 14, 26, 0.97);
+        color: #f5f8ff;
+        font: 800 0.82rem/1 Inter, ui-sans-serif, system-ui;
+      }
+
+      @media (orientation: portrait), (max-aspect-ratio: 10 / 11) {
+        #hud {
+          left: 12px;
+          right: 12px;
+          bottom: calc(132px + env(safe-area-inset-bottom));
+          border-radius: 18px;
+          font-size: 0.78rem;
+        }
+
+        #mobile-controls {
+          display: grid;
+        }
+
+        .panel {
+          max-width: calc(100vw - 24px);
+          max-height: calc(100svh - 36px);
+          overflow: auto;
+        }
+
+        .panel h1 {
+          font-size: clamp(2rem, 11vw, 3.6rem);
+        }
+      }
+
+      body { font-family: Jost, "Segoe UI", sans-serif; background: #05060b; }
+      canvas { display: block; cursor: grab; touch-action: none; } canvas:active { cursor: grabbing; }
+      #travel { position: fixed; z-index: 3; left: 28px; top: 50%; transform: translateY(-50%); display: grid; gap: 1px; }
+      #travel button { padding: 3px 8px 3px 0; border: 0; background: none; color: #a9b0c6; font: inherit; font-size: 1.05rem; text-align: left; cursor: pointer; text-shadow: 0 0 6px #05060b; } #travel button:hover { color: #fff; } #travel button[aria-pressed="true"] { color: #ffc861; }
+      #travel i { display: inline-block; width: 11px; height: 11px; margin-right: 9px; border-radius: 50%; }
+      #hud { position: fixed; z-index: 3; inset: auto 150px 20px 28px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 22px; width: auto; max-width: none; padding: 0; transform: none; border: 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; color: #dfe4f2; font: 400 1.05rem/1.3 Jost, "Segoe UI", sans-serif; text-align: left; pointer-events: auto; }
+      #hud select, #hud button { padding: 2px 0; border: 0; border-bottom: 1px solid #77809c; background: none; color: inherit; font: inherit; cursor: pointer; } #hud option { background: #11141f; } #date { min-width: 9.5em; font-size: 1.3rem; } #help { color: #8d95ad; font-style: normal; }
+      #mobile-controls:not(.on) { display: none !important; }
+      @media (max-width: 720px) { #travel { left: 0; right: 0; top: 56px; transform: none; display: flex; overflow-x: auto; padding: 4px 14px; gap: 10px; } #travel button { white-space: nowrap; } #hud { inset: auto 14px 64px 14px; } #help { display: none; } #mobile-controls.on { bottom: 170px; } }
+    </style>
+  </head>
+  <body>
+    <nav id="travel" aria-label="Go to"></nav>
+    <div id="hud"><span id="date"></span><select id="rate" aria-label="Speed"><option value="0">Stopped</option><option value="0.0027">A day a second</option><option value="0.25">A month every 20 seconds</option><option value="1">A year a minute</option><option value="5">A year in 12 seconds</option><option value="20">A year in 3 seconds</option></select><button id="orbits" type="button">Orbits as they are</button><button id="room" type="button">Walk the room</button><i id="help"></i></div>
+    <div id="mobile-controls" aria-label="Mobile flight controls">
+      <div class="mobile-pad" aria-label="Move">
+        <button type="button" data-move="forward">W</button>
+        <button type="button" data-move="left">A</button>
+        <button type="button" data-move="back">S</button>
+        <button type="button" data-move="right">D</button>
+      </div>
+      <div class="mobile-actions">
+        <button type="button" data-action="up">Up</button>
+        <button type="button" data-action="down">Down</button>
+        <button type="button" data-action="fly">Fly</button>
+      </div>
+    </div>
+
+    <script type="module">
+      import * as THREE from 'https://unpkg.com/three@0.161.0/build/three.module.js';
+
+      const CREATURE_HEIGHT = 1.8;
+      const BOX_SIZE = CREATURE_HEIGHT * 3 * 22.5;
+      const HALF_BOX = BOX_SIZE / 2;
+
+      const MOVE_SPEED = 12.4;
+      const JUMP_SPEED = 4.3;
+      const GRAVITY = 12.5;
+
+      const BASE_SIM_DAYS_PER_SECOND = 365.25 / 60; // 1 Earth year / minute
+      let timeMultiplier = 1;
+      let simDays = 0;
+      let orbitMode = 'accurate'; // 'topological' | 'accurate'
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x070911);
+      scene.fog = new THREE.Fog(0x070911, BOX_SIZE * 0.9, BOX_SIZE * 1.5);
+
+      const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.01, 420);
+      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      document.body.appendChild(renderer.domElement);
+
+      const ambient = new THREE.AmbientLight(0x4e5f89, 0.18);
+      scene.add(ambient);
+
+      const ceilingLight = new THREE.PointLight(0xf7e4b5, 4.2, BOX_SIZE * 2.3, 2);
+      ceilingLight.position.set(0, HALF_BOX - 0.12, 0);
+      scene.add(ceilingLight);
+
+      const bulb = new THREE.Mesh(
+        new THREE.SphereGeometry(0.2, 20, 20),
+        new THREE.MeshStandardMaterial({ color: 0xffefc4, emissive: 0xf8cc72, emissiveIntensity: 1.1 })
+      );
+      bulb.position.copy(ceilingLight.position);
+      scene.add(bulb);
+
+      const room = new THREE.Mesh(
+        new THREE.BoxGeometry(BOX_SIZE, BOX_SIZE, BOX_SIZE),
+        new THREE.MeshBasicMaterial({ color: 0x9eb8ff, transparent: true, opacity: 0.035, side: THREE.BackSide, depthWrite: false })
+      );
+      scene.add(room);
+
+      const roomEdges = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(BOX_SIZE, BOX_SIZE, BOX_SIZE)),
+        new THREE.LineBasicMaterial({ color: 0xbfd3ff, transparent: true, opacity: 0.65 })
+      );
+      scene.add(roomEdges);
+
+      const floorGrid = new THREE.GridHelper(BOX_SIZE, 40, 0x9fb8f6, 0x6679aa);
+      floorGrid.position.y = -HALF_BOX + 0.02;
+      floorGrid.material.opacity = 0.35;
+      floorGrid.material.transparent = true;
+      scene.add(floorGrid);
+
+      const hud = document.getElementById('hud');
+
+      // Player
+      const cameraPosition = new THREE.Vector3(0, -HALF_BOX + CREATURE_HEIGHT, 0);
+      const velocity = new THREE.Vector3();
+      const moveInput = { forward: false, back: false, left: false, right: false, boost: false };
+      let isGrounded = true;
+      let yaw = 0;
+      let pitch = 0;
+      let noGravityMode = true;
+      let lastSpaceTapMs = 0;
+      let awaitingSecondTap = false;
+      let firstTapReleased = false;
+      const verticalInput = { up: false, down: false };
+      camera.position.copy(cameraPosition);
+
+      const onKey = (event, isDown) => {
+        switch (event.code) {
+          case 'KeyW': case 'ArrowUp': moveInput.forward = isDown; break;
+          case 'KeyS': moveInput.back = isDown; break;
+          case 'KeyA': moveInput.left = isDown; break;
+          case 'KeyD': moveInput.right = isDown; break;
+          case 'Space':
+            if (isDown && event.repeat) break;
+
+            if (!isDown) {
+              if (awaitingSecondTap) firstTapReleased = true;
+              if (noGravityMode) verticalInput.up = false;
+              break;
+            }
+
+            const now = performance.now();
+            if (!awaitingSecondTap || now - lastSpaceTapMs > 320) {
+              awaitingSecondTap = true;
+              firstTapReleased = false;
+              lastSpaceTapMs = now;
+            } else if (firstTapReleased && now - lastSpaceTapMs <= 320) {
+              noGravityMode = !noGravityMode;
+              awaitingSecondTap = false;
+              firstTapReleased = false;
+              velocity.y = 0;
+              verticalInput.up = false;
+              verticalInput.down = false;
+            }
+
+            if (noGravityMode) {
+              verticalInput.up = true;
+              break;
+            }
+            if (isGrounded) {
+              velocity.y = JUMP_SPEED;
+              isGrounded = false;
+            }
+            break;
+          case 'ShiftLeft':
+          case 'ShiftRight':
+            if (noGravityMode) verticalInput.down = isDown;
+            break;
+          case 'ControlLeft':
+          case 'ControlRight':
+            moveInput.boost = isDown;
+            break;
+          default: break;
+        }
+      };
+      window.addEventListener('keydown', (event) => onKey(event, true));
+      window.addEventListener('keyup', (event) => onKey(event, false));
+
+
+      window.addEventListener('keydown', (event) => {
+        if (!event.ctrlKey && !event.metaKey) return;
+        const blocked = new Set(['KeyW', 'KeyR', 'KeyT', 'KeyN', 'KeyP', 'KeyL', 'F4']);
+        if (blocked.has(event.code)) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      }, true);
+
+      // Drag to look around, or to turn around whatever you are following. The wheel moves closer.
+      let following = 'Sun', away = 5.2, held = null;
+      yaw = 0.5; pitch = -0.42;
+      const spot = new THREE.Vector3(), look = new THREE.Vector3();
+      renderer.domElement.addEventListener('pointerdown', (event) => { held = { x: event.clientX, y: event.clientY }; renderer.domElement.setPointerCapture(event.pointerId); });
+      renderer.domElement.addEventListener('pointermove', (event) => {
+        if (!held || controlState.dragged) return;
+        const pull = following ? 0.006 : 0.0035;
+        yaw -= (event.clientX - held.x) * pull; pitch -= (event.clientY - held.y) * pull;
+        pitch = Math.max(-Math.PI / 2 + 0.01, Math.min(Math.PI / 2 - 0.01, pitch));
+        held = { x: event.clientX, y: event.clientY };
+      });
+      for (const type of ['pointerup', 'pointercancel']) renderer.domElement.addEventListener(type, () => { held = null; });
+      renderer.domElement.addEventListener('wheel', (event) => { event.preventDefault(); if (following) away = Math.min(110, Math.max(sizeOf(bodyObjects.get(following).body) * 1.8, away * Math.exp(event.deltaY * 0.0012))); }, { passive: false });
+      let shownAway = away; const centre = new THREE.Vector3();
+      function follow(dt) {
+        if (following && (moveInput.forward || moveInput.back || moveInput.left || moveInput.right)) setFollowing(null);
+        if (!following) return;
+        bodyObjects.get(following).mesh.getWorldPosition(spot);
+        const ease = 1 - Math.exp(-dt * 5); shownAway += (away - shownAway) * ease; const gap = centre.distanceTo(spot); centre.lerp(spot, gap < shownAway * 0.02 || timeMultiplier > 1 && gap < 1 ? 1 : ease);
+        look.set(-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
+        cameraPosition.copy(centre).addScaledVector(look, -shownAway); velocity.set(0, 0, 0);
+        camera.position.copy(cameraPosition);
+      }
+      function setFollowing(name) {
+        following = name; document.querySelectorAll('#travel button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.name === name));
+        if (name) { away = name === 'Sun' ? 5.2 : sizeOf(bodyObjects.get(name).body) * 9; noGravityMode = true; }
+        document.getElementById('mobile-controls').classList.toggle('on', !name); document.getElementById('help').textContent = name ? 'Drag to turn, scroll to move closer' : 'WASD to move, drag to look, Space up, Shift down, Ctrl for faster';
+      }
+      const START = Date.UTC(2000, 0, 1, 12); let toldDate = '';
+      function tellDate() { const text = new Date(START + simDays * 864e5).toLocaleDateString('en-US', { timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric' }); if (text !== toldDate) document.getElementById('date').textContent = toldDate = text; }
+      // Surfaces are drawn once: bands for the gas planets, blotches for the rocky ones.
+      function surface(body) {
+        const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d'), base = new THREE.Color(body.color); let seed = body.radiusKm; const r = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+        const shade = (n, a = 1) => { const k = base.clone().offsetHSL((r() - 0.5) * 0.02, 0, n); return `rgba(${k.r * 255 | 0},${k.g * 255 | 0},${k.b * 255 | 0},${a})`; };
+        g.fillStyle = `#${base.getHexString()}`; g.fillRect(0, 0, 256, 128); const gas = ['Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Venus'].includes(body.name), strong = { Jupiter: 0.2, Saturn: 0.1, Venus: 0.05, Uranus: 0.025, Neptune: 0.05 }[body.name] || 0.14;
+        if (gas) { for (let y = 0; y < 128;) { const tall = 3 + r() * 9; g.fillStyle = shade((r() - 0.5) * strong * 1.6, 0.8); g.fillRect(0, y, 256, tall); y += tall; } if (body.name === 'Jupiter') { g.fillStyle = '#b4532f'; g.beginPath(); g.ellipse(170, 82, 15, 8, 0, 0, 7); g.fill(); } }
+        else if (body.name === 'Earth') { g.fillStyle = '#4f8a4c'; for (let i = 0; i < 9; i++) { const x = r() * 256, y = 26 + r() * 76; for (let k = 0; k < 9; k++) for (const over of [-256, 0, 256]) { g.beginPath(); g.arc(x + over + (k * 7919 % 31) - 15, y + (k * 104729 % 23) - 11, 4 + (k * 31 % 9), 0, 7); g.fill(); } } g.fillStyle = '#eef4f8'; g.fillRect(0, 0, 256, 9); g.fillRect(0, 117, 256, 11); }
+        else for (let i = 0; i < 90; i++) { g.fillStyle = body.name === 'Sun' ? `rgba(255,${180 + r() * 60 | 0},${70 + r() * 90 | 0},.4)` : shade((r() - 0.5) * 0.24, 0.5); g.beginPath(); g.ellipse(r() * 256, r() * 128, 3 + r() * 14, 2 + r() * 8, 0, 0, 7); g.fill(); }
+        const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; return map;
+      }
+      { const far = new Float32Array(2400 * 3), v = new THREE.Vector3(); for (let i = 0; i < 2400; i++) { v.randomDirection().multiplyScalar(300); v.toArray(far, i * 3); } const sky = new THREE.BufferGeometry(); sky.setAttribute('position', new THREE.BufferAttribute(far, 3)); scene.add(new THREE.Points(sky, new THREE.PointsMaterial({ color: 0xcdd7f2, size: 1.3, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.75 }))); }
+      scene.add(new THREE.PointLight(0xfff2dc, 3.2, 0, 0));
+
+      // Solar system root at comfortable viewing height
+      const solarRoot = new THREE.Group();
+      solarRoot.position.set(0, 0, 0);
+      scene.add(solarRoot);
+
+      // Orbital/physical data (approximate J2000 elements for visual accuracy)
+      const bodies = [
+        { name: 'Sun', radiusKm: 696340, color: 0xffcc4d, parent: null, aAU: 0, e: 0, iDeg: 0, OmegaDeg: 0, wDeg: 0, periodDays: 1, phaseDeg: 0 },
+        { name: 'Mercury', radiusKm: 2440, color: 0xa2988f, parent: 'Sun', aAU: 0.3871, e: 0.2056, iDeg: 7.00, OmegaDeg: 48.33, wDeg: 29.12, periodDays: 87.97, phaseDeg: 75 },
+        { name: 'Venus', radiusKm: 6052, color: 0xdfb47f, parent: 'Sun', aAU: 0.7233, e: 0.0068, iDeg: 3.39, OmegaDeg: 76.68, wDeg: 54.88, periodDays: 224.70, phaseDeg: 10 },
+        { name: 'Earth', radiusKm: 6371, color: 0x4d8cff, parent: 'Sun', aAU: 1.0000, e: 0.0167, iDeg: 0.0, OmegaDeg: -11.26, wDeg: 102.95, periodDays: 365.25, phaseDeg: 100 },
+        { name: 'Moon', radiusKm: 1737, color: 0xd7d9de, parent: 'Earth', aAU: 0.00257, e: 0.0549, iDeg: 5.14, OmegaDeg: 125.08, wDeg: 318.15, periodDays: 27.32, phaseDeg: 30 },
+        { name: 'Mars', radiusKm: 3390, color: 0xc66d4f, parent: 'Sun', aAU: 1.5237, e: 0.0934, iDeg: 1.85, OmegaDeg: 49.56, wDeg: 286.50, periodDays: 686.98, phaseDeg: 140 },
+        { name: 'Ceres', radiusKm: 473, color: 0x9fa2aa, parent: 'Sun', aAU: 2.767, e: 0.0758, iDeg: 10.59, OmegaDeg: 80.30, wDeg: 73.60, periodDays: 1680, phaseDeg: 200 },
+        { name: 'Jupiter', radiusKm: 69911, color: 0xcfb08a, parent: 'Sun', aAU: 5.203, e: 0.0489, iDeg: 1.30, OmegaDeg: 100.46, wDeg: 273.87, periodDays: 4332.59, phaseDeg: 260 },
+        { name: 'Saturn', radiusKm: 58232, color: 0xe3c281, parent: 'Sun', aAU: 9.537, e: 0.0565, iDeg: 2.49, OmegaDeg: 113.67, wDeg: 339.39, periodDays: 10759.22, phaseDeg: 330 },
+        { name: 'Uranus', radiusKm: 25362, color: 0x8bd7df, parent: 'Sun', aAU: 19.191, e: 0.0472, iDeg: 0.77, OmegaDeg: 74.01, wDeg: 96.99, periodDays: 30688.5, phaseDeg: 20 },
+        { name: 'Neptune', radiusKm: 24622, color: 0x4a6bd9, parent: 'Sun', aAU: 30.07, e: 0.0086, iDeg: 1.77, OmegaDeg: 131.79, wDeg: 273.19, periodDays: 60182, phaseDeg: 60 },
+        { name: 'Pluto', radiusKm: 1188, color: 0xa9a099, parent: 'Sun', aAU: 39.48, e: 0.2488, iDeg: 17.16, OmegaDeg: 110.30, wDeg: 113.76, periodDays: 90560, phaseDeg: 310 },
+      ];
+
+      const plutoAphelionAU = bodies.find((b) => b.name === 'Pluto').aAU * (1 + bodies.find((b) => b.name === 'Pluto').e);
+      const DISTANCE_SCALE = (HALF_BOX - 0.2) / plutoAphelionAU;
+      const sizeOf = (body) => body.name === 'Sun' ? 0.28 : 0.04 * Math.sqrt(body.radiusKm / 6371); // squeezed, or most of them could not be seen
+
+      function makeTextTexture(text, width = 512, height = 128) {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = width;
+        canvas.height = height;
+        ctx.font = '500 52px Jost, Segoe UI, Arial';
+        ctx.fillStyle = '#e8ecf8';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, width / 2, height / 2 + 2);
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.needsUpdate = true;
+        return texture;
+      }
+
+      function makeSpriteLabel(text) {
+        const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeTextTexture(text), transparent: true, depthWrite: false }));
+        sprite.scale.set(0.8, 0.2, 1);
+        return sprite;
+      }
+
+      const bodyObjects = new Map();
+      const orbitVisuals = [];
+
+      for (const body of bodies) {
+        const renderRadius = sizeOf(body);
+        const mesh = new THREE.Mesh(
+          new THREE.SphereGeometry(renderRadius, 40, 28),
+          body.name === 'Sun' ? new THREE.MeshBasicMaterial({ map: surface(body) }) : new THREE.MeshLambertMaterial({ map: surface(body) })
+        );
+
+        const pivot = new THREE.Object3D();
+        const parentNode = body.parent ? bodyObjects.get(body.parent).mesh : solarRoot;
+        parentNode.add(pivot);
+        pivot.add(mesh);
+
+        const label = makeSpriteLabel(body.name);
+        label.position.set(0, renderRadius * 1.25, 0);
+        label.center.set(0.5, 0);
+        mesh.add(label);
+
+        if (body.name === 'Saturn') {
+          const ring = new THREE.Mesh(
+            new THREE.RingGeometry(renderRadius * 1.35, renderRadius * 2.1, 48),
+            new THREE.MeshBasicMaterial({ color: 0xd1ba82, side: THREE.DoubleSide, transparent: true, opacity: 0.65 })
+          );
+          ring.rotation.x = Math.PI / 2.35;
+          mesh.add(ring);
+        }
+
+        if (body.parent === 'Sun') {
+          const points = [];
+          for (let k = 0; k <= 256; k++) {
+            const nu = (k / 256) * Math.PI * 2;
+            const r = body.aAU * (1 - body.e * body.e) / (1 + body.e * Math.cos(nu));
+            const x = r * Math.cos(nu) * DISTANCE_SCALE;
+            const z = r * Math.sin(nu) * DISTANCE_SCALE;
+            points.push(new THREE.Vector3(x, 0, z));
+          }
+          const geom = new THREE.BufferGeometry().setFromPoints(points);
+          const line = new THREE.LineLoop(
+            geom,
+            new THREE.LineBasicMaterial({ color: 0x5e77b2, transparent: true, opacity: 0.33 })
+          );
+          solarRoot.add(line);
+          orbitVisuals.push({ body, line });
+        }
+
+        bodyObjects.set(body.name, { body, pivot, mesh, label, renderRadius });
+      }
+
+      function solveKeplerE(M, e) {
+        let E = M;
+        for (let i = 0; i < 6; i++) {
+          E = E - (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+        }
+        return E;
+      }
+
+      function orbitPosition(body, elapsedDays) {
+        if (body.name === 'Sun') return new THREE.Vector3(0, 0, 0);
+
+        const meanMotion = (Math.PI * 2) / body.periodDays;
+        const M = THREE.MathUtils.degToRad(body.phaseDeg) + elapsedDays * meanMotion;
+
+        if (orbitMode === 'topological') {
+          const r = body.aAU * DISTANCE_SCALE;
+          return new THREE.Vector3(Math.cos(M) * r, 0, Math.sin(M) * r);
+        }
+
+        const E = solveKeplerE(M, body.e);
+        const cosE = Math.cos(E);
+        const sinE = Math.sin(E);
+
+        const xOrb = body.aAU * (cosE - body.e);
+        const yOrb = body.aAU * Math.sqrt(1 - body.e * body.e) * sinE;
+
+        // Rotate by argument of periapsis + longitude ascending node inside xz,
+        // then apply inclination to produce physically meaningful orbital angle offsets.
+        const omega = THREE.MathUtils.degToRad(body.wDeg);
+        const Omega = THREE.MathUtils.degToRad(body.OmegaDeg);
+        const inc = THREE.MathUtils.degToRad(body.iDeg);
+
+        const cosO = Math.cos(Omega), sinO = Math.sin(Omega);
+        const cosW = Math.cos(omega), sinW = Math.sin(omega);
+        const cosI = Math.cos(inc), sinI = Math.sin(inc);
+
+        const x1 = xOrb * cosW - yOrb * sinW;
+        const y1 = xOrb * sinW + yOrb * cosW;
+
+        const x2 = x1;
+        const y2 = y1 * cosI;
+        const z2 = y1 * sinI;
+
+        const x = x2 * cosO - y2 * sinO;
+        const z = x2 * sinO + y2 * cosO;
+
+        return new THREE.Vector3(x * DISTANCE_SCALE, z2 * DISTANCE_SCALE, z * DISTANCE_SCALE).multiplyScalar(body.name === 'Moon' ? 26 : 1); // at true scale the Moon would sit inside the drawn Earth
+      }
+
+      function updateOrbitVisuals() {
+        for (const { body, line } of orbitVisuals) {
+          const pts = [];
+          for (let k = 0; k <= 256; k++) {
+            const M = (k / 256) * Math.PI * 2;
+            if (orbitMode === 'topological') {
+              const r = body.aAU * DISTANCE_SCALE;
+              pts.push(new THREE.Vector3(Math.cos(M) * r, 0, Math.sin(M) * r));
+              continue;
+            }
+            const E = solveKeplerE(M, body.e);
+            const xOrb = body.aAU * (Math.cos(E) - body.e);
+            const yOrb = body.aAU * Math.sqrt(1 - body.e * body.e) * Math.sin(E);
+            const omega = THREE.MathUtils.degToRad(body.wDeg);
+            const Omega = THREE.MathUtils.degToRad(body.OmegaDeg);
+            const inc = THREE.MathUtils.degToRad(body.iDeg);
+
+            const x1 = xOrb * Math.cos(omega) - yOrb * Math.sin(omega);
+            const y1 = xOrb * Math.sin(omega) + yOrb * Math.cos(omega);
+            const y2 = y1 * Math.cos(inc);
+            const z2 = y1 * Math.sin(inc);
+            const x = x1 * Math.cos(Omega) - y2 * Math.sin(Omega);
+            const z = x1 * Math.sin(Omega) + y2 * Math.cos(Omega);
+            pts.push(new THREE.Vector3(x * DISTANCE_SCALE, z2 * DISTANCE_SCALE, z * DISTANCE_SCALE));
+          }
+          line.geometry.setFromPoints(pts);
+          line.geometry.computeBoundingSphere();
+        }
+      }
+
+      function updateSolarSystem() {
+        for (const { body, mesh } of bodyObjects.values()) {
+          mesh.position.copy(orbitPosition(body, simDays));
+          mesh.rotation.y += 0.004;
+        }
+      }
+
+      // Tangible wall controls (3D objects on +X yz wall)
+      const interactive = [];
+      const controlState = {
+        lightLevel: 0.65,
+        dragged: null,
+      };
+
+      const wallX = HALF_BOX - 0.04;
+      const controlGroup = new THREE.Group();
+      controlGroup.position.set(wallX, 0, 0);
+      scene.add(controlGroup);
+
+      const controlBack = new THREE.Mesh(
+        new THREE.PlaneGeometry(7.2, 8.2),
+        new THREE.MeshStandardMaterial({
+          color: 0x27365f,
+          emissive: 0x17264f,
+          emissiveIntensity: 0.42,
+          metalness: 0.08,
+          roughness: 0.56,
+          side: THREE.DoubleSide
+        })
+      );
+      controlBack.position.set(-0.02, 0.35, 0);
+      controlBack.rotation.y = Math.PI / 2;
+      controlGroup.add(controlBack);
+
+      function makeWallButton(label, y, z, action) {
+        const btn = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.22, 0.22, 0.16, 48),
+          new THREE.MeshStandardMaterial({ color: 0xffd76d, emissive: 0xffb02e, emissiveIntensity: 0.85, roughness: 0.32, metalness: 0.18 })
+        );
+        btn.position.set(-0.18, y, z);
+        btn.rotation.z = Math.PI / 2;
+        controlGroup.add(btn);
+
+        const plate = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.95, 0.34),
+          new THREE.MeshBasicMaterial({ map: makeTextTexture(label, 210, 75), transparent: true, depthWrite: false, side: THREE.DoubleSide })
+        );
+        plate.position.set(-0.2, y, z + 0.58);
+        plate.rotation.y = -Math.PI / 2;
+        controlGroup.add(plate);
+
+        btn.userData.action = action;
+        btn.userData.restX = -0.18;
+        btn.userData.pushX = -0.28;
+        interactive.push(btn);
+        return btn;
+      }
+
+      function addControlLabel(text, y, z, width = 0.9, height = 0.22) {
+        const label = new THREE.Mesh(
+          new THREE.PlaneGeometry(width, height),
+          new THREE.MeshBasicMaterial({ map: makeTextTexture(text, 400, 80), transparent: true, depthWrite: false, side: THREE.DoubleSide })
+        );
+        label.position.set(-0.21, y, z);
+        label.rotation.y = -Math.PI / 2;
+        controlGroup.add(label);
+      }
+
+      addControlLabel('TIME RATE', 3.25, 2.2, 1.15, 0.26);
+      addControlLabel('ORBIT MODE', -0.95, 2.2, 1.15, 0.26);
+      addControlLabel('CEILING LIGHT', 0.05, -1.5, 1.35, 0.26);
+
+      const timeButtons = [
+        { label: '1/4', mul: 0.25, y: 2.6 },
+        { label: '1x', mul: 1, y: 2.0 },
+        { label: '2x', mul: 2, y: 1.4 },
+        { label: '5x', mul: 5, y: 0.8 },
+        { label: '10x', mul: 10, y: 0.2 },
+        { label: '20x', mul: 20, y: -0.4 },
+      ];
+
+      const timeButtonMeshes = [];
+      for (const tb of timeButtons) {
+        const m = makeWallButton(tb.label, tb.y, 2.2, () => {
+          timeMultiplier = tb.mul;
+          updateButtonHighlights();
+        });
+        m.userData.kind = 'time';
+        m.userData.value = tb.mul;
+        timeButtonMeshes.push(m);
+      }
+
+      const modeTopo = makeWallButton('TOPO', -1.45, 2.2, () => {
+        if (orbitMode !== 'topological') {
+          orbitMode = 'topological';
+          updateOrbitVisuals();
+          updateButtonHighlights();
+        }
+      });
+      modeTopo.userData.kind = 'mode';
+      modeTopo.userData.value = 'topological';
+
+      const modeAcc = makeWallButton('ANGLE', -2.05, 2.2, () => {
+        if (orbitMode !== 'accurate') {
+          orbitMode = 'accurate';
+          updateOrbitVisuals();
+          updateButtonHighlights();
+        }
+      });
+      modeAcc.userData.kind = 'mode';
+      modeAcc.userData.value = 'accurate';
+
+      // Light slider track + knob
+      const sliderY = -0.7;
+      const sliderZMin = -2.7;
+      const sliderZMax = -0.3;
+
+      const sliderTrack = new THREE.Mesh(
+        new THREE.BoxGeometry(0.12, 0.13, sliderZMax - sliderZMin + 0.1),
+        new THREE.MeshStandardMaterial({ color: 0x8cc7ff, emissive: 0x245b90, emissiveIntensity: 0.45, roughness: 0.44, metalness: 0.12 })
+      );
+      sliderTrack.position.set(-0.18, sliderY, (sliderZMin + sliderZMax) / 2);
+      controlGroup.add(sliderTrack);
+
+      const sliderKnob = new THREE.Mesh(
+        new THREE.BoxGeometry(0.32, 0.34, 0.32),
+        new THREE.MeshStandardMaterial({ color: 0xffd76d, emissive: 0xffb02e, emissiveIntensity: 0.85, roughness: 0.32, metalness: 0.18 })
+      );
+      controlGroup.add(sliderKnob);
+      sliderKnob.userData.kind = 'slider';
+      sliderKnob.userData.action = () => {
+        controlState.dragged = sliderKnob;
+      };
+      interactive.push(sliderKnob);
+
+      const sliderLabel = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.0, 0.3),
+        new THREE.MeshBasicMaterial({ map: makeTextTexture('LIGHT', 200, 60), transparent: true, side: THREE.DoubleSide })
+      );
+      sliderLabel.rotation.y = -Math.PI / 2;
+      sliderLabel.position.set(-0.21, sliderY + 0.46, (sliderZMin + sliderZMax) / 2);
+      controlGroup.add(sliderLabel);
+
+      function applyCeilingLight(level) {
+        const clamped = THREE.MathUtils.clamp(level, 0, 1);
+        controlState.lightLevel = clamped;
+        const intensity = clamped <= 0 ? 0 : 0.08 + Math.pow(clamped, 2.2) * 12;
+        const ambientLevel = 0.05 + clamped * 0.18;
+        ceilingLight.intensity = intensity;
+        ambient.intensity = ambientLevel;
+        bulb.material.emissiveIntensity = 0.15 + clamped * 1.8;
+        const z = THREE.MathUtils.lerp(sliderZMin, sliderZMax, clamped);
+        sliderKnob.position.set(-0.18, sliderY, z);
+      }
+
+      function updateButtonHighlights() {
+        for (const btn of interactive) {
+          if (!btn.userData.kind) continue;
+          const mat = btn.material;
+          if (btn.userData.kind === 'time') {
+            const active = btn.userData.value === timeMultiplier;
+            mat.color.setHex(active ? 0xffffff : 0xffd76d);
+            mat.emissive.setHex(active ? 0xfff3ad : 0xff9c23);
+            mat.emissiveIntensity = active ? 1.35 : 0.75;
+            btn.position.x = active ? btn.userData.pushX : btn.userData.restX;
+          } else if (btn.userData.kind === 'mode') {
+            const active = btn.userData.value === orbitMode;
+            mat.color.setHex(active ? 0xffffff : 0xffd76d);
+            mat.emissive.setHex(active ? 0xfff3ad : 0xff9c23);
+            mat.emissiveIntensity = active ? 1.35 : 0.75;
+            btn.position.x = active ? btn.userData.pushX : btn.userData.restX;
+          }
+        }
+      }
+
+      applyCeilingLight(controlState.lightLevel);
+      updateButtonHighlights();
+      updateOrbitVisuals();
+
+      const raycaster = new THREE.Raycaster();
+      raycaster.far = Number.POSITIVE_INFINITY;
+      const mouseNdc = new THREE.Vector2();
+      let lastInteractionMs = 0;
+      const INTERACTION_COOLDOWN_MS = 80;
+
+      function ndcFromEvent(event) {
+        mouseNdc.x = (event.clientX / window.innerWidth) * 2 - 1;
+        mouseNdc.y = -(event.clientY / window.innerHeight) * 2 + 1;
+      }
+
+      function setSliderFromRay(event) {
+        ndcFromEvent(event);
+        raycaster.setFromCamera(mouseNdc, camera);
+        const plane = new THREE.Plane(new THREE.Vector3(1, 0, 0), -wallX);
+        const hit = new THREE.Vector3();
+        if (!raycaster.ray.intersectPlane(plane, hit)) return;
+        const local = controlGroup.worldToLocal(hit.clone());
+        const raw = (local.z - sliderZMin) / (sliderZMax - sliderZMin);
+        if (!Number.isFinite(raw)) return;
+        const t = THREE.MathUtils.clamp(raw, 0, 1);
+        applyCeilingLight(t);
+      }
+
+      window.addEventListener('mousedown', (event) => {
+        const now = performance.now();
+        if (now - lastInteractionMs < INTERACTION_COOLDOWN_MS) return;
+        lastInteractionMs = now;
+
+        ndcFromEvent(event);
+        raycaster.setFromCamera(mouseNdc, camera);
+        const intersects = raycaster.intersectObjects(interactive, false);
+        if (intersects.length === 0) return;
+        const picked = intersects[0].object;
+        if (picked.userData.kind === 'slider') {
+          controlState.dragged = picked;
+          setSliderFromRay(event);
+          return;
+        }
+        picked.userData.action?.();
+      });
+
+      window.addEventListener('mousemove', (event) => {
+        if (!controlState.dragged) return;
+        setSliderFromRay(event);
+      });
+
+      window.addEventListener('mouseup', () => {
+        controlState.dragged = null;
+      });
+
+      document.querySelectorAll('[data-move]').forEach((button) => {
+        const key = button.dataset.move;
+        const setPressed = (pressed) => {
+          moveInput[key] = pressed;
+        };
+        button.addEventListener('pointerdown', (event) => {
+          event.preventDefault();
+          button.setPointerCapture(event.pointerId);
+          setPressed(true);
+        });
+        button.addEventListener('pointerup', () => setPressed(false));
+        button.addEventListener('pointercancel', () => setPressed(false));
+        button.addEventListener('lostpointercapture', () => setPressed(false));
+      });
+
+      document.querySelector('[data-action="fly"]')?.addEventListener('click', () => {
+        noGravityMode = !noGravityMode;
+        velocity.y = 0;
+      });
+
+      document.querySelectorAll('[data-action="up"], [data-action="down"]').forEach((button) => {
+        const key = button.dataset.action;
+        const setPressed = (pressed) => {
+          if (!noGravityMode) noGravityMode = true;
+          verticalInput[key] = pressed;
+        };
+        button.addEventListener('pointerdown', (event) => {
+          event.preventDefault();
+          button.setPointerCapture(event.pointerId);
+          setPressed(true);
+        });
+        button.addEventListener('pointerup', () => setPressed(false));
+        button.addEventListener('pointercancel', () => setPressed(false));
+        button.addEventListener('lostpointercapture', () => setPressed(false));
+      });
+
+      function updatePlayer(dt) {
+        const move = new THREE.Vector3(
+          Number(moveInput.right) - Number(moveInput.left),
+          0,
+          Number(moveInput.back) - Number(moveInput.forward)
+        );
+
+        if (move.lengthSq() > 0) {
+          move.normalize();
+          const dir = new THREE.Vector3();
+          camera.getWorldDirection(dir);
+          dir.y = 0;
+          dir.normalize();
+          const right = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0)).normalize();
+
+          const desired = new THREE.Vector3();
+          desired.addScaledVector(dir, -move.z);
+          desired.addScaledVector(right, move.x);
+          desired.normalize();
+
+          const speedMult = moveInput.boost ? 3 : 1;
+          velocity.x = desired.x * MOVE_SPEED * speedMult;
+          velocity.z = desired.z * MOVE_SPEED * speedMult;
+        } else {
+          velocity.x = THREE.MathUtils.damp(velocity.x, 0, 9, dt);
+          velocity.z = THREE.MathUtils.damp(velocity.z, 0, 9, dt);
+        }
+
+        const clearance = 0.1;
+
+        if (noGravityMode) {
+          const vertical = Number(verticalInput.up) - Number(verticalInput.down);
+          const speedMult = moveInput.boost ? 3 : 1;
+          velocity.y = vertical * MOVE_SPEED * speedMult;
+        } else {
+          velocity.y -= GRAVITY * dt;
+        }
+
+        cameraPosition.addScaledVector(velocity, dt);
+
+        const floorY = -HALF_BOX + CREATURE_HEIGHT;
+        const ceilingY = HALF_BOX - 0.08;
+
+        if (cameraPosition.y < floorY) {
+          cameraPosition.y = floorY;
+          velocity.y = 0;
+          isGrounded = true;
+        }
+        if (cameraPosition.y > ceilingY) {
+          cameraPosition.y = ceilingY;
+          velocity.y = Math.min(0, velocity.y);
+        }
+
+        cameraPosition.x = THREE.MathUtils.clamp(cameraPosition.x, -HALF_BOX + clearance, HALF_BOX - clearance);
+        cameraPosition.z = THREE.MathUtils.clamp(cameraPosition.z, -HALF_BOX + clearance, HALF_BOX - clearance);
+
+        // No collision checks against solar objects; observer can move through them.
+        camera.position.copy(cameraPosition);
+        camera.rotation.set(pitch, yaw, 0, 'YXZ');
+      }
+
+      const clock = new THREE.Clock();
+
+      function animate() {
+        requestAnimationFrame(animate);
+        const dt = Math.min(clock.getDelta(), 0.05);
+
+        updatePlayer(dt);
+        follow(dt);
+        simDays += dt * BASE_SIM_DAYS_PER_SECOND * timeMultiplier;
+        updateSolarSystem();
+
+        for (const { label } of bodyObjects.values()) {
+          const far = label.getWorldPosition(spot).distanceTo(camera.position); label.scale.set(far * 0.26, far * 0.065, 1); label.visible = following !== label.userData.name;
+        }
+
+        tellDate();
+        renderer.render(scene, camera);
+      }
+
+      for (const { body, label } of bodyObjects.values()) { label.userData.name = body.name; const b = document.createElement('button'), dot = document.createElement('i'); b.type = 'button'; b.dataset.name = body.name; dot.style.background = `#${new THREE.Color(body.color).getHexString()}`; b.append(dot, body.name); b.onclick = () => setFollowing(body.name); document.getElementById('travel').append(b); }
+      const rate = document.getElementById('rate'); rate.value = '1'; rate.onchange = () => { timeMultiplier = +rate.value; updateButtonHighlights(); rate.blur(); };
+      const orbits = document.getElementById('orbits'); orbits.onclick = () => { orbitMode = orbitMode === 'accurate' ? 'topological' : 'accurate'; orbits.textContent = orbitMode === 'accurate' ? 'Orbits as they are' : 'Orbits as circles'; updateOrbitVisuals(); updateButtonHighlights(); orbits.blur(); };
+      document.getElementById('room').onclick = (event) => { setFollowing(null); cameraPosition.set(HALF_BOX - 9, 0.6, 0); yaw = -Math.PI / 2; pitch = 0; event.currentTarget.blur(); };
+      setFollowing('Sun');
+      animate();
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+    </script>
+  <script src="../../shared/ot-corner.js?v=9" defer></script>
+  </body>
+</html>

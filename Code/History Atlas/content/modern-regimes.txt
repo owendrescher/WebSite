@@ -1,0 +1,838 @@
+# Regimes, rulers and occupations for CShapes 2.0 territories (1886 onward).
+#
+# CShapes supplies the BORDERS and their dates. This file supplies what each
+# territory was called, what kind of rule it was under, and who ruled it.
+#
+#   <gwcode>
+#   <from date> | <display name> | <English Wikipedia article> | <status> | <ruler>
+#
+# Each phase lasts until the next one starts. "0" = from the beginning.
+# Status: i independent   d self-governing dominion   c colony/territory
+#         p protectorate/vassal   m mandate/trust   o military occupation
+#         a annexed / integral part   u de facto, limited recognition
+# Ruler : a code from the @ list below (blank when independent).
+
+@UK 200
+@FR 220
+@ES 230
+@PT 235
+@NL 210
+@BE 211
+@DE 255
+@IT 325
+@US 2
+@JP 740
+@RU 365
+@TR 640
+@DK 390
+@AT 300
+@AU 900
+@NZ 920
+@ZA 560
+@ZAR 563
+@EG 651
+@JO 663
+@ID 850
+@CN 710
+@PK 770
+
+2
+0|United States|United States|i|
+3
+0|District of Alaska|District of Alaska|c|US
+1912-08-24|Territory of Alaska|Territory of Alaska|c|US
+4
+0|Territory of Hawaii|Territory of Hawaii|c|US
+6
+0|Puerto Rico|Captaincy General of Puerto Rico|c|ES
+1898-12-10|Puerto Rico|Puerto Rico|c|US
+20
+0|Canada|Canada|d|UK
+1931-12-11|Canada|Canada|i|
+21
+0|Newfoundland|Dominion of Newfoundland|d|UK
+31
+0|Bahamas|The Bahamas|c|UK
+1973-07-10|Bahamas|The Bahamas|i|
+40
+0|Cuba|Captaincy General of Cuba|c|ES
+1898-12-10|Cuba|United States Military Government in Cuba|o|US
+1902-05-20|Cuba|Cuba|i|
+41
+0|Haiti|Haiti|i|
+1915-07-28|Haiti|United States occupation of Haiti|o|US
+1934-08-15|Haiti|Haiti|i|
+42
+0|Dominican Republic|Dominican Republic|i|
+1916-05-16|Dominican Republic|United States occupation of the Dominican Republic (1916–1924)|o|US
+1924-07-12|Dominican Republic|Dominican Republic|i|
+51
+0|Jamaica|Colony of Jamaica|c|UK
+1962-08-06|Jamaica|Jamaica|i|
+52
+0|Trinidad and Tobago|Trinidad and Tobago|c|UK
+1962-08-31|Trinidad and Tobago|Trinidad and Tobago|i|
+53
+0|Barbados|Barbados|c|UK
+1966-11-30|Barbados|Barbados|i|
+65
+0|Guadeloupe|Guadeloupe|c|FR
+1946-03-19|Guadeloupe|Guadeloupe|a|FR
+66
+0|Martinique|Martinique|c|FR
+1946-03-19|Martinique|Martinique|a|FR
+70
+0|Mexico|Mexico|i|
+80
+0|British Honduras|British Honduras|c|UK
+1973-06-01|Belize|Belize|c|UK
+1981-09-21|Belize|Belize|i|
+90
+0|Guatemala|Guatemala|i|
+91
+0|Honduras|Honduras|i|
+92
+0|El Salvador|El Salvador|i|
+93
+0|Nicaragua|Nicaragua|i|
+94
+0|Costa Rica|Costa Rica|i|
+95
+0|Panama|Panama|i|
+100
+0|Colombia|Colombia|i|
+101
+0|Venezuela|Venezuela|i|
+110
+0|British Guiana|British Guiana|c|UK
+1966-05-26|Guyana|Guyana|i|
+115
+0|Suriname|Surinam (Dutch colony)|c|NL
+1954-12-15|Suriname|Suriname (Kingdom of the Netherlands)|a|NL
+1975-11-25|Suriname|Suriname|i|
+120
+0|French Guiana|French Guiana|c|FR
+1946-03-19|French Guiana|French Guiana|a|FR
+1201
+0|Inini|Inini|c|FR
+130
+0|Ecuador|Ecuador|i|
+135
+0|Peru|Peru|i|
+140
+0|Empire of Brazil|Empire of Brazil|i|
+1889-11-15|Brazil|Brazil|i|
+145
+0|Bolivia|Bolivia|i|
+150
+0|Paraguay|Paraguay|i|
+155
+0|Chile|Chile|i|
+160
+0|Argentina|Argentina|i|
+165
+0|Uruguay|Uruguay|i|
+200
+0|United Kingdom|United Kingdom of Great Britain and Ireland|i|
+1921-12-06|United Kingdom|United Kingdom|i|
+205
+0|Irish Free State|Irish Free State|d|UK
+1937-12-29|Ireland|Republic of Ireland|i|
+210
+0|Netherlands|Netherlands|i|
+1940-05-15|Netherlands|Reichskommissariat Niederlande|o|DE
+1945-05-05|Netherlands|Netherlands|i|
+211
+0|Belgium|Belgium|i|
+1940-05-28|Belgium|German occupation of Belgium during World War II|o|DE
+1944-09-08|Belgium|Belgium|i|
+212
+0|Luxembourg|Luxembourg|i|
+1940-05-10|Luxembourg|German occupation of Luxembourg during World War II|o|DE
+1944-09-10|Luxembourg|Luxembourg|i|
+220
+0|French Third Republic|French Third Republic|i|
+1940-07-10|Vichy France|Vichy France|o|DE
+1944-08-25|France (Provisional Government)|Provisional Government of the French Republic|i|
+1946-10-27|French Fourth Republic|French Fourth Republic|i|
+1958-10-04|France|France|i|
+225
+0|Switzerland|Switzerland|i|
+230
+0|Kingdom of Spain|Restoration (Spain)|i|
+1931-04-14|Second Spanish Republic|Second Spanish Republic|i|
+1939-04-01|Francoist Spain|Francoist Spain|i|
+1975-11-22|Spain|Spain|i|
+235
+0|Kingdom of Portugal|Kingdom of Portugal|i|
+1910-10-05|First Portuguese Republic|First Portuguese Republic|i|
+1933-04-11|Portugal (Estado Novo)|Estado Novo (Portugal)|i|
+1974-04-25|Portugal|Portugal|i|
+255
+0|German Empire|German Empire|i|
+1918-11-09|Weimar Republic|Weimar Republic|i|
+1933-01-30|Nazi Germany|Nazi Germany|i|
+260
+0|Allied-occupied Germany (western zones)|Allied-occupied Germany|o|
+1949-05-23|West Germany|West Germany|i|
+1990-10-03|Germany|Germany|i|
+265
+0|Soviet occupation zone in Germany|Soviet occupation zone in Germany|o|RU
+1949-10-07|East Germany|East Germany|i|
+290
+0|Second Polish Republic|Second Polish Republic|i|
+1939-10-06|Occupied Poland|General Government|o|DE
+1945-05-08|Poland|Provisional Government of National Unity|i|
+1947-02-19|Polish People's Republic|Polish People's Republic|i|
+1989-12-31|Poland|Poland|i|
+291
+0|Free City of Danzig|Free City of Danzig|u|
+300
+0|Austria-Hungary|Austria-Hungary|i|
+305
+0|German-Austria|Republic of German-Austria|i|
+1919-09-10|First Austrian Republic|First Austrian Republic|i|
+1934-05-01|Federal State of Austria|Federal State of Austria|i|
+1938-03-13|Austria (annexed by Germany)|Austria within Nazi Germany|a|DE
+1945-04-27|Allied-occupied Austria|Allied-occupied Austria|o|
+1955-07-27|Austria|Austria|i|
+310
+0|Hungary|First Hungarian Republic|i|
+1920-03-01|Kingdom of Hungary|Kingdom of Hungary (1920–1946)|i|
+1946-02-01|Hungary|Second Hungarian Republic|i|
+1949-08-20|Hungarian People's Republic|Hungarian People's Republic|i|
+1989-10-23|Hungary|Hungary|i|
+315
+0|Czechoslovakia|First Czechoslovak Republic|i|
+1938-09-30|Czechoslovakia|Second Czechoslovak Republic|i|
+1939-03-15|Bohemia-Moravia and Slovakia|Protectorate of Bohemia and Moravia|o|DE
+1945-05-08|Czechoslovakia|Third Czechoslovak Republic|i|
+1948-06-09|Czechoslovakia|Czechoslovak Socialist Republic|i|
+1990-03-29|Czechoslovakia|Czech and Slovak Federative Republic|i|
+316
+0|Czech Republic|Czech Republic|i|
+317
+0|Slovakia|Slovakia|i|
+325
+0|Kingdom of Italy|Kingdom of Italy|i|
+1946-06-02|Italy|Italy|i|
+338
+0|Malta|Crown Colony of Malta|c|UK
+1964-09-21|Malta|Malta|i|
+339
+0|Albania|Independent Albania|i|
+1914-03-07|Principality of Albania|Principality of Albania|i|
+1925-01-31|Albanian Republic|Albanian Republic (1925–1928)|i|
+1928-09-01|Albanian Kingdom|Albanian Kingdom (1928–1939)|i|
+1939-04-12|Albania (Italian protectorate)|Italian protectorate of Albania (1939–1943)|o|IT
+1943-09-10|Albania (German occupation)|German occupation of Albania|o|DE
+1944-11-29|Socialist Albania|People's Socialist Republic of Albania|i|
+1991-04-30|Albania|Albania|i|
+340
+0|Kingdom of Serbia|Kingdom of Serbia|i|
+1915-11-25|Occupied Serbia|Austro-Hungarian occupation of Serbia|o|AT
+1918-11-03|Kingdom of Serbia|Kingdom of Serbia|i|
+2006-06-03|Serbia|Serbia|i|
+341
+0|Principality of Montenegro|Principality of Montenegro|i|
+1910-08-28|Kingdom of Montenegro|Kingdom of Montenegro|i|
+1916-01-25|Occupied Montenegro|Austro-Hungarian occupation of Montenegro|o|AT
+1918-11-03|Kingdom of Montenegro|Kingdom of Montenegro|i|
+2006-06-03|Montenegro|Montenegro|i|
+343
+0|Macedonia|North Macedonia|i|
+2019-02-12|North Macedonia|North Macedonia|i|
+344
+0|Croatia|Croatia|i|
+345
+0|Kingdom of Serbs, Croats and Slovenes|Kingdom of Yugoslavia|i|
+1929-10-03|Kingdom of Yugoslavia|Kingdom of Yugoslavia|i|
+1941-04-18|Yugoslavia (Axis occupation)|World War II in Yugoslavia|o|DE
+1945-03-07|Socialist Yugoslavia|Socialist Federal Republic of Yugoslavia|i|
+1992-04-27|Serbia and Montenegro|Serbia and Montenegro|i|
+346
+0|Bosnia and Herzegovina|Bosnia and Herzegovina|i|
+347
+0|Kosovo|Kosovo|u|
+349
+0|Slovenia|Slovenia|i|
+350
+0|Kingdom of Greece|Kingdom of Greece|i|
+1924-03-25|Second Hellenic Republic|Second Hellenic Republic|i|
+1935-11-03|Kingdom of Greece|Kingdom of Greece|i|
+1941-04-30|Greece (Axis occupation)|Axis occupation of Greece|o|DE
+1944-10-12|Kingdom of Greece|Kingdom of Greece|i|
+1967-04-21|Greece (military junta)|Greek junta|i|
+1974-07-24|Greece|Greece|i|
+352
+0|British Cyprus|British Cyprus|c|UK
+1960-08-16|Cyprus|Cyprus|i|
+355
+0|Principality of Bulgaria|Principality of Bulgaria|p|TR
+1908-10-05|Kingdom of Bulgaria|Kingdom of Bulgaria (1908–1946)|i|
+1946-09-15|People's Republic of Bulgaria|People's Republic of Bulgaria|i|
+1990-11-15|Bulgaria|Bulgaria|i|
+359
+0|Moldova|Moldova|i|
+360
+0|Kingdom of Romania|Kingdom of Romania|i|
+1947-12-30|Socialist Romania|Socialist Republic of Romania|i|
+1989-12-22|Romania|Romania|i|
+365
+0|Russian Empire|Russian Empire|i|
+1917-03-15|Russia (Provisional Government)|Russian Provisional Government|i|
+1917-11-07|Soviet Russia|Russian Soviet Federative Socialist Republic|i|
+1922-12-30|Soviet Union|Soviet Union|i|
+1991-12-26|Russia|Russia|i|
+366
+0|Estonia|Estonia|i|
+367
+0|Latvia|Latvia|i|
+368
+0|Lithuania|Lithuania|i|
+369
+0|Ukraine|Ukraine|i|
+370
+0|Belarus|Belarus|i|
+371
+0|Armenia|Armenia|i|
+372
+0|Georgia|Georgia (country)|i|
+373
+0|Azerbaijan|Azerbaijan|i|
+375
+0|Finland|Finland|i|
+380
+0|Sweden–Norway|Union between Sweden and Norway|i|
+1905-08-26|Sweden|Sweden|i|
+385
+0|Norway|Norway|i|
+1940-06-10|Norway (German occupation)|Reichskommissariat Norwegen|o|DE
+1945-05-08|Norway|Norway|i|
+390
+0|Denmark|Denmark|i|
+1940-04-09|Denmark (German occupation)|Denmark in World War II|o|DE
+1945-05-05|Denmark|Denmark|i|
+395
+0|Iceland|Iceland|a|DK
+1918-12-01|Kingdom of Iceland|Kingdom of Iceland|i|
+1944-06-17|Iceland|Iceland|i|
+402
+0|Portuguese Cape Verde|Portuguese Cape Verde|c|PT
+1975-07-05|Cape Verde|Cape Verde|i|
+404
+0|Portuguese Guinea|Portuguese Guinea|c|PT
+1974-09-10|Guinea-Bissau|Guinea-Bissau|i|
+411
+0|Spanish Guinea|Spanish Guinea|c|ES
+1968-10-12|Equatorial Guinea|Equatorial Guinea|i|
+420
+0|Gambia Colony and Protectorate|Gambia Colony and Protectorate|c|UK
+1965-02-18|The Gambia|The Gambia|i|
+430
+0|French West Africa|French West Africa|c|FR
+432
+0|French Sudan|French Sudan|c|FR
+1959-04-04|Mali Federation|Mali Federation|c|FR
+1960-06-20|Mali Federation|Mali Federation|i|
+1960-09-22|Mali|Mali|i|
+433
+0|Senegal|Senegal|c|FR
+1960-06-20|Senegal|Senegal|i|
+434
+0|French Dahomey|French Dahomey|c|FR
+1960-08-01|Dahomey|Republic of Dahomey|i|
+1975-11-30|Benin|Benin|i|
+435
+0|French Mauritania|Colonial Mauritania|c|FR
+1960-11-28|Mauritania|Mauritania|i|
+436
+0|Colony of Niger|Colony of Niger|c|FR
+1960-08-03|Niger|Niger|i|
+437
+0|French Ivory Coast|Ivory Coast|c|FR
+1960-08-07|Ivory Coast|Ivory Coast|i|
+438
+0|French Guinea|French Guinea|c|FR
+1958-10-02|Guinea|Guinea|i|
+439
+0|French Upper Volta|French Upper Volta|c|FR
+1960-08-05|Upper Volta|Republic of Upper Volta|i|
+1984-08-04|Burkina Faso|Burkina Faso|i|
+450
+0|Liberia|Liberia|i|
+451
+0|Sierra Leone|Sierra Leone Colony and Protectorate|c|UK
+1961-04-27|Sierra Leone|Sierra Leone|i|
+452
+0|Gold Coast|Gold Coast (British colony)|c|UK
+1957-03-06|Ghana|Ghana|i|
+460
+0|German Togoland|Togoland|c|DE
+1914-08-26|Togoland (Allied occupation)|Togoland campaign|o|UK
+461
+0|French Togoland|French Togoland|m|FR
+1960-04-27|Togo|Togo|i|
+462
+0|British Togoland|British Togoland|m|UK
+470
+0|German Kamerun|Kamerun|c|DE
+1916-03-04|Kamerun (Allied occupation)|Kamerun campaign|o|FR
+471
+0|French Cameroon|French Cameroon|m|FR
+1960-01-01|Cameroon|Cameroon|i|
+472
+0|British Cameroons|British Cameroon|m|UK
+475
+0|Colonial Nigeria|Colonial Nigeria|c|UK
+1960-10-01|Nigeria|Nigeria|i|
+4781
+0|Lagos Colony|Lagos Colony|c|UK
+4782
+0|Niger Coast Protectorate|Niger Coast Protectorate|p|UK
+4783
+0|Southern Nigeria Protectorate|Southern Nigeria Protectorate|p|UK
+4784
+0|Northern Nigeria Protectorate|Northern Nigeria Protectorate|p|UK
+481
+0|French Gabon|Gabon|c|FR
+1960-08-17|Gabon|Gabon|i|
+482
+0|Ubangi-Shari|Ubangi-Shari|c|FR
+1960-08-13|Central African Republic|Central African Republic|i|
+1976-12-04|Central African Empire|Central African Empire|i|
+1979-09-21|Central African Republic|Central African Republic|i|
+483
+0|French Chad|French Chad|c|FR
+1960-08-11|Chad|Chad|i|
+484
+0|French Congo|French Congo|c|FR
+1960-08-15|Republic of the Congo|Republic of the Congo|i|
+1969-12-31|People's Republic of the Congo|People's Republic of the Congo|i|
+1992-03-15|Republic of the Congo|Republic of the Congo|i|
+490
+0|Congo Free State|Congo Free State|c|BE
+1908-11-15|Belgian Congo|Belgian Congo|c|BE
+1960-06-30|Republic of the Congo (Léopoldville)|Republic of the Congo (Léopoldville)|i|
+1971-10-27|Zaire|Zaire|i|
+1997-05-17|DR Congo|Democratic Republic of the Congo|i|
+500
+0|Uganda Protectorate|Uganda Protectorate|p|UK
+1962-10-09|Uganda|Uganda|i|
+501
+0|East Africa Protectorate|East Africa Protectorate|p|UK
+1920-07-23|Kenya Colony|Kenya Colony|c|UK
+1963-12-12|Kenya|Kenya|i|
+510
+0|German East Africa|German East Africa|c|DE
+1916-10-09|Tanganyika (British occupation)|East African campaign (World War I)|o|UK
+1922-07-20|Tanganyika Territory|Tanganyika Territory|m|UK
+1961-12-09|Tanganyika|Tanganyika (1961–1964)|i|
+1964-04-26|Tanzania|Tanzania|i|
+511
+0|Sultanate of Zanzibar|Sultanate of Zanzibar|p|UK
+1963-12-10|Sultanate of Zanzibar|Sultanate of Zanzibar|i|
+1964-01-12|People's Republic of Zanzibar|People's Republic of Zanzibar|i|
+515
+0|Ruanda-Urundi|Ruanda-Urundi|m|BE
+516
+0|Burundi|Burundi|i|
+517
+0|Rwanda|Rwanda|i|
+520
+0|Somalia|Somalia|i|
+521
+0|British Somaliland|British Somaliland|p|UK
+5200
+0|Italian Somaliland|Italian Somaliland|c|IT
+1941-02-27|Somalia (British administration)|British Military Administration (Somalia)|o|UK
+1950-04-01|Trust Territory of Somaliland|Trust Territory of Somaliland|m|IT
+522
+0|French Somaliland|French Somaliland|c|FR
+1967-07-05|Afars and Issas|French Territory of the Afars and the Issas|c|FR
+1977-06-27|Djibouti|Djibouti|i|
+530
+0|Ethiopian Empire|Ethiopian Empire|i|
+1936-05-09|Italian East Africa|Italian East Africa|o|IT
+1941-05-05|Ethiopian Empire|Ethiopian Empire|i|
+1974-09-12|Ethiopia (Derg)|Derg|i|
+1987-09-10|PDR Ethiopia|People's Democratic Republic of Ethiopia|i|
+1991-05-28|Ethiopia|Ethiopia|i|
+531
+0|Italian Eritrea|Italian Eritrea|c|IT
+1941-04-01|Eritrea (British administration)|British Military Administration (Eritrea)|o|UK
+1993-05-24|Eritrea|Eritrea|i|
+540
+0|Portuguese Angola|Portuguese Angola|c|PT
+1975-11-11|Angola|Angola|i|
+541
+0|Portuguese Mozambique|Portuguese Mozambique|c|PT
+1975-06-25|Mozambique|Mozambique|i|
+550
+0|Federation of Rhodesia and Nyasaland|Federation of Rhodesia and Nyasaland|c|UK
+551
+0|Northern Rhodesia|Northern Rhodesia|p|UK
+1964-10-24|Zambia|Zambia|i|
+5518
+0|North-Eastern Rhodesia|North-Eastern Rhodesia|p|UK
+5519
+0|North-Western Rhodesia|Barotziland–North-Western Rhodesia|p|UK
+552
+0|Rhodesia (Company rule)|Company rule in Rhodesia|c|UK
+1923-09-12|Southern Rhodesia|Southern Rhodesia|c|UK
+1965-11-11|Rhodesia|Rhodesia|u|
+1980-04-18|Zimbabwe|Zimbabwe|i|
+553
+0|British Central Africa Protectorate|British Central Africa Protectorate|p|UK
+1907-07-06|Nyasaland|Nyasaland|p|UK
+1964-07-06|Malawi|Malawi|i|
+560
+0|Union of South Africa|Union of South Africa|d|UK
+1931-12-11|Union of South Africa|Union of South Africa|i|
+1961-05-31|South Africa|South Africa|i|
+561
+0|Cape Colony|Cape Colony|c|UK
+5612
+0|British Bechuanaland|British Bechuanaland|c|UK
+562
+0|Colony of Natal|Colony of Natal|c|UK
+563
+0|South African Republic|South African Republic|i|
+1900-09-01|Transvaal Colony|Transvaal Colony|c|UK
+564
+0|Orange Free State|Orange Free State|i|
+1900-05-28|Orange River Colony|Orange River Colony|c|UK
+565
+0|German South West Africa|German South West Africa|c|DE
+1915-07-09|South West Africa (occupation)|South West Africa campaign|o|ZA
+1920-12-17|South West Africa|South West Africa|m|ZA
+1990-03-21|Namibia|Namibia|i|
+570
+0|Basutoland|Basutoland|c|UK
+1966-10-04|Lesotho|Lesotho|i|
+571
+0|Bechuanaland Protectorate|Bechuanaland Protectorate|p|UK
+1966-09-30|Botswana|Botswana|i|
+572
+0|Swaziland|Swaziland (protectorate)|p|ZAR
+1902-06-01|Swaziland|Swaziland (protectorate)|p|UK
+1968-09-06|Swaziland|Eswatini|i|
+2018-04-19|Eswatini|Eswatini|i|
+580
+0|Merina Kingdom (Madagascar)|Merina Kingdom|i|
+1896-08-06|French Madagascar|French Madagascar|c|FR
+1960-06-26|Malagasy Republic|Malagasy Republic|i|
+1975-12-30|Madagascar|Madagascar|i|
+581
+0|French Comoros|Comoros|c|FR
+1975-07-06|Comoros|Comoros|i|
+585
+0|Réunion|Réunion|c|FR
+1946-03-19|Réunion|Réunion|a|FR
+590
+0|British Mauritius|British Mauritius|c|UK
+1968-03-12|Mauritius|Mauritius|i|
+600
+0|Morocco|Sultanate of Morocco|i|
+1912-03-30|French protectorate in Morocco|French protectorate in Morocco|p|FR
+1956-03-02|Morocco|Morocco|i|
+602
+0|Spanish protectorate in Morocco|Spanish protectorate in Morocco|p|ES
+6021
+0|Cape Juby (Tarfaya)|Cape Juby|p|ES
+609
+0|Spanish Sahara|Spanish Sahara|c|ES
+610
+0|Spanish West Africa|Spanish West Africa|c|ES
+615
+0|French Algeria|French Algeria|c|FR
+1962-07-05|Algeria|Algeria|i|
+616
+0|French protectorate of Tunisia|French protectorate of Tunisia|p|FR
+1956-03-20|Tunisia|Tunisia|i|
+620
+0|Italian Libya|Italian Libya|c|IT
+1943-02-01|Libya (Allied administration)|Allied administration of Libya|o|UK
+1951-12-24|Kingdom of Libya|Kingdom of Libya|i|
+1969-09-01|Libya|Libya|i|
+625
+0|Anglo-Egyptian Sudan|Anglo-Egyptian Sudan|c|UK
+1956-01-01|Sudan|Sudan|i|
+626
+0|South Sudan|South Sudan|i|
+630
+0|Qajar Iran (Persia)|Qajar Iran|i|
+1925-12-15|Pahlavi Iran|Pahlavi Iran|i|
+1979-02-11|Iran|Iran|i|
+640
+0|Ottoman Empire|Ottoman Empire|i|
+1922-11-01|Turkey (Ankara government)|Government of the Grand National Assembly|i|
+1923-10-29|Turkey|Turkey|i|
+645
+0|Mandatory Iraq|Mandatory Iraq|m|UK
+1932-10-03|Kingdom of Iraq|Kingdom of Iraq|i|
+1958-07-14|Iraq|Iraq|i|
+651
+0|Khedivate of Egypt (British occupation)|Khedivate of Egypt|o|UK
+1914-12-19|Sultanate of Egypt|Sultanate of Egypt|p|UK
+1922-02-28|Kingdom of Egypt|Kingdom of Egypt|i|
+1953-06-18|Republic of Egypt|Republic of Egypt (1953–1958)|i|
+1958-02-22|United Arab Republic|United Arab Republic|i|
+1971-09-11|Egypt|Egypt|i|
+652
+0|Mandatory Syria|Mandate for Syria and the Lebanon|m|FR
+1946-04-17|Syria|Syria|i|
+660
+0|Greater Lebanon|Greater Lebanon|m|FR
+1943-11-22|Lebanon|Lebanon|i|
+663
+0|Transjordan|Emirate of Transjordan|m|UK
+1946-05-25|Jordan|Jordan|i|
+665
+0|Mandatory Palestine|Mandatory Palestine|m|UK
+666
+0|Israel|Israel|i|
+6511
+0|Gaza Strip (Egyptian rule)|Administration of the Gaza Strip by Egypt|o|EG
+6631
+0|West Bank (Jordanian rule)|Jordanian annexation of the West Bank|o|JO
+670
+0|Saudi Arabia|Saudi Arabia|i|
+678
+0|Kingdom of Yemen|Mutawakkilite Kingdom of Yemen|i|
+1962-09-26|Yemen Arab Republic (North)|Yemen Arab Republic|i|
+1990-05-22|Yemen|Yemen|i|
+680
+0|South Yemen|South Yemen|i|
+681
+0|Aden|Colony of Aden|c|UK
+6801
+0|Federation of South Arabia|Federation of South Arabia|p|UK
+6812
+0|Aden Protectorate|Aden Protectorate|p|UK
+690
+0|Kuwait|Kuwait|i|
+692
+0|Bahrain|Bahrain|i|
+694
+0|Qatar|Qatar|p|UK
+1971-09-03|Qatar|Qatar|i|
+696
+0|Trucial States|Trucial States|p|UK
+1971-12-02|United Arab Emirates|United Arab Emirates|i|
+698
+0|Muscat and Oman|Muscat and Oman|i|
+1970-08-09|Oman|Oman|i|
+700
+0|Emirate of Afghanistan|Emirate of Afghanistan|p|UK
+1919-08-19|Emirate of Afghanistan|Emirate of Afghanistan|i|
+1926-06-09|Kingdom of Afghanistan|Kingdom of Afghanistan|i|
+1973-07-17|Republic of Afghanistan|Republic of Afghanistan (1973–1978)|i|
+1978-04-30|Democratic Republic of Afghanistan|Democratic Republic of Afghanistan|i|
+1992-04-28|Islamic State of Afghanistan|Islamic State of Afghanistan|i|
+1996-09-27|Afghanistan (Taliban)|Islamic Emirate of Afghanistan (1996–2001)|u|
+2001-12-22|Afghanistan|Islamic Republic of Afghanistan|i|
+2021-08-15|Afghanistan (Taliban)|Afghanistan|u|
+701
+0|Turkmenistan|Turkmenistan|i|
+702
+0|Tajikistan|Tajikistan|i|
+703
+0|Kyrgyzstan|Kyrgyzstan|i|
+704
+0|Uzbekistan|Uzbekistan|i|
+705
+0|Kazakhstan|Kazakhstan|i|
+7020
+0|Emirate of Bukhara|Emirate of Bukhara|p|RU
+7030
+0|Khanate of Khiva|Khanate of Khiva|p|RU
+710
+0|Qing China|Qing dynasty|i|
+1912-01-01|Republic of China|Republic of China (1912–1949)|i|
+1949-10-01|People's Republic of China|China|i|
+711
+0|Tibet|Tibet (1912–1951)|u|
+712
+0|Mongolian People's Republic|Mongolian People's Republic|u|
+1961-10-27|Mongolian People's Republic|Mongolian People's Republic|i|
+1992-02-12|Mongolia|Mongolia|i|
+713
+0|Taiwan (Japanese rule)|Taiwan under Japanese rule|c|JP
+1949-12-08|Taiwan (Republic of China)|Taiwan|u|
+730
+0|Joseon|Joseon|i|
+1897-10-13|Korean Empire|Korean Empire|i|
+1905-11-17|Korean Empire|Korean Empire|p|JP
+1910-08-23|Korea under Japanese rule|Korea under Japanese rule|c|JP
+731
+0|Northern Korea (Soviet administration)|Soviet Civil Administration|o|RU
+1948-09-09|North Korea|North Korea|i|
+732
+0|Southern Korea (US administration)|United States Army Military Government in Korea|o|US
+1948-08-15|South Korea|South Korea|i|
+740
+0|Empire of Japan|Empire of Japan|i|
+1945-09-02|Occupied Japan|Occupation of Japan|o|US
+1952-04-28|Japan|Japan|i|
+7351
+0|Karafuto|Karafuto Prefecture|c|JP
+750
+0|British Raj|British Raj|c|UK
+1947-08-15|Dominion of India|Dominion of India|i|
+1950-01-26|India|India|i|
+7506
+0|Jammu and Kashmir|Jammu and Kashmir (princely state)|u|
+7708
+0|Azad Kashmir|Azad Kashmir|o|PK
+760
+0|Bhutan|Bhutan|i|
+1910-01-08|Bhutan|Bhutan|p|UK
+1947-08-15|Bhutan|Bhutan|i|
+770
+0|Dominion of Pakistan|Dominion of Pakistan|i|
+1956-03-23|Pakistan|Pakistan|i|
+771
+0|Bangladesh|Bangladesh|i|
+775
+0|British Burma|British rule in Burma|c|UK
+1942-05-31|Burma (Japanese occupation)|Japanese occupation of Burma|o|JP
+1945-05-08|British Burma|British rule in Burma|c|UK
+1948-01-04|Burma|Post-independence Burma, 1948–1962|i|
+1989-06-18|Myanmar|Myanmar|i|
+780
+0|British Ceylon|British Ceylon|c|UK
+1948-02-04|Ceylon|Dominion of Ceylon|i|
+1972-05-22|Sri Lanka|Sri Lanka|i|
+781
+0|Maldives|Sultanate of the Maldives|p|UK
+1965-07-26|Maldives|Maldives|i|
+790
+0|Nepal|Kingdom of Nepal|i|
+2008-05-28|Nepal|Nepal|i|
+800
+0|Siam|Rattanakosin Kingdom|i|
+1939-06-24|Thailand|Thailand|i|
+811
+0|French protectorate of Cambodia|French protectorate of Cambodia|p|FR
+1953-11-09|Kingdom of Cambodia|Kingdom of Cambodia (1953–1970)|i|
+1970-10-09|Khmer Republic|Khmer Republic|i|
+1975-04-17|Democratic Kampuchea|Democratic Kampuchea|i|
+1979-01-10|People's Republic of Kampuchea|People's Republic of Kampuchea|u|
+1993-09-24|Cambodia|Cambodia|i|
+812
+0|French protectorate of Laos|French protectorate of Laos|p|FR
+1953-10-22|Kingdom of Laos|Kingdom of Laos|i|
+1975-12-02|Laos|Laos|i|
+815
+0|Vietnam (French Indochina)|French Indochina|c|FR
+816
+0|North Vietnam|North Vietnam|i|
+1976-07-02|Vietnam|Vietnam|i|
+817
+0|South Vietnam|South Vietnam|i|
+820
+0|Malayan Union|Malayan Union|c|UK
+1948-02-01|Federation of Malaya|Federation of Malaya|c|UK
+1957-08-31|Federation of Malaya|Federation of Malaya|i|
+1963-09-16|Malaysia|Malaysia|i|
+821
+0|Federated Malay States|Federated Malay States|p|UK
+1942-02-15|Malaya (Japanese occupation)|Japanese occupation of Malaya|o|JP
+1945-09-12|Federated Malay States|Federated Malay States|p|UK
+822
+0|Unfederated Malay States|Unfederated Malay States|p|UK
+1942-02-15|Malaya (Japanese occupation)|Japanese occupation of Malaya|o|JP
+1945-09-12|Unfederated Malay States|Unfederated Malay States|p|UK
+8201
+0|Perak|Perak|p|UK
+8202
+0|Selangor|Selangor|p|UK
+8203
+0|Pahang|Pahang|p|UK
+823
+0|North Borneo|North Borneo|p|UK
+1942-01-19|Borneo (Japanese occupation)|Japanese occupation of British Borneo|o|JP
+1945-09-10|North Borneo|North Borneo|c|UK
+824
+0|Raj of Sarawak|Raj of Sarawak|p|UK
+1941-12-25|Borneo (Japanese occupation)|Japanese occupation of British Borneo|o|JP
+1945-09-10|Raj of Sarawak|Raj of Sarawak|p|UK
+1946-07-01|Crown Colony of Sarawak|Crown Colony of Sarawak|c|UK
+827
+0|Straits Settlements|Straits Settlements|c|UK
+1942-02-15|Syonan-to (Japanese occupation)|Japanese occupation of Singapore|o|JP
+1945-09-12|Straits Settlements|Straits Settlements|c|UK
+830
+0|Colony of Singapore|Colony of Singapore|c|UK
+1965-08-09|Singapore|Singapore|i|
+835
+0|Brunei|Brunei|p|UK
+1941-12-22|Borneo (Japanese occupation)|Japanese occupation of British Borneo|o|JP
+1945-06-10|Brunei|Brunei|p|UK
+1984-01-01|Brunei|Brunei|i|
+840
+0|Spanish Philippines|Captaincy General of the Philippines|c|ES
+1898-12-10|Philippine Islands (US rule)|Insular Government of the Philippine Islands|c|US
+1935-11-15|Commonwealth of the Philippines|Commonwealth of the Philippines|c|US
+1942-05-08|Philippines (Japanese occupation)|Japanese occupation of the Philippines|o|JP
+1945-07-05|Commonwealth of the Philippines|Commonwealth of the Philippines|c|US
+1946-07-04|Philippines|Philippines|i|
+850
+0|Dutch East Indies|Dutch East Indies|c|NL
+1942-03-09|Indonesia (Japanese occupation)|Japanese occupation of the Dutch East Indies|o|JP
+1945-08-17|Indonesia (independence war)|Indonesian National Revolution|u|
+1949-12-27|Indonesia|Indonesia|i|
+851
+0|Dutch New Guinea|Dutch New Guinea|c|NL
+1962-10-01|West New Guinea (UN administration)|United Nations Temporary Executive Authority|m|
+1963-05-01|West Irian|Western New Guinea|o|ID
+860
+0|Portuguese Timor|Portuguese Timor|c|PT
+1975-12-07|East Timor (Indonesian occupation)|Indonesian occupation of East Timor|o|ID
+2002-05-20|East Timor|Timor-Leste|i|
+900
+0|Australia|Australia|d|UK
+1942-10-09|Australia|Australia|i|
+901
+0|Colony of New South Wales|Colony of New South Wales|c|UK
+902
+0|Colony of Western Australia|Western Australia|c|UK
+903
+0|Colony of South Australia|South Australia|c|UK
+904
+0|Colony of Victoria|Colony of Victoria|c|UK
+905
+0|Colony of Queensland|Colony of Queensland|c|UK
+906
+0|Colony of Tasmania|Colony of Tasmania|c|UK
+910
+0|Papua and New Guinea|Territory of Papua and New Guinea|m|AU
+1975-09-16|Papua New Guinea|Papua New Guinea|i|
+911
+0|British New Guinea|Territory of Papua|p|UK
+1906-09-01|Territory of Papua|Territory of Papua|c|AU
+912
+0|German New Guinea|German New Guinea|c|DE
+1914-09-17|German New Guinea (occupation)|Australian occupation of German New Guinea|o|AU
+1920-12-17|Territory of New Guinea|Territory of New Guinea|m|AU
+920
+0|Colony of New Zealand|Colony of New Zealand|c|UK
+1907-09-26|Dominion of New Zealand|Dominion of New Zealand|d|UK
+1947-11-25|New Zealand|New Zealand|i|
+930
+0|New Caledonia|New Caledonia|c|FR
+940
+0|British Solomon Islands|British Solomon Islands|p|UK
+1978-07-07|Solomon Islands|Solomon Islands|i|
+9401
+0|German Solomon Islands|German Solomon Islands|c|DE
+950
+0|Colony of Fiji|Colony of Fiji|c|UK
+1970-10-10|Fiji|Fiji|i|
+960
+0|French Polynesia|French Polynesia|c|FR
+3461
+0|Bosnia (Austro-Hungarian rule)|Austro-Hungarian rule in Bosnia and Herzegovina|o|AT
+3462
+0|Herzegovina (Austro-Hungarian rule)|Austro-Hungarian rule in Bosnia and Herzegovina|o|AT

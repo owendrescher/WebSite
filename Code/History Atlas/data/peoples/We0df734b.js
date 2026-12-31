@@ -1,0 +1,1 @@
+(window.ATLAS_H||={})["We0df734b"]={"s":["Kusasi people"],"c":[["Festival",1987,1987,"The Kusaasi celebrate the Samanpiid Festival, which serves as a time to give thanks to God for a bountiful harvest during the farming season. This festival was first celebrated in 1987.",[],["Samanpiid Festival"],0]],"e":[],"k":[],"g":[],"cap":[],"pop":[]};

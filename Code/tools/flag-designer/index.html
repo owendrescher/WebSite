@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script src="../../shared/ot-load.js?v=6"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flag Designer</title>
+<link rel="icon" type="image/svg+xml" href="../../shared/icons/flags.svg?v=f7c270">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261230">
+</head>
+<body>
+<main>
+  <div class="mast" id="mast"><i class="pole"></i><canvas id="cloth" aria-label="Your flag"></canvas><div id="flat" hidden></div></div>
+  <div class="actions">
+    <div class="pair" id="view"><button type="button" data-view="fly" aria-pressed="true">Flying</button><button type="button" data-view="flat" aria-pressed="false">Flat</button></div>
+    <button id="undo" type="button">Undo</button>
+    <button id="surprise" type="button">Surprise me</button>
+    <button id="png" type="button">Save PNG</button>
+    <button id="svg" type="button">Save SVG</button>
+  </div>
+</main>
+<aside>
+  <h1>Flag Designer</h1>
+  <section><h2>Pattern</h2><div class="grid" id="patterns"></div></section>
+  <section><h2>Colors</h2><div class="colors" id="colors"></div><div class="palette" id="palette"></div></section>
+  <section><div class="head"><h2>Emblems</h2><label class="upload">Use your own image<input id="upload" type="file" accept="image/*"></label></div><div class="grid small" id="emblems"></div><div id="layers"></div></section>
+  <section><h2>Shape</h2><div class="pair" id="ratios"></div></section>
+  <section><h2>Start from</h2><div class="grid" id="presets"></div></section>
+</aside>
+<script src="app.js?v=20261228"></script>
+<script src="../../shared/ot-corner.js?v=9" defer></script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+(window.ATLAS_H||={})["W06ec49ad"]={"s":["Aka people"],"c":[],"e":[[2003,0,0,0,"In 2003, the oral traditions of the Aka were proclaimed one of the Masterpieces of the Oral and Intangible Heritage of Humanity by UNESCO.",["Masterpieces of the Oral and Intangible Heritage of Humanity","UNESCO"],0,1]],"k":[],"g":[],"cap":[],"pop":[]};

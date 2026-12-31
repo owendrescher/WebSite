@@ -1,0 +1,1 @@
+(window.ATLAS_H||={})["Wd7634987"]={"s":["Dapenkeng culture"],"c":[],"e":[[-2500,0,0,0,"Around 2500 BC, the Dapenkeng culture developed into locally differentiated cultures throughout Taiwan.",[],0,1]],"k":[],"g":[],"cap":[],"pop":[]};

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<!-- Layout checks: opens every guide page and question at several screen sizes and reports anything clipped, scrolling or shrunk too far.
+     layout.html?id=calc1,calc2&size=1366x768,375x667   Add &only=science to skip guides and questions,
+     or &only=words to check the index and every word and person card instead. -->
+<html lang="en">
+<head><meta charset="UTF-8"><script src="../shared/ot-load.js?v=6"></script><link rel="icon" type="image/svg+xml" href="../shared/icons/math-quiz.svg?v=457032">
+    <title>Math Quiz layout checks</title></head>
+<body>
+<pre id="out">running</pre>
+<iframe id="app" style="border:0"></iframe>
+<script>
+(async function () {
+  const P = new URLSearchParams(location.search), sizes = (P.get("size") || "1366x768,1280x620,768x1024,375x667").split(",");
+  const ids = P.get("id") ? P.get("id").split(",") : null, log = [], fr = document.getElementById("app");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms)), until = async (f) => { for (let i = 0; i < 400; i++) { try { if (f()) return true; } catch (e) { /* not ready */ } await wait(5); } return false; };
+  let screens = 0, bad = 0;
+  /* Chrome ignores page changes that come too fast, so try again until it happens */
+  const go = async (h) => { for (let i = 0; i < 40; i++) { W.location.hash = h; await wait(i ? 500 : 0); if (W.location.hash === h) { await wait(10); return; } } };
+  fr.src = "index.html?layout";
+  fr.style.width = "1366px"; fr.style.height = "768px";
+  await new Promise((r) => { fr.onload = r; });
+  const W = fr.contentWindow, D = W.document, MQ = W.MQ;
+  await Promise.all([...D.fonts].map((f) => f.load().catch(() => 0))); await D.fonts.ready; await MQ.loadSci(); await MQ.loadWords(); await wait(300);
+  const probe = (name) => {
+    screens++;
+    const out = [], px = (e) => parseFloat(W.getComputedStyle(e).fontSize);
+    const de = D.documentElement;
+    if (de.scrollHeight > W.innerHeight + 1 || de.scrollWidth > W.innerWidth + 1) out.push("page scrolls");
+    D.querySelectorAll(".pagebox,.qbody,.rbody,.side,.links,.terms,.letters,.topics,.cards,.tbl,.about,.session,.rfoot").forEach((e) => {
+      if (!e.clientHeight) return;
+      if (e.scrollHeight > e.clientHeight + 2) out.push(e.className + " clipped " + (e.scrollHeight - e.clientHeight) + "px tall");
+      if (e.scrollWidth > e.clientWidth + 2) out.push(e.className + " clipped " + (e.scrollWidth - e.clientWidth) + "px wide");
+    });
+    D.querySelectorAll(".pagebox,.qbody,.opts").forEach((e) => { if (e.clientHeight && px(e) < 12.5) out.push(e.className + " text only " + px(e) + "px"); });
+    D.querySelectorAll(".card h3, .topic h3").forEach((e) => { const b = e.getBoundingClientRect(), p = e.closest(".card,.topic").getBoundingClientRect(); if (b.bottom > p.bottom + 1 || b.top < p.top - 1) out.push("title clipped: " + e.textContent); });
+    D.querySelectorAll(".card").forEach((e) => { const g = e.querySelector(".glyph .katex-html"), h = e.querySelector("h3"); if (!g) return; const a = g.getBoundingClientRect(), b = h.getBoundingClientRect(), k = e.getBoundingClientRect(), gr = D.createRange(); gr.selectNodeContents(h); if ((a.width && a.right > k.right + 1) || gr.getBoundingClientRect().right > k.right + 1) out.push("card spills: " + h.textContent); if (a.width && a.bottom > b.top + 3 && a.right > b.left + 3 && a.top < b.bottom && a.left < b.right) out.push("glyph overlaps " + h.textContent); });
+    D.querySelectorAll(".fig").forEach((e) => { const b = e.getBoundingClientRect(); if (b.width && (b.height < 40 || b.width < 110)) out.push("figure tiny " + Math.round(b.width) + "x" + Math.round(b.height)); });
+    const sw = D.querySelector(".crumbs > .seg"); if (sw && sw.getBoundingClientRect().right > D.querySelector(".crumbs").getBoundingClientRect().right + 1) out.push("Maths/Science switch cut off");
+    const main = D.querySelector(".rfoot .main, .sheet .main"), b = main && main.getBoundingClientRect();
+    if (b && b.width && (b.bottom > W.innerHeight || b.right > W.innerWidth)) out.push("main button off screen");
+    if (out.length) { bad++; log.push(name + ": " + out.join("; ")); }
+  };
+  /* word cards: marking a page must not move anything, and every card must fit on the screen */
+  let cards = 0, marks = 0;
+  const fail = (m) => { bad++; log.push(m); };
+  const say = (el) => [el.textContent.trim().slice(0, 40), el.className].join(" ");
+  if (P.get("only") === "words") {
+    const real = MQ.mark, snap = (els) => els.flatMap((el) => [...el.querySelectorAll(".blk, .katex, p, .fig")].map((x) => { const r = x.getBoundingClientRect(); return [x, r.top, r.height, r.width]; }));
+    MQ.mark = (els, ctx) => { const E = [].concat(els).filter(Boolean), a = snap(E); real(els, ctx); a.forEach(([x, t, hh, ww]) => { const r = x.getBoundingClientRect(); if (Math.abs(r.top - t) > 0.6 || Math.abs(r.height - hh) > 0.6 || Math.abs(r.width - ww) > 0.6) fail("marking moved " + say(x) + " at " + W.location.hash + " " + W.innerWidth); }); };
+  }
+  const openAll = (name) => D.querySelectorAll("#view .vw").forEach((v) => {
+    marks++;
+    MQ.openTerm(v);
+    const c = D.getElementById("wcard"), look = (what) => {
+      cards++;
+      const r = c.getBoundingClientRect();
+      if (c.hidden || !r.width) return fail(`${name}: no card for ${v.textContent}`);
+      if (r.left < 0 || r.top < 0 || r.right > W.innerWidth + 0.5 || r.bottom > W.innerHeight + 0.5) fail(`${name}: card off screen: ${what} ${Math.round(r.width)}x${Math.round(r.height)}`);
+      c.querySelectorAll("p, b, .chips").forEach((x) => { if (x.scrollWidth > x.clientWidth + 2 || x.getBoundingClientRect().right > r.right + 1) fail(`${name}: card text too wide: ${what}`); });
+    };
+    look(v.textContent);
+    for (let i = 0; i < c.querySelectorAll("[data-who]").length; i++) { const b = c.querySelectorAll("[data-who]")[i], who = b.textContent; b.click(); look(v.textContent + " > " + who); c.querySelector("[data-back]").click(); }
+    MQ.hideCard();
+  });
+  for (const size of sizes) {
+    const [w, h] = size.split("x");
+    fr.style.width = w + "px"; fr.style.height = h + "px";
+    await wait(150);
+    if (P.get("only") === "words") {
+      if (!ids || ids.includes("index")) for (const kind of ["words", "people"]) {
+        let seen = 0;
+        for (const l of [...new Set(MQ.termList(kind).map((x) => (/[a-z]/.test(x.k[0]) ? x.k[0] : "a")))]) {
+          await go(`#/${kind}/${l}`); await until(() => D.querySelector(".letters [aria-current]").textContent === l.toUpperCase() && D.querySelector(".terms." + kind + " .vw"));
+          for (let k = 0; k < 40; k++) { probe(`${size} ${kind} ${l}${k + 1}`); openAll(`${size} ${kind} ${l}`); seen += D.querySelectorAll(".terms .vw").length; const m = D.querySelector('.pager [data-act="gnext"]'); if (D.querySelector(".pager").hidden || m.disabled) break; m.click(); }
+        }
+        if (seen !== MQ.termList(kind).length) fail(`${size} index of ${kind} lists ${seen} of ${MQ.termList(kind).length}`);
+      }
+      for (const c of MQ.CATALOG.filter((x) => !ids || ids.includes(x.id))) {
+        await go("#/c/" + c.id); await until(() => D.querySelector(".course h1").textContent === c.title); openAll(size + " " + c.id);
+        for (const [h, t] of [...(MQ.SCI[c.id] || []).map((x) => [`#/c/${c.id}/science/${x.id}`, x.title]), ...c.topics.map((t) => [`#/c/${c.id}/guide/${t.id}`, t.title])]) {
+          await go(h); await until(() => D.querySelector(".sheet h1").textContent === t && D.querySelector(".where").textContent);
+          for (let g = 0; g < 40; g++) { probe(`${size} ${h} p${g + 1}`); openAll(`${size} ${h}`); const n = D.querySelector('[data-act="gnext"]'); if (n.disabled || n.textContent !== "Next") break; n.click(); }
+        }
+        const t = c.topics[0]; await MQ.open(c.id, t.id, [0, 1, 2].filter((k) => MQ.data[c.id][t.id].qs[k])); await until(() => D.querySelector(".practice"));
+        for (let k = 0; k < D.querySelectorAll(".pip").length; k++) { D.querySelectorAll(".pip")[k].click(); if (D.querySelector("#view .vw")) fail(`${size} ${c.id} open question ${k} has word cards`); const g = D.querySelector('[data-act="giveup"]'); if (g) { g.click(); openAll(`${size} ${c.id} explanation ${k}`); } }
+      }
+      continue;
+    }
+    for (const s of MQ.STAGES) { await go("#/"); await until(() => D.querySelector(".home")); D.querySelector(`[data-act=stage][data-id=${s.id}]`).click(); await wait(20); probe(size + " home " + s.id); }
+    if (!ids || ids.includes("science")) for (const sc of MQ.SCIENCES) {
+      await go("#/science/" + sc.id); await until(() => D.querySelector(".subjects") && D.querySelector(".sciences [aria-current]").textContent === sc.title); probe(size + " science " + sc.id);
+      for (const s of sc.subjects) for (const g of s.groups) {
+        const h = `#/science/${sc.id}/${s.id}/${g.id}`, n = `${size} ${sc.id}/${s.id}/${g.id}`;
+        await go(h); await until(() => D.querySelector(".subject h1").textContent === s.title && (!g.title || D.querySelector(".groups [aria-current]").textContent === g.title));
+        let seen = 0;
+        for (let k = 0; k < 12; k++) { probe(n + " list" + (k + 1)); seen += D.querySelectorAll(".links a").length; const m = D.querySelector('.pager [data-act="gnext"]'); if (D.querySelector(".pager").hidden || m.disabled) break; m.click(); }
+        if (seen !== g.pages.length) { bad++; log.push(`${n} lists ${seen} of ${g.pages.length} pages`); }
+        const [c, p] = g.pages[0]; await go(`${h}/${c}/${p}`); await until(() => D.querySelector(".sheet .where").textContent); await wait(150); probe(n + " page");
+      }
+    }
+    for (const c of MQ.CATALOG.filter((x) => !ids || ids.includes(x.id))) {
+      await go("#/c/" + c.id); await until(() => D.querySelector(".course h1").textContent === c.title); probe(size + " " + c.id);
+      if (MQ.SCI[c.id]) {
+        await go(`#/c/${c.id}/science`); await until(() => D.querySelector(".science h1").textContent.startsWith(c.title)); probe(`${size} ${c.id} science list`);
+        for (const x of MQ.SCI[c.id]) {
+          await go(`#/c/${c.id}/science/${x.id}`);
+          if (!(await until(() => D.querySelector(".sheet h1").textContent === x.title && D.querySelector(".where").textContent))) { bad++; log.push(size + " science did not open " + c.id + "/" + x.id); continue; }
+          for (let g = 0; g < 20; g++) { probe(`${size} ${c.id}/${x.id} science p${g + 1}`); const n = D.querySelector('[data-act="gnext"]'); if (n.disabled || n.textContent !== "Next") break; n.click(); }
+        }
+      }
+      for (const t of P.get("only") === "science" ? [] : c.topics) {
+        await go(`#/c/${c.id}/guide/${t.id}`);
+        if (!(await until(() => D.querySelector(".sheet h1").textContent === t.title && D.querySelector(".where").textContent))) { bad++; log.push(size + " guide did not open " + c.id + "/" + t.id); continue; }
+        for (let g = 0; g < 40; g++) { probe(`${size} ${c.id}/${t.id} guide p${g + 1}`); const n = D.querySelector('[data-act="gnext"]'); if (n.disabled || n.textContent !== "Next") break; n.click(); }
+        const qs = (MQ.data[c.id][t.id] || {}).qs || [];
+        await MQ.open(c.id, t.id, qs.map((_, k) => k));
+        await until(() => D.querySelector(".practice"));
+        await wait(5);
+        for (let k = 0; k < qs.length; k++) {
+          D.querySelectorAll(".pip")[k].click();
+          probe(`${size} ${c.id}/${t.id} q${k}`);
+          const hint = D.querySelector('[data-act="hint"]'); if (hint) { hint.click(); probe(`${size} ${c.id}/${t.id} q${k} hint`); }
+          const g = D.querySelector('[data-act="giveup"]') || D.querySelector('[data-act="check"]'); g.click();
+          for (let p = 0; p < 12; p++) { probe(`${size} ${c.id}/${t.id} q${k} explanation p${p + 1}`); const n = D.querySelector('[data-act="pg"][data-d="1"]'); if (!n || n.disabled) break; n.click(); }
+        }
+        await go("#/c/" + c.id); await until(() => D.querySelector(".course"));
+      }
+    }
+  }
+  document.getElementById("out").textContent = log.slice(0, 150).join("\n") + (log.length > 150 ? "\n... " + (log.length - 150) + " more" : "") + `\n\nDONE ${screens} screens${marks ? `, ${marks} marked words, ${cards} cards` : ""}: ${bad} with problems`;
+})();
+</script>
+<script src="../shared/ot-corner.js?v=9" defer></script>
+</body>
+</html>

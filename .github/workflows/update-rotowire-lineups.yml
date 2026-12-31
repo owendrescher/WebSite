@@ -20,18 +20,19 @@ jobs:
 
       - name: Refresh RotoWire defaults
         shell: pwsh
-        working-directory: Code/fast-skeleton
-        run: ./update-rotowire-default-lineups.ps1
+        working-directory: Code/mlb
+        run: ./tools/update-rotowire-default-lineups.ps1
 
       - name: Commit changed lineups
         shell: pwsh
         run: |
-          if (git diff --quiet -- Code/fast-skeleton/rotowire-current-defaults.json Code/fast-skeleton/rotowire-default-lineups.js Code/fast-skeleton/rotowire-update-proof.json) {
+          git add Code/mlb/rotowire-current-defaults.json Code/mlb/rotowire-default-lineups.js Code/mlb/rotowire-update-proof.json
+          git diff --cached --quiet
+          if ($LASTEXITCODE -eq 0) {
             Write-Host "RotoWire lineups are unchanged."
             exit 0
           }
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Code/fast-skeleton/rotowire-current-defaults.json Code/fast-skeleton/rotowire-default-lineups.js Code/fast-skeleton/rotowire-update-proof.json
           git commit -m "Update RotoWire lineup defaults"
           git push

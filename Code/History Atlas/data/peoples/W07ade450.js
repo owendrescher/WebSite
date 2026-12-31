@@ -1,0 +1,1 @@
+(window.ATLAS_H||={})["W07ade450"]={"s":["Southern Paiute people"],"c":[],"e":[[1851,0,0,0,"In 1851, Mormon settlers strategically occupied Paiute land and water sources, although the relationship between each groups was peaceful at first.",["Mormon"],0,3]],"k":[],"g":[],"cap":[],"pop":[]};

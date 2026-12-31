@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script src="../shared/ot-load.js?v=6"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>World Baseball</title>
+  <meta name="description" content="Scores, lineups, leaders and playoffs for the Dominican, Mexican, Venezuelan, Puerto Rican and Japanese baseball leagues.">
+  <meta name="theme-color" content="#071522">
+  <link rel="icon" type="image/svg+xml" href="../shared/icons/world-baseball.svg?v=aeca39">
+  <!-- The same stylesheets as MLB Game Center, so the two match. styles.css holds what is only here. -->
+  <link rel="stylesheet" href="../mlb/styles.css?v=40260826teamPalette2">
+  <link rel="stylesheet" href="../mlb/dashboard.css?v=20261222a">
+  <link rel="stylesheet" href="../mlb/live-prototype.css?v=20260826teamAdornment3">
+  <link rel="stylesheet" href="../mlb/postseason.css?v=20261016postseason2">
+  <link rel="stylesheet" href="../shared/game-center.css?v=20261222b">
+  <link rel="stylesheet" href="from-mlb.css?v=1">
+  <link rel="stylesheet" href="styles.css?v=4">
+</head>
+<body class="dashboard-page light-mlb-page gc-site gc-mlb world" data-dashboard-page="scoreboard" data-theme="team-tone" data-overlay-dock="right">
+  <div class="dashboard-shell">
+    <main class="dashboard-main">
+      <section class="overlay dashboard-scoreboard" id="overlay">
+        <header class="topbar">
+          <div class="topbar-left">
+            <div class="picker">
+              <div id="wheel" class="wheel" tabindex="0" role="slider" aria-label="League" aria-valuemin="1" aria-valuemax="5"></div>
+              <div id="leagueList" class="league-list"></div>
+            </div>
+            <div class="league-name"><h1 id="name">World Baseball</h1><p id="status"></p></div>
+            <label>
+              <span>Date</span>
+              <input id="dateInput" type="date" aria-label="Date">
+              <span class="date-step-row">
+                <button id="datePrevBtn" class="date-step-btn" type="button" aria-label="Earlier game day">&lsaquo;</button>
+                <button id="dateNextBtn" class="date-step-btn" type="button" aria-label="Later game day">&rsaquo;</button>
+              </span>
+            </label>
+          </div>
+          <div class="topbar-actions">
+            <span id="dashboardSummary" class="dashboard-summary">Loading games</span>
+            <button id="helpBtn" class="toolbar-btn help-btn site-options-btn" type="button" aria-label="Help">?</button>
+            <button id="searchBtn" class="toolbar-btn player-search-btn" type="button" aria-label="Search players"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg></button>
+            <a class="toolbar-btn" href="../mlb/light_mlb.html">MLB</a>
+            <div class="dashboard-page-tabs" id="tabs" role="tablist" aria-label="Pages"></div>
+          </div>
+          <nav class="dashboard-page-tabs mobile-page-tabs" id="mobileTabs" role="tablist" aria-label="Pages"></nav>
+          <div id="leadersToolbar" class="leaders-toolbar" hidden></div>
+        </header>
+        <div id="scores" class="scores"></div>
+        <section id="leadersPage" class="leaders-page" hidden></section>
+        <section id="teamStatsPage" class="leaders-page team-stats-page" hidden></section>
+        <section id="hrLeaderboardPage" class="leaders-page hr-leaderboard-page playoff-picture-page" hidden></section>
+        <section id="globalPlayerSearchOverlay" class="global-player-search-overlay" hidden></section>
+        <section id="lineupOverlay" class="lineup-overlay" hidden></section>
+        <section id="playerStatOverlay" class="player-stat-overlay" hidden></section>
+      </section>
+    </main>
+    <aside class="dashboard-rail" id="rail">
+      <aside id="betDisplay" class="utility-panel retro-panel" data-panel="bet">
+        <header class="panel-header">
+          <div class="panel-tabs"><button id="playerTrackerTabBtn" class="panel-tab-btn is-active" type="button">PLAYER TRACKER</button></div>
+          <div class="panel-header-actions">
+            <span id="playerTrackerTotalCount" class="player-tracker-total-count" title="Tracked players">0</span>
+            <button class="hint panel-sort-toggle" type="button" data-rail="swap">SWAP</button>
+            <button class="hint panel-sort-toggle" type="button" data-rail="betDisplay" aria-pressed="false">compact</button>
+            <button id="playerTrackerCopyBtn" class="panel-action-btn" type="button">COPY</button>
+          </div>
+        </header>
+        <section id="playerTrackerList" class="panel-list player-tracker-list"></section>
+      </aside>
+      <aside id="hrDisplay" class="utility-panel retro-panel" data-panel="hr">
+        <header class="panel-header">
+          <strong>HOME RUN FEED</strong>
+          <div class="panel-header-actions">
+            <button class="hint panel-sort-toggle" type="button" data-rail="swap">SWAP</button>
+            <button class="hint panel-sort-toggle" type="button" data-rail="hrDisplay" aria-pressed="false">compact</button>
+            <button class="hint panel-sort-toggle" type="button" data-rail="order">latest first</button>
+          </div>
+        </header>
+        <section id="hrList" class="panel-list"></section>
+      </aside>
+    </aside>
+  </div>
+  <dialog id="help" class="world-help"></dialog>
+  <noscript><p>World Baseball needs JavaScript to load scores.</p></noscript>
+  <script src="npb.js?v=2"></script>
+  <script src="leagues.js?v=3"></script>
+  <script src="app.js?v=3"></script>
+  <script src="cards.js?v=2"></script>
+  <script src="../shared/ot-corner.js?v=9" defer></script>
+</body>
+</html>

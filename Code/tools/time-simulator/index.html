@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script src="../../shared/ot-load.js?v=6"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Time Simulator</title>
+<link rel="icon" type="image/svg+xml" href="../../shared/icons/time.svg?v=655d80">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261229">
+</head>
+<body>
+<canvas id="sky" tabindex="0" aria-label="The sky over the chosen place. Drag to look around, scroll to zoom, click anything to see what it is."></canvas>
+<div class="top">
+  <h1><button id="place" type="button" title="Change the place"></button></h1>
+  <p id="clock"></p>
+  <p id="day"></p>
+  <p id="facts"></p>
+</div>
+<section id="object" hidden aria-live="polite"></section>
+<aside id="drawer" hidden>
+  <header><h2 id="title"></h2><button id="shut" type="button" aria-label="Close">×</button></header>
+  <div id="body"></div>
+</aside>
+<section class="panel">
+  <div class="tools">
+    <button id="now" type="button">Now</button>
+    <div id="speeds"></div>
+    <label>Date <input id="date" type="date" min="1600-01-01" max="2400-12-31"></label>
+    <select id="aim" aria-label="Look at"></select>
+    <span></span>
+    <nav id="tabs" aria-label="More"></nav>
+  </div>
+  <label class="strip"><span>Day</span><canvas id="hours"></canvas><input id="minute" type="range" min="0" max="1439" step="1" aria-label="Time of day"></label>
+  <label class="strip year"><span>Year</span><canvas id="year"></canvas><input id="yearday" type="range" min="1" max="366" step="1" aria-label="Day of the year"></label>
+  <div id="others"></div>
+</section>
+<script src="astro.js?v=20261229"></script>
+<script src="stars.js?v=20261229"></script>
+<script src="places.js?v=20261229"></script>
+<script src="land.js?v=20261229"></script>
+<script src="sky.js?v=20261229"></script>
+<script src="app.js?v=20261229"></script>
+<script src="../../shared/ot-corner.js?v=9" defer></script>
+</body>
+</html>

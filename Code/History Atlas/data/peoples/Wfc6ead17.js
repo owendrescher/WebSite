@@ -1,0 +1,1 @@
+(window.ATLAS_H||={})["Wfc6ead17"]={"s":["Kaska Dena"],"c":[],"e":[[2005,0,0,0,"In 2005, the film One of Many by the French filmmaker Jo Béranger (original French title, Voyage en mémoires indiennes, 2004) profiled Sally Tisiga, a Kaska person, in search of her cultural identity.",[],0,1]],"k":[],"g":[],"cap":[],"pop":[]};

@@ -1,0 +1,1 @@
+(window.ATLAS_H||={})["Q6151113"]={"s":["Shunten dynasty"],"c":[],"e":[[1187,0,0,0,"In 1187, Shunten was recognized as the new \"king\". overlord among aji.",["Shunten","Aji (Ryukyu)"],0,3]],"k":[],"g":[],"cap":[],"pop":[]};

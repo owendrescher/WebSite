@@ -1,0 +1,1 @@
+(window.ATLAS_H||={})["Q1541779"]={"s":["County of Osona"],"c":[],"e":[[1035,0,0,0,"In 1035, Osona was detached from Barcelona for another brief period when Berenguer Ramon I left it to his widow, Guisla de Lluça, on his death.",["Guisla de Lluça"],0,1]],"k":[],"g":[],"cap":[["Vic",null,null]],"pop":[]};

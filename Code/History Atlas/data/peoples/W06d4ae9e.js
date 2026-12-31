@@ -1,0 +1,1 @@
+(window.ATLAS_H||={})["W06d4ae9e"]={"s":["North Fork Rancheria of Mono Indians of California"],"c":[["Enrollment",1800,1996,"The tribe's 1996 Constitution allows open enrollment to eligible lineal descendants of the Northfork Mono. Their enrollment is 1800, making them one of California's largest native tribes.",[],[],0]],"e":[],"k":[],"g":[],"cap":[],"pop":[]};

@@ -2,40 +2,53 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <script src="../shared/ot-load.js?v=6"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark" />
-    <title>NFL Probability Lab</title>
+    <title>NFL Game Center</title>
     <meta name="description" content="NFL matchup forecasts built from situational play calling, play-caller history, opponent-adjusted units, coverage, and live game data." />
     <link rel="stylesheet" href="styles.css?v=20260903-team-highlights" />
+    <link rel="stylesheet" href="scoreboard.css?v=20261018-announcer2" />
+    <link rel="stylesheet" href="../shared/game-center.css?v=20261230e" />
+    <link rel="stylesheet" href="../shared/skin.css?v=17" />
+    <link rel="stylesheet" href="../shared/header.css?v=6" />
+    <link rel="stylesheet" href="../shared/pages.css?v=1" />
+    <script src="../shared/pages.js?v=10" defer></script>
+    <link rel="icon" type="image/svg+xml" href="../shared/icons/nfl.svg?v=abb8be">
+    <meta name="theme-color" content="#071522" />
   </head>
-  <body>
+  <body class="gc-site gc-nfl">
     <div class="app-shell">
-      <header class="topbar">
-        <a class="home-link" href="../mlb/heavy_mlb.html" title="Back to MLB Game Center">MLB</a>
-        <div class="brand">
-          <span>NFL PROBABILITY LAB</span>
-          <strong id="slateLabel">Loading slate</strong>
+      <header class="topbar hd">
+        <div class="gc-brand-cluster hd-flat">
+          <nav class="gc-league-switch hd-leagues" aria-label="Switch league"><a class="home-link" href="../mlb/light_mlb.html" title="Open MLB Game Center"><b>MLB</b></a><span class="is-current" aria-current="page"><b>NFL</b></span><a href="../nhl/index.html" title="Open NHL Game Center"><b>NHL</b></a><a href="../nba/index.html" title="Open NBA Game Center"><b>NBA</b></a></nav>
         </div>
-        <div class="date-tools" aria-label="Slate controls">
-          <button id="prevWeekBtn" type="button" title="Previous week">-W</button>
+        <div class="brand hd-flat">
+          <span class="hd-title">NFL Game Center</span>
+          <strong class="hd-note" id="slateLabel">Loading slate</strong>
+        </div>
+        <div class="date-tools hd-flat" aria-label="Slate controls">
+          <button class="hd-prev" id="prevWeekBtn" type="button" title="Previous week">‹</button>
           <button id="prevDayBtn" type="button" title="Previous day" hidden>-D</button>
           <input id="dateInput" type="text" inputmode="numeric" autocomplete="off" hidden aria-label="NFL week start date" />
-          <button id="weekPickerBtn" class="nfl-week-picker" type="button" aria-label="Choose NFL season week" aria-expanded="false">
+          <button id="weekPickerBtn" class="nfl-week-picker hd-field" type="button" aria-label="Choose NFL season week" aria-expanded="false">
             <span id="weekPhaseLabel" class="week-phase">NFL</span>
             <strong id="weekNameLabel" class="week-name">Loading week</strong>
             <small id="weekDatesLabel" class="week-dates">Wednesday–Tuesday</small>
           </button>
           <button id="nextDayBtn" type="button" title="Next day" hidden>+D</button>
-          <button id="nextWeekBtn" type="button" title="Next week">+W</button>
-          <button id="todayBtn" type="button">Today</button>
+          <button class="hd-next" id="nextWeekBtn" type="button" title="Next week">›</button>
+          <button class="hd-today" id="todayBtn" type="button">Today</button>
+          <button class="hd-second" id="refreshBtn" type="button">Refresh</button>
+          <button class="hd-clear" id="clearSlipBtn" type="button">Clear picks</button>
         </div>
-        <nav class="tabs" aria-label="NFL dashboard pages">
+        <nav class="tabs hd-tabs" aria-label="NFL dashboard pages">
           <button type="button" class="active" data-page="scoreboard">Scoreboard</button>
           <button type="button" data-page="forecast">Forecast Lab</button>
           <button type="button" data-page="teams">Teams</button>
           <button type="button" data-page="leaders">Leaders</button>
           <button type="button" data-page="matchups">WR vs Secondary</button>
-          <button type="button" data-page="props">Props</button>
+          <button type="button" data-page="props">Watchlist</button>
         </nav>
       </header>
 
@@ -49,9 +62,9 @@
             <div class="forecast-shell">
               <header class="forecast-page-head">
                 <div>
-                  <span class="eyebrow">Decision dashboard</span>
-                  <h1>What is most likely to happen?</h1>
-                  <p>Situation-aware tendencies, portable play-caller fingerprints, and opponent-adjusted matchup edges.</p>
+                  <span class="eyebrow">Forecast Lab</span>
+                  <h1>🔮 So, who wins this one?</h1>
+                  <p>Pick a game. See who should win it, how they like to play, and where the mismatch is.</p>
                 </div>
                 <div class="forecast-toolbar">
                   <label>Matchup <select id="forecastGameSelect"></select></label>
@@ -85,7 +98,7 @@
             <div class="section-head">
               <div>
                 <span class="eyebrow">NFL Teams</span>
-                <strong>Records, scoring profile, and defensive profile</strong>
+                <strong>📊 Who is rolling, and who is in trouble</strong>
               </div>
               <button id="divisionToggle" type="button" class="soft-btn">Divisions On</button>
             </div>
@@ -95,7 +108,7 @@
             <div class="section-head">
               <div>
                 <span class="eyebrow">League Leaders</span>
-                <strong>Passing, rushing, receiving, defense</strong>
+                <strong>👑 The best in the league, stat by stat</strong>
               </div>
               <select id="leaderSeasonType">
                 <option value="2">Regular season</option>
@@ -108,7 +121,7 @@
             <div class="section-head">
               <div>
                 <span class="eyebrow">Coverage Lab</span>
-                <strong>Projected alignments and verified WR–defender history</strong>
+                <strong>⚔️ Who is covering whom</strong>
               </div>
               <div class="matchup-toolbar">
                 <label>Game <select id="matchupGameSelect"></select></label>
@@ -128,40 +141,12 @@
               </div>
             </section>
           </section>
-          <section id="propsPage" class="page" aria-label="Prop research">
+          <section id="propsPage" class="page" aria-label="Watched games">
             <div class="props-layout">
               <section class="tool-card">
                 <header>
-                  <span class="eyebrow">Quick Builder</span>
-                  <strong>Player or team prop note</strong>
-                </header>
-                <form id="propForm" class="prop-form">
-                  <label>Selection <input id="propSelection" list="propOptions" placeholder="Search games, teams, players" autocomplete="off" /></label>
-                  <datalist id="propOptions"></datalist>
-                  <label>Market
-                    <select id="propMarket">
-                      <option>Anytime TD</option>
-                      <option>Passing yards</option>
-                      <option>Passing TDs</option>
-                      <option>Rushing yards</option>
-                      <option>Receiving yards</option>
-                      <option>Receptions</option>
-                      <option>Team spread</option>
-                      <option>Moneyline</option>
-                      <option>Total points</option>
-                    </select>
-                  </label>
-                  <div class="two-col">
-                    <label>Target <input id="propTarget" placeholder="1+, 225.5, -3.5" /></label>
-                    <label>Odds <input id="propOdds" placeholder="+120 / -110" /></label>
-                  </div>
-                  <button type="submit">Add to slip</button>
-                </form>
-              </section>
-              <section class="tool-card">
-                <header>
                   <span class="eyebrow">Watched Games</span>
-                  <strong>Click a team score or star a game</strong>
+                  <strong>👀 Your games. Press + on any game to keep it here</strong>
                 </header>
                 <div id="watchList" class="watch-list"></div>
               </section>
@@ -170,26 +155,12 @@
         </section>
 
         <aside class="rail">
-          <section class="rail-card">
-            <header>
-              <span class="eyebrow">Bet Slip</span>
-              <button id="clearSlipBtn" type="button">Clear</button>
-            </header>
-            <div id="betSlip" class="bet-slip"></div>
-          </section>
-          <section class="rail-card">
-            <header>
-              <span class="eyebrow">Slate Notes</span>
-              <button id="refreshBtn" type="button">Refresh</button>
-            </header>
-            <div id="slateNotes" class="slate-notes"></div>
-          </section>
           <section class="rail-card touchdown-card">
             <header>
               <span class="eyebrow">Touchdown Tracker</span>
               <button id="refreshTdBtn" type="button">Refresh</button>
             </header>
-            <div id="touchdownFeed" class="touchdown-feed"></div>
+            <div id="touchdownFeed" class="touchdown-feed" aria-live="polite"></div>
           </section>
         </aside>
       </main>
@@ -207,12 +178,15 @@
         <button class="watch-btn" type="button" title="Watch game">+</button>
         <div class="game-meta"></div>
         <div class="compact-matchup"></div>
+        <div class="game-state"></div>
         <div class="compact-forecast"></div>
         <div class="game-card-footer"></div>
       </article>
     </template>
 
     <script src="nfl-evidence-snapshot.js?v=20260903-team-highlights"></script>
-    <script src="app.js?v=20260903-team-highlights"></script>
+    <script src="nfl-position-tds.js?v=20261018"></script>
+    <script src="app.js?v=20261230e"></script>
+  <script src="../shared/ot-corner.js?v=9" defer></script>
   </body>
 </html>

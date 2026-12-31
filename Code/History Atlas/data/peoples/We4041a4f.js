@@ -1,0 +1,1 @@
+(window.ATLAS_H||={})["We4041a4f"]={"s":["Akurio people"],"c":[],"e":[[1975,0,0,0,"In 1975 American missionaries persuaded the tribe to live in Pelelu Tepu.",["Pelelu Tepu"],0,1]],"k":[],"g":[],"cap":[],"pop":[]};

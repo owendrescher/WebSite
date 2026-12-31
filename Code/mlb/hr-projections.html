@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script src="../shared/ot-load.js?v=6"></script>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>HR Lab · Call the long ball</title>
+  <link rel="icon" type="image/svg+xml" href="../shared/icons/mlb.svg?v=a37c55">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="hr-projections.css?v=20261223">
+<style>/* Keep the room the results will need, so nothing below jumps when they arrive. */ #status:not([hidden]) { min-height: 100vh; } #results { animation: results-in .25s ease-out; } @keyframes results-in { from { opacity: 0; } }</style>
+  </head>
+<body>
+  <header class="topbar">
+    <a class="back" href="light_mlb.html">‹ Game Center</a>
+    <span class="wordmark">HR<span>Lab</span></span>
+    <form id="projectionForm" class="date-controls" novalidate>
+      <label for="projectionDate" class="sr-only">Game date</label>
+      <input id="projectionDate" type="date" required>
+      <button id="runButton" type="submit">Load day</button>
+      <button id="randomButton" type="button" class="ghost" title="Jump to a random day in the season">Random day</button>
+      <button id="seasonEndButton" type="button" class="ghost">Season finale</button>
+    </form>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <h1>Who homers<br>today?</h1>
+        <p class="lede">Every likely starter for the day, ranked by the model's chance of a home run. Pick a hitter to see how they did.</p>
+        <ul class="paytable" aria-label="Points for a correct call">
+          <li class="pt-hr"><b>HR</b><span>Home run</span><em>10</em></li>
+          <li class="pt-xbh"><b>XBH</b><span>Double, triple or HR</span><em>4</em></li>
+          <li class="pt-none"><b>0</b><span>No hit</span><em>3</em></li>
+          <li class="pt-h"><b>H</b><span>Any hit</span><em>2</em></li>
+          <li class="pt-streak"><b>3+</b><span>Streak bonus per win</span><em>+2</em></li>
+        </ul>
+      </div>
+      <div class="scoreboard" id="scoreboard" aria-label="Your scoreboard">
+        <div class="sb-head"><span>Your day</span><span id="sbDate">—</span></div>
+        <div class="sb-main">
+          <div class="sb-cell big"><span class="tile" id="scorePoints">0</span><small>Points</small></div>
+          <div class="sb-cell"><span class="tile" id="scoreRecord">0–0</span><small>Won–lost</small></div>
+          <div class="sb-cell"><span class="tile" id="scoreStreak">0</span><small>Streak</small></div>
+          <div class="sb-cell"><span class="tile" id="scoreHR">0</span><small>HR calls hit</small></div>
+        </div>
+        <div class="sb-level">
+          <div class="lvl-row"><b id="levelName">Rookie</b><span id="levelNext"></span></div>
+          <div class="lvl-track"><span id="levelBar"></span></div>
+        </div>
+        <div class="sb-foot">
+          <span>Season ledger <b id="ledgerPoints">0</b> pts over <b id="ledgerDays">0 days</b></span>
+          <span id="scorePending"></span>
+        </div>
+      </div>
+    </section>
+
+    <div class="cutoff" id="cutoffBanner">Loading available historical snapshots…</div>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+
+    <section id="results" hidden aria-label="Home run projections">
+      <div class="summary">
+        <div><span id="batterCount">—</span><small>projected starters</small></div>
+        <div><span id="gameCount">—</span><small>games</small></div>
+        <div><span id="cutoffDate">—</span><small>stats through</small></div>
+        <div><span id="loadTime">—</span><small>load time</small></div>
+      </div>
+
+      <h2 class="section-title">The model's top three</h2>
+      <div id="topCards" class="top-cards"></div>
+
+      <div class="table-toolbar">
+        <div><h2 class="section-title">The board</h2><p class="board-caption">Stats run through the day before. Tap a call on the left of any hitter. Press the gold L5 / Last GS buttons to switch the recent-form window for every row.</p></div>
+        <div class="board-actions">
+          <div class="seg" role="group" aria-label="Show">
+            <button type="button" class="seg-btn active" data-view="all">All</button>
+            <button type="button" class="seg-btn" data-view="open">Uncalled</button>
+            <button type="button" class="seg-btn" data-view="called">Called</button>
+          </div>
+          <label class="sort"><span class="sr-only">Sort by</span><select id="sortBy">
+            <option value="model">Sort: model rank</option>
+            <option value="hot">Sort: hottest bats</option>
+            <option value="hr">Sort: season HR</option>
+            <option value="barrel">Sort: barrel rate</option>
+            <option value="pitcher">Sort: starter HR/9 vs side</option>
+          </select></label>
+          <label class="sr-only" for="playerFilter">Search player or team</label>
+          <input id="playerFilter" type="search" placeholder="Search player or team">
+          <button id="revealButton" class="secondary reveal-button" type="button">Reveal actual results</button>
+          <button id="exportButton" class="secondary" type="button">Export JSON</button>
+        </div>
+      </div>
+      <p id="outcomeStatus" class="outcome-status" role="status" aria-live="polite"></p>
+      <div id="outcomeSummary" class="outcome-summary" hidden></div>
+
+      <div class="board-wrap">
+        <table class="matchup-board">
+          <thead><tr><th>Your call</th><th>Model</th><th>Hitter</th><th>Opposing starter</th><th>Result</th></tr></thead>
+          <tbody id="projectionRows"></tbody>
+        </table>
+      </div>
+      <p id="emptyFilter" class="empty" hidden>No hitters match.</p>
+      <details class="notes"><summary>Lineup and data notes <span id="noteCount"></span></summary><ul id="notes"></ul></details>
+    </section>
+
+    <section class="method">
+      <h2>How the board is built</h2>
+      <div class="method-copy">
+        <p><strong>Stats stop the day before.</strong> Each snapshot is built before the target day's pitches are read. The model never sees that day's box scores, season-end totals or saved picks. Revealing a result loads it separately and never changes the order or the percentages.</p>
+        <p><strong>Lineups are inferred.</strong> Recent starts against the starter's throwing hand count extra, and the previous day's active roster screens out injured and inactive players. Same-day rest and scratches are unknown.</p>
+        <p><strong>Matchups are reconstructed.</strong> Probable starters and rosters come from MLB's historical records, not archived pregame announcements, so a few may differ from what was known at first pitch.</p>
+        <details><summary>What goes into the estimate</summary>
+          <p>Regressed HR per plate appearance, handedness splits, barrels, hard contact, exit velocity, air contact, the starter's pitch mix against the hitter's results on those pitches, park HR rates by batting side, pull and opposite-field tendencies, and the opposing bullpen. Small samples are pulled toward the league rate.</p>
+          <p>Game probability assumes 2.2 plate appearances against the starter and the rest against the bullpen, with total appearances set by batting slot. The coefficients are transparent heuristics, not calibrated probabilities. Extra stats on the board (ISO, whiff rate, launch angle and others) are shown for context and do not change the estimate.</p>
+          <p>Definitions: <a href="https://baseballsavant.mlb.com/csv-docs" target="_blank" rel="noreferrer">Baseball Savant CSV documentation</a>. Maintenance and model details: <a href="HR_PROJECTIONS.md">HR Projections guide</a>.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="detailDialog"><div class="dialog-heading"><span>Matchup breakdown</span><button id="closeDialog" class="secondary" type="button" aria-label="Close matchup details">Close</button></div><div id="detailBody"></div></dialog>
+  <footer>HR Lab · model v1 <span>Pregame estimates with a fixed cutoff.</span></footer>
+  <script type="module" src="hr-projections.js?v=20261223"></script>
+<script src="../shared/ot-corner.js?v=9" defer></script>
+</body>
+</html>

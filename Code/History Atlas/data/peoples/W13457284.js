@@ -1,0 +1,1 @@
+(window.ATLAS_H||={})["W13457284"]={"s":["Micronesians"],"c":[],"e":[[-2000,0,0,0,"From 2000 BCE the Austronesians assimilated (or were assimilated by) the earlier populations on the islands in their migration pathway.",[],0,1]],"k":[],"g":[],"cap":[],"pop":[]};

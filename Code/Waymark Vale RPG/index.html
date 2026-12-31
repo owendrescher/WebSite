@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <script src="../shared/ot-load.js?v=6"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Waymark Vale</title>
+    <link rel="icon" type="image/svg+xml" href="../shared/icons/waymark-vale.svg?v=467d76">
+    <meta name="theme-color" content="#14100c">
+    <!-- Painted before anything else arrives, so the page is never blank. -->
+    <style>
+      html, body { margin: 0; height: 100%; background: #14100c; overflow: hidden; }
+      #loader {
+        position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: 14px;
+        color: #f1d47a; background: radial-gradient(circle at 50% 42%, #2d2218, #14100c 68%);
+        font: 600 1.5rem "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif; letter-spacing: 0.08em;
+      }
+      #loader svg { width: 72px; height: 72px; animation: loader-spin 1.1s cubic-bezier(.5,.1,.5,.9) infinite; }
+      #loader small { color: #b9a988; font-size: 0.8rem; letter-spacing: 0.04em; font-weight: 400; }
+      @keyframes loader-spin { to { transform: rotate(360deg); } }
+      @keyframes loader-out { to { opacity: 0; visibility: hidden; transform: scale(1.04); } }
+      body:not(.booting) #loader { animation: loader-out 320ms ease-out forwards; }
+      body.booting .hud { visibility: hidden; }
+    </style>
+    <link rel="preload" href="rules.js" as="script">
+    <link rel="preload" href="app.js" as="script">
+    <link rel="preload" href="continent.js" as="script">
+    <link rel="preload" href="world.js" as="script">
+    <link rel="preload" href="figures.js" as="script">
+    <link rel="preload" href="render.js" as="script">
+    <link rel="stylesheet" href="styles.css">
+    <script defer src="rules.js"></script>
+    <script defer src="app.js"></script>
+    <script defer src="isles.js"></script>
+    <script defer src="continent.js"></script>
+    <script defer src="world.js"></script>
+    <script defer src="abilities.js"></script>
+    <script defer src="dialogue.js"></script>
+    <script defer src="situations.js"></script>
+    <script defer src="character.js"></script>
+    <script defer src="render.js"></script>
+    <script defer src="figures.js"></script>
+    <script defer src="loot.js"></script>
+    <script defer src="foes.js"></script>
+    <script defer src="combat.js"></script>
+    <script defer src="conditions.js"></script>
+    <script defer src="spellcasting.js"></script>
+    <script defer src="spellengine.js"></script>
+    <script defer src="spellfx.js"></script>
+    <script defer src="spells-0.js"></script>
+    <script defer src="spells-1.js"></script>
+    <script defer src="spells-2.js"></script>
+    <script defer src="spells-3.js"></script>
+    <script defer src="spells-4.js"></script>
+    <script defer src="spells-5.js"></script>
+    <script defer src="spells-6-9.js"></script>
+    <script defer src="spellui.js"></script>
+    <script defer src="stealth.js"></script>
+    <script defer src="companions.js"></script>
+    <script defer src="npclife.js"></script>
+    <script defer src="worklife.js"></script>
+    <script defer src="beasts.js"></script>
+    <script defer src="skillfx.js"></script>
+    <script defer src="handwork.js"></script>
+    <script defer src="bestiary.js"></script>
+    <script defer src="wildlife.js"></script>
+    <script defer src="structures.js"></script>
+    <script defer src="worldmap.js"></script>
+    <script defer src="caravan.js"></script>
+    <script defer src="tales-1.js"></script>
+    <script defer src="tales-2.js"></script>
+    <script defer src="tales-3.js"></script>
+    <script defer src="stories.js"></script>
+    <script defer src="comfort.js"></script>
+    <script defer src="partylife.js"></script>
+    <script defer src="presets.js"></script>
+    <script defer src="testarea.js"></script>
+    <script defer src="devconsole.js"></script>
+  </head>
+  <body class="booting">
+    <div id="loader" role="status" aria-label="Loading Waymark Vale">
+      <svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="#f1d47a" stroke-width="3" stroke-linejoin="round">
+        <polygon points="50,4 90,27 90,73 50,96 10,73 10,27" fill="#3a2c1a"/>
+        <polygon points="50,24 72,62 28,62"/>
+        <path d="M50 4 50 24M90 27 72 62M90 73 72 62M50 96 72 62M50 96 28 62M10 73 28 62M10 27 28 62M10 27 50 24M90 27 50 24"/>
+      </svg>
+      <span>Waymark Vale</span>
+      <small>Unfolding the map</small>
+    </div>
+
+    <div id="creatorOverlay" class="character-overlay hidden"></div>
+    <div id="sheetOverlay" class="character-overlay hidden"></div>
+    <canvas id="game" aria-label="Waymark Vale game world"></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+
+    <aside class="hud character-panel" aria-label="Character sheet">
+      <header>
+        <div>
+          <p class="eyebrow">Adventurer</p>
+          <h1 id="heroName" title="Open your character sheet" class="sheet-link">Mira Thorn</h1>
+          <div class="hero-meta">
+            <span id="heroClass">Fighter</span>
+            <span>PB <strong id="proficiencyBonus">+2</strong></span>
+            <span><strong id="heroSpeed">30</strong> ft</span>
+          </div>
+        </div>
+        <div class="level-badge" title="Level"><small>Lv</small><span id="heroLevel">1</span></div>
+        <button class="collapse-button" type="button" data-collapse aria-label="Show or hide character details" title="Show or hide details"></button>
+      </header>
+
+      <section class="vitals" aria-label="Vitals">
+        <div class="vital-row">
+          <span>HP</span>
+          <strong><span id="hpNow">12</span>/<span id="hpMax">12</span></strong>
+        </div>
+        <div class="health-shell">
+          <div id="healthGhost" class="health-ghost"></div>
+          <div id="healthFill" class="health-fill"></div>
+        </div>
+        <div class="xp-shell" title="Progress to next level"><div id="xpFill" class="xp-fill"></div></div>
+        <div class="quick-stats">
+          <span>AC <strong id="armorClass">14</strong></span>
+          <span>Gold <strong id="gold">18</strong></span>
+          <span>XP <strong id="xp">0</strong></span>
+          <span>Next <strong id="xpNext">300</strong></span>
+        </div>
+      </section>
+
+      <section class="abilities" aria-label="Ability scores">
+        <div><span>STR</span><strong id="statStr">10</strong><small id="modStr">+0</small></div>
+        <div><span>DEX</span><strong id="statDex">15</strong><small id="modDex">+2</small></div>
+        <div><span>CON</span><strong id="statCon">13</strong><small id="modCon">+1</small></div>
+        <div><span>INT</span><strong id="statInt">12</strong><small id="modInt">+1</small></div>
+        <div><span>WIS</span><strong id="statWis">14</strong><small id="modWis">+2</small></div>
+        <div><span>CHA</span><strong id="statCha">11</strong><small id="modCha">+0</small></div>
+      </section>
+
+      <section class="location" aria-label="Location">
+        <span id="regionName">Waymark Vale</span>
+        <strong id="areaName">Village Green</strong>
+        <div class="location-meta">
+          <span id="timeOfDay">Early Morning</span>
+          <span>Threat <strong id="localThreat">Low</strong></span>
+        </div>
+        <div id="waypointLine" class="waypoint-line hidden"><span></span><button id="waypointRun" type="button" title="Run there (R)" aria-label="Run to the waypoint">&#9654;</button><button id="waypointClear" type="button" title="Clear waypoint" aria-label="Clear waypoint">&times;</button></div>
+      </section>
+
+      <section class="quest-tracker" aria-label="Active quests">
+        <span>Quests</span>
+        <ol id="questTracker"></ol>
+      </section>
+    </aside>
+
+    <div id="kitBackdrop" class="overlay-backdrop hidden" aria-hidden="true"></div>
+
+    <aside id="kitPanel" class="hud kit-panel hidden" aria-label="Equipment and inventory">
+      <header>
+        <div>
+          <p class="eyebrow">Kit</p>
+          <h2>Inventory</h2>
+        </div>
+        <button id="toggleKitButton" type="button" title="Toggle kit" aria-label="Toggle kit">&times;</button>
+      </header>
+      <section class="kit-summary" aria-label="Carry summary">
+        <span>Load <strong id="carryWeight">0</strong></span>
+        <span>Value <strong id="carryValue">0</strong> g</span>
+        <span>Potions <strong id="potionCount">0</strong></span>
+      </section>
+      <section id="equipmentGrid" class="equipment-grid" aria-label="Equipped items"></section>
+      <section class="inventory-wrap" aria-label="Inventory">
+        <span>Inventory</span>
+        <div id="inventoryList" class="inventory-list"></div>
+      </section>
+    </aside>
+
+    <aside class="hud world-panel" aria-label="Settlement state">
+      <header>
+        <div>
+          <p class="eyebrow" id="settlementRank">Village</p>
+          <h2 id="settlementName">Waymark Vale</h2>
+        </div>
+        <div class="settlement-badge" id="settlementMood">Stable</div>
+        <button class="collapse-button" type="button" data-collapse aria-label="Show or hide settlement details" title="Show or hide details"></button>
+      </header>
+      <section class="settlement-metrics" aria-label="Settlement metrics">
+        <div><span>People</span><strong id="populationCount">0</strong></div>
+        <div><span>Homes</span><strong id="homeCount">0</strong></div>
+        <div><span>Worksites</span><strong id="worksiteCount">0</strong></div>
+        <div><span>Prosperity</span><strong id="prosperityScore">0</strong></div>
+      </section>
+      <section class="settlement-services-wrap" aria-label="Services">
+        <span>Services</span>
+        <div id="serviceList" class="settlement-services"></div>
+      </section>
+      <section class="settlement-nearby" aria-label="Nearby activity">
+        <span>Nearby</span>
+        <ol id="nearbyList"></ol>
+      </section>
+    </aside>
+
+    <aside class="hud log-panel" aria-label="Adventure log">
+      <header>
+        <p class="eyebrow">Log</p>
+        <div class="log-actions">
+          <button id="inventoryToggleButton" type="button" title="Toggle inventory" aria-label="Toggle inventory"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7V5a3 3 0 0 1 6 0v2M5 8h14l-1 12H6z"/></svg></button>
+          <button id="journalButton" type="button" title="Journal (J)" aria-label="Journal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.500-5-2-8-2v14c3 0 6 .500 8 2 2-1.500 5-2 8-2V4c-3 0-6 .500-8 2zM12 6v14M7 8.500h2M7 12h2M15 8.500h2M15 12h2"/></svg></button>
+          <button id="worldMapButton" type="button" title="World map (M)" aria-label="World map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6.500v13.500l6-2.500 6 2.500 6-2.500V3.500L15 6zM9 4v13.500M15 6v14"/></svg></button>
+          <button id="zoomOutButton" type="button" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+          <button id="zoomInButton" type="button" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button id="gridButton" type="button" title="Show or hide the tile grid (G)" aria-label="Show or hide the tile grid" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 9.300h16M4 14.700h16M9.300 4v16M14.700 4v16"/></svg></button>
+          <button id="helpButton" type="button" title="Controls (?)" aria-label="Controls"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 9a3.500 3.500 0 1 1 5 3.200c-1 .500-1.500 1.200-1.500 2.300M12 18v.500"/></svg></button>
+          <button id="restButton" type="button" title="Short rest" aria-label="Short rest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 1-3-1-6 1-10z"/></svg></button>
+        </div>
+      </header>
+      <ol id="eventLog"></ol>
+    </aside>
+
+    <nav class="hud action-bar" aria-label="World actions">
+      <button id="worldObserveButton" type="button" title="Observe the area" aria-label="Observe the area"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg><span>Perceive</span><kbd>1</kbd></button>
+      <button id="worldSearchButton" type="button" title="Search for useful details" aria-label="Search for useful details"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5"/></svg><span>Investigate</span><kbd>2</kbd></button>
+      <button id="worldAttackButton" type="button" title="Challenge a nearby threat" aria-label="Challenge a nearby threat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3l2 2-11 11-2-2zM4 16l4 4M3 21l3-3M8 14l-3 3"/></svg><span>Attack</span><kbd>3</kbd></button>
+      <button id="worldCampButton" type="button" title="Take a field rest" aria-label="Take a field rest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 1-3-1-6 1-10zM4 21l16-2M20 21L4 19"/></svg><span>Rest</span><kbd>4</kbd></button>
+      <button id="worldRollButton" type="button" title="Open your character sheet" aria-label="Open your character sheet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7zM12 7l5 8H7zM12 2v5M21 7l-4 8M3 7l4 8M12 22l5-7M12 22l-5-7"/></svg><span>Sheet</span><kbd>C</kbd></button>
+    </nav>
+
+    <section id="npcPanel" class="hud npc-panel hidden" aria-label="Encounter">
+      <header>
+        <div>
+          <p id="npcRole" class="eyebrow">Villager</p>
+          <h2 id="npcName">Name</h2>
+        </div>
+        <button id="closeNpc" type="button" title="Close" aria-label="Close">&times;</button>
+      </header>
+      <p id="npcText"></p>
+      <div class="npc-stats">
+        <span>Ancestry <strong id="npcAncestry">Human</strong></span>
+        <span>Gender <strong id="npcGender">Woman</strong></span>
+        <span>Mood <strong id="npcMood">Wary</strong></span>
+      </div>
+      <div class="npc-stats secondary">
+        <span>Home <strong id="npcHome">Green Cottage</strong></span>
+        <span>Work <strong id="npcWork">Village Green</strong></span>
+      </div>
+      <div id="npcAttitude" class="attitude-meter" aria-label="Attitude"></div>
+      <p class="tone-heading">How do you approach them?</p>
+      <div id="npcTones" class="tone-grid"></div>
+      <div id="npcAsks" class="ask-row"></div>
+      <div id="npcServicePanel" class="npc-service-panel"></div>
+    </section>
+
+    <section id="encounterPanel" class="hud npc-panel encounter-panel hidden" aria-label="Skill challenge">
+      <header>
+        <div>
+          <p id="encounterKind" class="eyebrow">Skill Challenge</p>
+          <h2 id="encounterTitle">Challenge</h2>
+        </div>
+        <button id="closeEncounter" type="button" title="Close" aria-label="Close">&times;</button>
+      </header>
+      <p id="encounterText"></p>
+      <div id="encounterOptions" class="encounter-options"></div>
+    </section>
+
+    <section id="helpPanel" class="hud help-panel hidden" aria-label="Controls">
+      <header>
+        <h2>Controls</h2>
+        <button id="helpClose" type="button" title="Close (?)" aria-label="Close">&times;</button>
+      </header>
+      <dl id="helpList"></dl>
+    </section>
+    <div id="hoverTip" class="hover-tip hidden" aria-hidden="true"></div>
+
+    <div id="journalBackdrop" class="overlay-backdrop hidden" aria-hidden="true"></div>
+    <section id="journalPanel" class="hud journal-panel hidden" aria-label="Journal">
+      <header class="journal-head">
+        <h2>Journal</h2>
+        <button id="journalClose" type="button" title="Close (J)" aria-label="Close">&times;</button>
+      </header>
+      <nav id="journalLands" class="journal-lands" aria-label="Lands"></nav>
+      <div id="journalTales" class="journal-tales"></div>
+    </section>
+
+    <div id="lootBackdrop" class="loot-backdrop hidden"></div>
+    <section id="lootPanel" class="hud loot-panel hidden" aria-label="Loot">
+      <header>
+        <div>
+          <p class="eyebrow">Loot</p>
+          <h2 id="lootTitle">Spoils</h2>
+        </div>
+        <button id="lootClose" type="button" title="Leave the rest" aria-label="Close">&times;</button>
+      </header>
+      <p id="lootSubtitle" class="loot-subtitle"></p>
+      <div id="lootGrid" class="loot-grid"></div>
+      <footer class="loot-footer">
+        <span id="lootCarry"></span>
+        <div>
+          <button id="lootLeave" type="button">Leave the Rest</button>
+          <button id="lootTakeAll" class="loot-take" type="button">Take All</button>
+        </div>
+      </footer>
+    </section>
+
+    <section id="mapPanel" class="map-panel hidden" aria-label="World map">
+      <canvas id="mapCanvas" class="map-canvas"></canvas>
+      <header class="map-header">
+        <h2>Map of the Known World</h2>
+        <div class="map-tools" role="group" aria-label="Map view">
+          <button type="button" data-map-view="world" title="The whole world (1)">World</button>
+          <button type="button" data-map-view="region" title="Roads and towns (2)">Region</button>
+          <button type="button" data-map-view="local" title="Streets and buildings (3)">Local</button>
+        </div>
+        <div class="map-tools">
+          <button id="mapCaravans" type="button" title="Travel by caravan">Caravans</button>
+          <button id="mapCenter" type="button" title="Center on you">You</button>
+          <button id="mapZoomOut" type="button" title="Zoom out" aria-label="Zoom out">&minus;</button>
+          <button id="mapZoomIn" type="button" title="Zoom in" aria-label="Zoom in">+</button>
+          <button id="mapClose" type="button" title="Close (M)" aria-label="Close map">&times;</button>
+        </div>
+        <input id="mapSearch" class="map-search" type="search" list="mapPlaces" placeholder="Find a place" aria-label="Find a place" autocomplete="off">
+        <datalist id="mapPlaces"></datalist>
+      </header>
+      <aside id="caravanPanel" class="map-card caravan-panel hidden" aria-label="Caravans"></aside>
+      <aside id="mapCard" class="map-card hidden" aria-live="polite" aria-label="Selected place"></aside>
+      <ul class="map-legend" aria-label="Map legend">
+        <li><i class="legend-you"></i>You</li>
+        <li><i class="legend-city"></i>City or town</li>
+        <li><i class="legend-village"></i>Village</li>
+        <li><i class="legend-quest"></i>Quest</li>
+        <li><i class="legend-story main"></i>Main story</li>
+        <li><i class="legend-story"></i>Side story</li>
+        <li><i class="legend-road"></i>Road</li>
+        <li><i class="legend-found"></i>Places you've found</li>
+        <li><i class="legend-waypoint"></i>Waypoint</li>
+        <li><i class="legend-lane"></i>Ship route</li>
+        <li class="danger-key hidden"><i style="background:#c9a227"></i>Guarded <i style="background:#d9832b"></i>Risky <i style="background:#c4482f"></i>High <i style="background:#6a1430"></i>Deadly</li>
+        <li class="map-layers">
+          <button type="button" data-map-layer="places" aria-pressed="true">Towns</button>
+          <button type="button" data-map-layer="finds" aria-pressed="true">Finds</button>
+          <button type="button" data-map-layer="quests" aria-pressed="true">Quests</button>
+          <button type="button" data-map-layer="danger" aria-pressed="false">Danger</button>
+        </li>
+      </ul>
+      <p id="mapStatus" class="map-status"></p>
+    </section>
+
+    <section id="questPanel" class="hud quest-panel hidden" aria-label="Tavern quests">
+      <header>
+        <div>
+          <p class="eyebrow" id="questPanelInn">Hearth &amp; Harrow</p>
+          <h2>Tavernkeep's Work</h2>
+        </div>
+        <button id="closeQuest" type="button" title="Close" aria-label="Close">&times;</button>
+      </header>
+      <p id="questIntro"></p>
+      <div id="questList" class="quest-list"></div>
+    </section>
+
+    <section id="minigamePanel" class="hud minigame-panel hidden" aria-label="Quest challenge">
+      <header>
+        <div>
+          <p id="minigameType" class="eyebrow">Challenge</p>
+          <h2 id="minigameTitle">Task</h2>
+        </div>
+        <button id="closeMinigame" type="button" title="Close" aria-label="Close">&times;</button>
+      </header>
+      <p id="minigameText"></p>
+      <div id="minigameStage" class="minigame-stage"></div>
+    </section>
+
+    <div class="combat-cinema" aria-hidden="true">
+      <div class="letterbox top"></div>
+      <div class="letterbox bottom"></div>
+      <div class="combat-vignette"></div>
+    </div>
+
+    <div id="combatTitleCard" class="combat-title-card hidden" role="status" aria-live="assertive">
+      <svg class="crossed-swords" viewBox="0 0 120 120" aria-hidden="true">
+        <g class="blade left"><path d="M18 14 L30 12 L88 70 L82 76 Z"/><path class="guard" d="M74 86 L92 68 L98 74 L80 92 Z"/><path class="grip" d="M88 84 L104 100 L98 106 L82 90 Z"/></g>
+        <g class="blade right"><path d="M102 14 L90 12 L32 70 L38 76 Z"/><path class="guard" d="M46 86 L28 68 L22 74 L40 92 Z"/><path class="grip" d="M32 84 L16 100 L22 106 L38 90 Z"/></g>
+      </svg>
+      <strong>Roll for Initiative!</strong>
+      <span></span>
+    </div>
+
+    <div id="turnBanner" class="turn-banner" aria-live="polite"><strong></strong><span></span></div>
+
+    <section id="initiativeBar" class="hud initiative-bar hidden" aria-label="Initiative order">
+      <span id="combatRound" class="round">Initiative</span>
+      <ol id="initiativeList"></ol>
+    </section>
+
+    <section id="combatTarget" class="hud combat-target hidden" aria-label="Target"></section>
+
+    <section id="combatLogPanel" class="hud combat-log-panel hidden" aria-label="Battle log">
+      <button id="combatLogToggle" type="button" class="log-toggle">Battle Log</button>
+      <ol id="combatLog" class="combat-log"></ol>
+    </section>
+
+    <section id="combatPanel" class="hud combat-hud hidden" aria-label="Combat">
+      <div class="combat-hud-top">
+        <article id="combatHeroCard" class="combat-hero">
+          <canvas id="combatHeroPortrait" aria-hidden="true"></canvas>
+          <div>
+            <h3 id="combatHeroName">Hero</h3>
+            <div class="combat-bar"><div id="combatHeroBar"></div></div>
+            <p><span>HP <strong id="combatHeroHp">12/12</strong></span><span>AC <strong id="combatHeroAc">14</strong></span></p>
+            <p id="combatHeroState" class="state">Ready</p>
+          </div>
+        </article>
+        <div class="economy" aria-label="What you have left this turn">
+          <span id="pipAction" class="pip action" title="Action: attack, cast, Dash, Dodge, Disengage, Hide or use an item">Action</span>
+          <span id="pipBonus" class="pip bonus" title="Bonus action: some spells and class features">Bonus</span>
+          <span id="pipReaction" class="pip reaction" title="Reaction: an opportunity attack when a foe leaves your reach">Reaction</span>
+          <div class="move-meter" title="Movement left this turn"><div id="moveFill"></div><span id="moveText">30 ft</span></div>
+        </div>
+        <p id="combatStatus" class="combat-status"></p>
+        <button id="combatEndTurn" class="end-turn" type="button" title="End your turn (E or Enter)">End Turn <kbd>E</kbd></button>
+      </div>
+      <div id="combatActions" class="combat-actions"></div>
+    </section>
+
+    <section id="damageTray" class="hud damage-tray hidden" aria-label="Damage roll" aria-live="polite">
+      <p id="trayTitle" class="eyebrow">Damage</p>
+      <div class="tray-row">
+        <div id="trayDice" class="tray-dice"></div>
+        <div id="trayFlat" class="tray-flat"></div>
+        <strong id="trayTotal" class="tray-total"></strong>
+      </div>
+      <p id="trayBreakdown" class="tray-breakdown"></p>
+      <div class="tray-controls">
+        <button id="trayRollButton" type="button" class="tray-roll">Roll</button>
+        <label class="tray-auto"><input id="trayAutoRoll" type="checkbox"> Auto-roll my damage</label>
+      </div>
+    </section>
+
+    <div id="combatTip" class="combat-tip hidden" role="tooltip"></div>
+
+    <section id="dicePanel" class="hud dice-panel hidden" aria-label="Dice roll">
+      <div class="dice-face" id="diceFace">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <polygon class="die-body" points="50,3 91,26 91,74 50,97 9,74 9,26"/>
+          <polygon class="die-center" points="50,24 74,64 26,64"/>
+          <path class="die-edges" d="M50 3 50 24M91 26 74 64M91 74 74 64M50 97 74 64M50 97 26 64M9 74 26 64M9 26 26 64M9 26 50 24M91 26 50 24"/>
+        </svg>
+        <strong id="diceRollValue">17</strong>
+        <span class="dice-type" id="diceType">d20</span>
+      </div>
+      <div class="dice-copy">
+        <p class="eyebrow" id="diceReason">Dexterity Check</p>
+        <h2 id="diceOutcome">Success</h2>
+        <p id="diceBreakdown">17 + 2 = 19 vs DC 14</p>
+      </div>
+    </section>
+
+    <div id="prompt" class="prompt hidden" aria-live="polite"></div>
+    <div id="banner" class="banner hidden" role="status"><strong></strong><span></span></div>
+    <p class="controls-hint"><kbd>WASD</kbd> or click to move &middot; <kbd>E</kbd> interact &middot; <kbd>H</kbd> heal &middot; <kbd>1</kbd>&ndash;<kbd>5</kbd> actions &middot; <kbd>I</kbd> kit &middot; <kbd>C</kbd> sheet &middot; <kbd>J</kbd> journal &middot; <kbd>?</kbd> all controls</p>
+
+  <script src="../shared/ot-corner.js?v=9" defer></script>
+  </body>
+</html>

@@ -1,0 +1,1 @@
+(window.ATLAS_H||={})["Q2721139"]={"s":["Captaincy General of the Philippines"],"c":[],"e":[],"k":[],"g":[["monarchy",null,null]],"cap":[["Cebu City",1565,1595],["Bacolor",1762,1764],["Iloilo City",1898,1898],["Manila",1595,1762],["Manila",1764,1898]],"pop":[]};

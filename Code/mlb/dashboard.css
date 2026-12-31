@@ -24,32 +24,6 @@ body.dashboard-page {
   color: var(--text);
 }
 
-body.dashboard-page .owentools-home-link {
-  position: fixed;
-  top: max(12px, env(safe-area-inset-top));
-  left: max(12px, env(safe-area-inset-left));
-  z-index: 15;
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(8, 10, 14, 0.82);
-  color: #fff;
-  text-decoration: none;
-  font: 800 0.82rem/1 system-ui, sans-serif;
-  text-transform: lowercase;
-  letter-spacing: 0.04em;
-  backdrop-filter: blur(12px);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
-}
-
-body.dashboard-page:not([data-dashboard-page='scoreboard']) .owentools-home-link {
-  display: none;
-}
-
 body.dashboard-page .dashboard-shell {
   position: relative;
   height: 100vh;
@@ -1358,9 +1332,6 @@ body.dashboard-page .lineup-pos {
     --dashboard-gap: 6px;
   }
 
-  body.dashboard-page .owentools-home-link {
-    display: none;
-  }
 
   body.dashboard-page .dashboard-shell {
     min-height: 100svh;
@@ -5143,4 +5114,9 @@ body.dashboard-page .lineup-state-scoreboard .lineup-ou-btn[data-over-under-side
 body.dashboard-page .lineup-state-scoreboard .lineup-ou-btn.is-locked {
   border-color: rgba(236, 241, 250, 0.98) !important;
   box-shadow: 0 0 0 2px rgba(10, 12, 16, 0.94), 0 0 16px rgba(210, 218, 232, 0.42) !important;
+}
+
+/* Narrow windows: with few games, keep the header its own height instead of sharing out the empty space. */
+@media (max-width: 1100px) {
+  body.dashboard-page #overlay.overlay { align-content: start; }
 }

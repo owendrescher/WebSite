@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script src="../../shared/ot-load.js?v=6"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="../../shared/icons/hits.svg?v=de1a8d">
+    <title>Hit Parade</title>
+<link href="https://fonts.googleapis.com/css2?family=Lobster&family=Barlow+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+<header>
+  <h1>Hit Parade</h1>
+  <input id="search" type="search" placeholder="A song, an artist, a theme" aria-label="Search the songs">
+  <select id="key" aria-label="Key"><option value="">Any key</option></select>
+  <select id="tempo" aria-label="Tempo"><option value="">Any tempo</option><option value="40-79">Slow, under 80</option><option value="80-109">Steady, 80 to 109</option><option value="110-139">Quick, 110 to 139</option><option value="140-250">Fast, 140 and up</option></select>
+  <select id="time" aria-label="Time signature"><option value="">Any time signature</option></select>
+  <button id="clear" type="button">Clear</button>
+</header>
+<section class="dial" aria-label="Years">
+  <div id="bars"></div>
+  <div id="decades"></div>
+</section>
+<nav id="themes" aria-label="Themes"></nav>
+<main>
+  <p id="count" role="status"></p>
+  <div id="strips"></div>
+</main>
+<aside id="song" aria-label="The song"></aside>
+<script src="app.js?v=1"></script>
+<script src="../../shared/ot-corner.js?v=9" defer></script>
+</body>
+</html>

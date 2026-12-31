@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <script src="/shared/ot-load.js?v=6"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/shared/icons/ot-games.svg?v=3612e8">
+    <title>Page not found | owentools</title>
+    <style>
+      body { display: grid; place-content: center; min-height: 100svh; margin: 0; text-align: center; color: #f5f8fb; background: #050b13; font-family: system-ui, sans-serif; }
+      a { color: #7cc4ff; }
+    </style>
+    <script>
+      // Folders were renamed in December 2026. Old links and bookmarks go to the new place.
+      const MOVED = [
+        ["Arabic Script Learning (before)/", "older versions/Script Learning Studio/"],
+        ["Arabic Script Learning/", "Script Learning Studio/"],
+        ["Browser Game/", "Waymark Vale RPG/"],
+        ["Club-Automation Replacement/", ""],
+        ["Converted Lang Game/", "tools/language-match/"],
+        ["Map Info/", "World Information Map/"],
+        ["codex test/", "older versions/World Information Map/"],
+        ["functional roman script translator/", "older versions/Dual Lyrics/"],
+        ["Song Translation/", "Dual Lyrics/"],
+        ["artist thing/", "The Long Gallery/"],
+        ["music player/", "Score Studio/"],
+        ["article scraper/", "tools/article-screenshotter/"],
+        ["fast-skeleton/", "older versions/MLB Dashboard/"],
+        ["Book Reader/Custom PDF Reader.html", "PDF Reader/index.html"],
+        ["Book Reader/", "PDF Reader/"],
+        ["Nutrition and Cost Analysis/Nutrition.html", "tools/nutrition/index.html"],
+        ["To-Do List/test.html", "tools/to-do-list/index.html"],
+        ["Daily Task List/tasks_v1.html", "Daily Task List/index.html"],
+        ["SolarSystem.html", "tools/solar-system/index.html"],
+        ["owentools2/hanyu-exposure/", "Hanyu/"],
+        ["owentools2/hanyu-mandarin/", "Hanyu/"],
+        ["Nutrition and Cost Analysis/", "tools/nutrition/"],
+        ["Animation Helper/", "tools/animation-helper/"],
+        ["ClubFlow/", ""],
+        ["Article Screenshotter/", "tools/article-screenshotter/"],
+        ["Little Shop of Laura/", ""],
+        ["Solar System/", "tools/solar-system/"],
+        ["To-Do List/", "tools/to-do-list/"],
+        ["Ping Pong Editor/", "tools/rally-cutter/"],
+        ["Language Matching Game/", "tools/language-match/"],
+        ["Web Portfolio/", "tools/portfolio/"],
+        ["Dual Lyrics (older version)/", "older versions/Dual Lyrics/"],
+        ["MLB Dashboard (older version)/", "older versions/MLB Dashboard/"],
+        ["MLB Overlay/", "older versions/MLB Overlay/"],
+        ["Script Learning Studio (older version)/", "older versions/Script Learning Studio/"],
+        ["World Information Map (first version)/", "older versions/World Information Map/"],
+        ["owentools2/vendor/", "shared/vendor/"],
+        ["owentools2/clubflow/", ""],
+        ["owentools2/little-shop-of-laura/", ""],
+        ["clubflow/", ""],
+        ["laura/", ""],
+        ["owentools2/index.html", ""],
+        ["owentools3/index.html", ""],
+        ["owentools2/", "tools/"],
+        ["owentools3/", "tools/"],
+      ];
+      // Short addresses, for hosts that ignore _redirects.
+      const SHORT = {
+        "split": "split.html",
+        "mlb/home-runs": "mlb/hr-projections.html",
+        "mlb/full": "mlb/heavy_mlb.html",
+        "portfolio/work-tasks": "tools/portfolio/Work Tasklist.html",
+        "mlb/": "mlb/light_mlb.html",
+        "nfl/": "nfl/database.html",
+        "world-baseball/": "World Baseball/index.html",
+        "lexis/": "Lexis/Lexis-Speak.html",
+        "waymark-vale/": "Waymark Vale RPG/index.html",
+        "history-atlas/": "History Atlas/index.html",
+        "score-studio/": "Score Studio/index.html",
+        "tasks/": "Daily Task List/index.html",
+        "math-quiz/": "Math Quiz/index.html",
+        "hanyu/": "Hanyu/index.html",
+        "dual-lyrics/": "Dual Lyrics/app/index.html",
+        "long-gallery/": "The Long Gallery/index.html",
+        "scripts/": "Script Learning Studio/index.html",
+        "world-map/": "World Information Map/index.html",
+        "pdf-reader/": "PDF Reader/index.html",
+        "nutrition/": "tools/nutrition/index.html",
+        "animation/": "tools/animation-helper/index.html",
+        "articles/": "tools/article-screenshotter/3.1/index.html",
+        "solar-system/": "tools/solar-system/index.html",
+        "to-do/": "tools/to-do-list/index.html",
+        "rally-cutter/": "tools/rally-cutter/index.html",
+        "language-match/": "tools/language-match/index.html",
+        "portfolio/": "tools/portfolio/index.html",
+        "flag-test/": "tools/flag-test/index.html",
+        "words/": "tools/word-climb/index.html",
+        "shakespeare/": "tools/shakespeare/index.html",
+        "reader/": "tools/article-reader/index.html",
+        "poetry/": "tools/poetry-archive/index.html",
+        "hits/": "tools/hit-parade/index.html",
+        "plays/": "tools/curtain-up/index.html",
+        "shop-talk/": "tools/shop-talk/index.html",
+        "pingpong/": "tools/pingpong-3d/index.html",
+        "slots/": "tools/crazy-slots/index.html",
+        "cost-of-capital/": "tools/cost-of-capital/index.html",
+        "idioms/": "tools/idiom-collector/index.html",
+        "flags/": "tools/flag-designer/index.html",
+        "sound-effects/": "tools/sound-effect-design/index.html",
+        "music-drills/": "tools/music-drills/index.html",
+        "power-scaling/": "tools/power-scaling-fights/index.html",
+        "keyboard/": "tools/keyboard-practice/index.html",
+        "time/": "tools/time-simulator/index.html",
+        "vocab/": "tools/vocab-exposure/index.html",
+        "roman-scripts/": "older versions/Dual Lyrics/app/index.html"
+      };
+      const HOME = {"words/": "tools/word-climb/", "shakespeare/": "tools/shakespeare/", "reader/": "tools/article-reader/", "flag-test/": "tools/flag-test/", "lexis/": "Lexis/", "waymark-vale/": "Waymark Vale RPG/", "history-atlas/": "History Atlas/", "score-studio/": "Score Studio/", "tasks/": "Daily Task List/", "math-quiz/": "Math Quiz/", "hanyu/": "Hanyu/", "dual-lyrics/": "Dual Lyrics/app/", "long-gallery/": "The Long Gallery/", "scripts/": "Script Learning Studio/", "world-map/": "World Information Map/", "pdf-reader/": "PDF Reader/", "nutrition/": "tools/nutrition/", "animation/": "tools/animation-helper/", "articles/": "tools/article-screenshotter/3.1/", "solar-system/": "tools/solar-system/", "to-do/": "tools/to-do-list/", "rally-cutter/": "tools/rally-cutter/", "language-match/": "tools/language-match/", "portfolio/": "tools/portfolio/", "poetry/": "tools/poetry-archive/", "hits/": "tools/hit-parade/", "plays/": "tools/curtain-up/", "shop-talk/": "tools/shop-talk/", "pingpong/": "tools/pingpong-3d/", "slots/": "tools/crazy-slots/", "cost-of-capital/": "tools/cost-of-capital/", "idioms/": "tools/idiom-collector/", "flags/": "tools/flag-designer/", "sound-effects/": "tools/sound-effect-design/", "music-drills/": "tools/music-drills/", "power-scaling/": "tools/power-scaling-fights/", "keyboard/": "tools/keyboard-practice/", "time/": "tools/time-simulator/", "vocab/": "tools/vocab-exposure/", "roman-scripts/": "older versions/Dual Lyrics/app/"};
+      const path = decodeURIComponent(location.pathname);
+      const bare = path.slice(1), front = Object.keys(HOME).find((one) => bare.startsWith(one));
+      const real = SHORT[bare] ?? SHORT[bare + "/"] ?? (front && HOME[front] + bare.slice(front.length).replace(/(^|\/)([^/.]+)$/, "$1$2.html"));
+      if (real) location.replace("/" + encodeURI(real) + location.search + location.hash);
+      const move = MOVED.find(([from]) => path.startsWith("/" + from));
+      // "" is something taken off the site, or an old landing page: go to the front page.
+      const gone = move && (!move[1] || /^\/owentools[23]\/$/.test(path));
+      if (move && !real) location.replace(gone ? "/" : encodeURI(path.replace("/" + move[0], "/" + move[1])) + location.search + location.hash);
+    </script>
+  </head>
+  <body>
+    <main>
+      <h1>That page isn't here</h1>
+      <p><a href="/">Back to owentools</a></p>
+    </main>
+  <script src="/shared/ot-corner.js?v=9" defer></script>
+</body>
+</html>

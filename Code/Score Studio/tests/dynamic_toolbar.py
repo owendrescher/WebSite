@@ -1,0 +1,26 @@
+from pathlib import Path
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'.runtime/test-tools'))
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    browser=p.chromium.launch(executable_path=r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe',headless=True)
+    page=browser.new_page()
+    page.goto('http://127.0.0.1:8765/')
+    page.evaluate('''()=>{const s=Music.demo();s.parts[0].measures=Array.from({length:3},()=>{const m=Music.measure();m.notes=Array.from({length:4},(_,i)=>Music.note('C',4,1,i));return m;});replaceScore(s,'Dynamics');selected=measure().notes[1].id;render();window.original=JSON.stringify(score);}''')
+    page.locator('#dynamic-level').select_option('ppp')
+    page.locator('#add-dynamic').click()
+    assert page.evaluate('measure().notes[0].velocity===80&&measure().notes[1].velocity===24&&part().measures[2].notes[0].velocity===24')
+    page.evaluate('measureIndex=2;selected=measure().notes[0].id;render()')
+    page.locator('#dynamic-level').select_option('fff')
+    page.locator('#add-dynamic').click()
+    assert page.evaluate('part().measures[1].notes[0].velocity===24&&part().measures[2].notes[0].velocity===124')
+    page.evaluate('measureIndex=1;selected=measure().notes[0].id;render()')
+    page.locator('#dynamic-level').select_option('crescendo')
+    page.locator('#add-dynamic').click()
+    assert page.evaluate('measure().notes.every((n,i)=>Math.abs(n.velocity-(24+25*i))<1e-6)')
+    assert page.evaluate('Music.timeline(score).events.find(n=>n.measure===2).velocity===124')
+    assert page.evaluate('Music.parseXML(Music.exportXML(score)).parts[0].measures[2].notes[0].velocity===124')
+    for _ in range(3):page.locator('#undo').click()
+    assert page.evaluate('JSON.stringify(score)===original')
+    print('PASS: ppp-to-fff persistence across measures, crescendo to next dynamic, playback, XML, exact Undo')
+    browser.close()

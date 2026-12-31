@@ -1,0 +1,1 @@
+(window.ATLAS_H||={})["Wb614dd7e"]={"s":["Bambara people"],"c":[],"e":[[-250,0,0,0,"By 250 BC, a Mandé subgroup, the Bozo, founded the city of Djenne.",["Mandé","Djenne"],0,3]],"k":[],"g":[],"cap":[],"pop":[]};

@@ -1,0 +1,74 @@
+# owentools
+
+## Run everything locally
+Double-click `Start OwenTools.cmd` (or run `python server.py`), then open http://127.0.0.1:5055.
+Every tool works from that one address. Helpers for Score Studio, Tasks, Articles and Dual Lyrics
+start the first time they are needed. Logs are in `.server-logs`.
+
+Needs Python 3.10+. Tasks link previews and Articles also need:
+
+    pip install -r "Daily Task List/requirements.txt"
+    playwright install chromium
+
+## Host it publicly
+Serve this folder with any static host. `server.py` is for this computer only; don't expose it.
+These parts only work locally: Score Studio scan recognition and Ogg export, Dual Lyrics following
+Spotify, full Articles screenshots, and Tasks link previews. Lexis saves in the browser when hosted.
+
+## Where things are
+- `tools/` holds most of the tools. The larger and older ones have their own folder beside it.
+- `languages/`, `library/`, `world/` and `workshop/` hold only a landing page each. Games is `index.html` here.
+- `shared/` has the corner buttons, page loading, sign in, and in `shared/vendor` the outside libraries.
+- `older versions/` keeps earlier builds and pictures nothing uses any more. Of these only
+  `Dual Lyrics` still has an address, `/roman-scripts/`.
+
+## The five landing pages
+Games, Languages, Library, World and Workshop. `app.js` lists which tool is on which page, so moving
+a tool to another page is moving its line there. The folders stay where they are.
+The portfolio is not a tile: "owen" in the title opens it. `owen.js` has the animations.
+`styles.css` holds the shared look, with each page's colours at the top.
+`404.html` sends old folder names to the new ones.
+
+## Addresses
+Tools have short addresses, such as `/math-quiz/`, and the folders have plain names. `_redirects` is
+the list, read by Netlify and by `server.py`. Hosts that ignore it still work: there
+`404.html` sends a short address on to the long one.
+
+For a new tool, add its short address to `_redirects`, to `SHORT` and `HOME` in `404.html`, and as `url` in `app.js`.
+
+## Tab icons
+`python shared/make-icons.py` draws every icon into `shared/icons` and puts it on the tool's pages. Run it
+after adding a tool or moving one to another page: the drawing comes from `ICONS` in `app.js` and the
+colours from the landing page the tool is on.
+
+A split is `split?math-quiz+lexis&at=60`: the two tools, then the divider in percent if it isn't in the middle.
+
+## The corner buttons
+`shared/ot-corner.js` adds the same buttons to every tool. They appear when the pointer gets near a corner:
+
+- Top left: "ot", back to the launcher.
+- Top right: minimize, and split screen (this tool beside the launcher, in `split.html`).
+- Bottom right: sign in. The menu itself comes from `shared/owentools-sync.js`; `mlb/owentools-sync.js` is
+  a copy of it, so change both.
+
+Minimizing remembers the tool and scroll position, and puts a button for it on the launcher. In a split,
+that side goes to the launcher, and the tool stays loaded so it comes back exactly as it was.
+
+They open over whatever the page has in that corner, so keep about 96px clear at the top right of a header.
+
+For a new tool, add this before `</body>` (one more `../` inside `tools`). The landing pages use the same line with `data-launcher`,
+which leaves only sign in:
+
+    <script src="../shared/ot-corner.js" defer></script>
+
+## Smooth loading
+`shared/ot-load.js` keeps the previous page on screen until the next one is ready, then cross-fades.
+For a new tool, add this right after `<head>`:
+
+    <script src="../shared/ot-load.js"></script>
+
+It also gives every page the same scroll bars, coloured to match the landing page you came from.
+
+## NHL and NBA Game Centers
+
+`nhl/` and `nba/` share one engine in `shared/arena/`. Its README covers the files, the season logs and how to update them.

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script src="../../shared/ot-load.js?v=6"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sound Effects</title>
+<link rel="icon" type="image/svg+xml" href="../../shared/icons/sound-effects.svg?v=42c110">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;600&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261230">
+</head>
+<body>
+<main class="unit">
+  <header><h1>Sound Effects</h1><p id="status" role="status">Press a pad, or record something.</p></header>
+  <section class="screen">
+    <canvas id="wave" aria-label="Waveform"></canvas>
+    <div class="trim" id="from" role="slider" tabindex="0" aria-label="Start" aria-valuemin="0" aria-valuemax="100"></div><div class="trim end" id="to" role="slider" tabindex="0" aria-label="End" aria-valuemin="0" aria-valuemax="100"></div><i id="head"></i>
+    <div class="read"><span id="name">No sound yet</span><span id="time"></span></div>
+  </section>
+  <section class="transport">
+    <button id="play" type="button" class="big">Play</button>
+    <button id="record" type="button" class="big rec">Record</button>
+    <label class="big file">Open a file<input id="file" type="file" accept="audio/*"></label>
+    <span></span>
+    <button id="keep" type="button" class="big">Keep</button>
+    <button id="save" type="button" class="big">Save WAV</button>
+  </section>
+  <section class="lower">
+    <div>
+      <h2>Make a sound</h2>
+      <div class="pads" id="pads"></div>
+      <p class="hint">Each press makes a new one. Keys 1 to 9 work too.</p>
+    </div>
+    <div>
+      <div class="head"><h2>Bend it</h2><button id="reset" type="button">Reset</button></div>
+      <div class="knobs" id="knobs"></div>
+      <div class="chars" id="chars"></div>
+    </div>
+  </section>
+  <section id="shelf" hidden><h2>Kept</h2><div id="kept"></div></section>
+</main>
+<script src="app.js?v=20261228"></script>
+<script src="../../shared/ot-corner.js?v=9" defer></script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <script src="../../shared/ot-load.js?v=6"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>To-Do List</title>
+  <link rel="icon" type="image/svg+xml" href="../../shared/icons/to-do.svg?v=2f16a2">
+  <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+  <style>
+    :root { --size: 30px; --rule: 44px; --ink: #23304a; color-scheme: light; }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body { overflow: hidden; background: #2f4a45; color: var(--ink); font: 400 1.1rem/1.3 "Patrick Hand", "Segoe Print", cursive; }
+    button, input { font: inherit; color: inherit; } button { cursor: pointer; }
+    :focus-visible { outline: 2px solid #c33d3d; outline-offset: 2px; }
+    #pad { position: absolute; inset: 44px max(20px, calc(50vw - 520px)) 24px; display: grid; grid-template-rows: 54px 1fr; min-width: 0; grid-template-columns: minmax(0, 1fr); filter: drop-shadow(0 10px 0 #243a36); }
+    #binding { display: flex; align-items: center; gap: 6px 18px; padding: 0 22px; border-radius: 6px 6px 0 0; background: #a5342d; color: #fff3d6; white-space: nowrap; }
+    #binding button { padding: 3px 0; border: 0; background: none; } #binding button:hover:not(:disabled) { text-decoration: underline; } #binding button:disabled { opacity: .4; cursor: default; }
+    #binding span { flex: 1; } #left { min-width: 6.5em; text-align: right; }
+    #sheet { position: relative; overflow: hidden auto; border-radius: 0 0 5px 5px; background: linear-gradient(90deg, transparent 71px, #e58b84 71px 73px, transparent 73px 76px, #e58b84 76px 77px, transparent 77px) local, repeating-linear-gradient(#fdf0a8 0 calc(var(--rule) - 1px), #9dbdd0 calc(var(--rule) - 1px) var(--rule)) local; cursor: text; }
+    #sheet.next { animation: turn .28s ease-out; } #sheet.back { animation: back .28s ease-out; } @keyframes turn { from { transform: translateX(34px); opacity: .2; } } @keyframes back { from { transform: translateX(-34px); opacity: .2; } }
+    #tip { position: absolute; left: 92px; top: calc(var(--rule) * 2); margin: 0; font-size: var(--size); line-height: var(--rule); color: #a59a5f; pointer-events: none; }
+    .item { position: absolute; display: flex; align-items: flex-start; max-width: calc(100% - 20px); }
+    .item input { flex: none; appearance: none; width: calc(var(--rule) * .55); height: calc(var(--rule) * .55); margin: calc(var(--rule) * .2) 12px 0 0; border: 2.5px solid var(--ink); border-radius: 4px 6px 3px 5px; cursor: pointer; }
+    .item input:checked { background: center / 130% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 13l5 6L21 3' fill='none' stroke='%23a5342d' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E"); }
+    .text { min-width: 60px; padding-right: 8px; outline: 0; font-size: var(--size); line-height: var(--rule); white-space: pre-wrap; overflow-wrap: anywhere; } .done .text { color: #8b8a6c; text-decoration: line-through 2px #a5342d; }
+    .item button { flex: none; width: 28px; height: var(--rule); padding: 0; border: 0; background: none; color: #a5342d; font-size: 1.3rem; opacity: 0; } .item .grip { cursor: grab; touch-action: none; } .item:hover button, .item:focus-within button { opacity: .75; } .item button:hover { opacity: 1; } .moving { opacity: .75; } .moving .grip { cursor: grabbing; }
+    @media (max-width: 720px) { #pad { inset: 56px 8px 66px; } #binding { gap: 11px; padding: 0 9px; font-size: .95rem; overflow-x: auto; } #left { display: none; } #sheet { background: repeating-linear-gradient(#fdf0a8 0 calc(var(--rule) - 1px), #9dbdd0 calc(var(--rule) - 1px) var(--rule)) local; } #tip { left: 20px; } }
+    @media (hover: none) { .item button { opacity: .6; } }
+    @media (prefers-reduced-motion: reduce) { #sheet { animation: none !important; } }
+  </style>
+</head>
+<body>
+  <main id="pad">
+    <div id="binding"><button id="prev" type="button">Back</button><b id="page"></b><button id="next" type="button">Next page</button><span></span><button id="smaller" type="button" aria-label="Smaller writing">A-</button><button id="bigger" type="button" aria-label="Larger writing">A+</button><button id="clear" type="button">Clear done</button><button id="undo" type="button" disabled>Undo</button><i id="left"></i></div>
+    <section id="sheet" aria-label="Page"></section>
+  </main>
+
+  <script src="../../shared/supabase-config.js?v=20260510f"></script>
+  <script>
+    window.OWENTOOLS_SYNC = {
+      toolId: "notepad-todo",
+      label: "Notepad todo pages",
+      loginOnly: true
+    };
+  </script>
+  <script src="../../shared/owentools-sync.js?v=20261222a"></script>
+  <script>
+    (() => {
+      const KEY = "notepad_todo_pages_v1", $ = (id) => document.getElementById(id), sheet = $("sheet"), store = (key, value) => { try { localStorage.setItem(key, value); } catch { /* private window */ } }, recall = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
+      const SIZES = [[20, 32], [25, 38], [30, 44], [38, 56], [52, 72], [80, 104]], id = () => crypto.randomUUID ? crypto.randomUUID() : `id_${Math.random().toString(16).slice(2)}${Date.now().toString(16)}`;
+      let pages = load(), at = Math.min(Math.max(parseInt(recall(`${KEY}_pageIndex`), 10) || 0, 0), pages.length - 1), size = Math.min(Math.max(parseInt(recall(`${KEY}_size`) ?? 2, 10) || 0, 0), SIZES.length - 1), timer = 0, past = [];
+      function load() { try { const saved = JSON.parse(recall(KEY)); if (Array.isArray(saved) && saved.length) return saved.map((p) => ({ ...p, items: (Array.isArray(p?.items) ? p.items : []).map((i) => ({ ...i, id: String(i.id || id()), x: Number(i.x) || 80, y: Number(i.y) || 120, checked: !!i.checked, text: String(i.text || "") })) })); } catch { /* unreadable: start clean */ } return [{ items: [] }]; }
+      const write = () => { clearTimeout(timer); timer = 0; store(KEY, JSON.stringify(pages)); }, save = () => { clearTimeout(timer); timer = setTimeout(write, 120); count(); };
+      addEventListener("pagehide", () => timer && write());
+      const keep = () => { past.push(JSON.stringify(pages)); past = past.slice(-30); $("undo").disabled = false; }, items = () => pages[at].items, rule = () => SIZES[size][1], snap = (y) => Math.max(0, Math.round(y / rule()) * rule());
+      function count() { const open = items().filter((i) => !i.checked && i.text.trim()).length, done = items().some((i) => i.checked); $("left").textContent = open ? `${open} to do` : done ? "All done" : ""; $("clear").disabled = !done; $("page").textContent = `Page ${at + 1} of ${pages.length}`; $("prev").disabled = !at; $("next").textContent = at === pages.length - 1 ? "New page" : "Next page"; $("next").disabled = at === pages.length - 1 && !items().length; const tip = $("tip"); if (items().length) tip?.remove(); else if (!tip) { const p = document.createElement("p"); p.id = "tip"; p.textContent = "Click any line and write"; sheet.append(p); } }
+      const place = (el, item) => { el.style.left = `${Math.max(4, Math.min(item.x, sheet.clientWidth - 170))}px`; el.style.top = `${snap(item.y)}px`; };
+      function build(item) {
+        const el = document.createElement("div"); el.className = `item${item.checked ? " done" : ""}`; el.innerHTML = '<input type="checkbox" aria-label="Done"><div class="text" contenteditable="plaintext-only" role="textbox" aria-label="Task"></div><button class="grip" type="button" aria-label="Move">::</button><button class="gone" type="button" aria-label="Delete">\u00d7</button>';
+        const [box, text, grip, gone] = el.children; if (text.contentEditable !== "plaintext-only") text.contentEditable = "true"; box.checked = item.checked; text.textContent = item.text; place(el, item);
+        box.onchange = () => { item.checked = box.checked; el.classList.toggle("done", item.checked); save(); }; text.oninput = () => { item.text = text.innerText.replace(/\n$/, ""); save(); };
+        text.onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); add(item.x, snap(item.y) + el.offsetHeight); } else if (e.key === "Escape") text.blur(); else if (e.key === "Backspace" && !text.textContent) { e.preventDefault(); const before = [...sheet.querySelectorAll(".text")].filter((t) => t !== text).at(-1); drop(item, el); if (before) focus(before); } };
+        text.onpaste = (e) => { e.preventDefault(); document.execCommand("insertText", false, e.clipboardData.getData("text/plain")); };
+        text.onblur = () => { if (!item.text.trim()) drop(item, el); }; gone.onclick = () => { if (!pages[at].items.includes(item)) return; keep(); drop(item, el); };
+        grip.onpointerdown = (e) => { e.preventDefault(); keep(); grip.setPointerCapture(e.pointerId); el.classList.add("moving"); const dx = e.clientX - el.offsetLeft, dy = e.clientY - el.offsetTop; grip.onpointermove = (m) => { item.x = Math.max(4, m.clientX - dx); item.y = Math.max(0, m.clientY - dy); place(el, item); }; grip.onpointerup = grip.onpointercancel = () => { grip.onpointermove = null; el.classList.remove("moving"); item.y = snap(item.y); save(); }; };
+        sheet.append(el); return text;
+      }
+      const focus = (text) => { text.focus({ preventScroll: false }); const range = document.createRange(); range.selectNodeContents(text); range.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(range); };
+      function drop(item, el) { const i = items().indexOf(item); if (i >= 0) items().splice(i, 1); el.remove(); save(); }
+      function add(x, y) { const taken = () => items().some((i) => snap(i.y) === y && Math.abs(i.x - x) < 200); while (taken()) y += rule(); const item = { id: id(), x, y, checked: false, text: "" }; items().push(item); focus(build(item)); count(); }
+      function show(way) { sheet.replaceChildren(); sheet.scrollTop = 0; document.documentElement.style.setProperty("--size", `${SIZES[size][0]}px`); document.documentElement.style.setProperty("--rule", `${SIZES[size][1]}px`); for (const item of items()) build(item); count(); sheet.classList.remove("next", "back"); if (way) { sheet.offsetWidth; sheet.classList.add(way); } }
+      function go(next, way) { if (next < 0) return; if (next >= pages.length) { pages.push({ items: [] }); save(); } at = next; store(`${KEY}_pageIndex`, at); show(way); }
+      sheet.addEventListener("click", (e) => { if (e.target !== sheet) return; const r = sheet.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top + sheet.scrollTop; add(Math.max(innerWidth > 720 ? 90 : 14, x - 20), Math.floor(y / rule()) * rule()); });
+      $("next").onclick = () => go(at + 1, "next"); $("prev").onclick = () => go(at - 1, "back"); const scale = (n) => { size = Math.min(Math.max(size + n, 0), SIZES.length - 1); store(`${KEY}_size`, size); show(); }; $("smaller").onclick = () => scale(-1); $("bigger").onclick = () => scale(1);
+      $("clear").onclick = () => { keep(); pages[at].items = items().filter((i) => !i.checked); save(); show(); }; $("undo").onclick = () => { const last = past.pop(); $("undo").disabled = !past.length; if (last) { pages = JSON.parse(last); at = Math.min(at, pages.length - 1); save(); show(); } };
+      addEventListener("resize", () => [...sheet.querySelectorAll(".item")].forEach((el, i) => items()[i] && place(el, items()[i]))); show();
+    })();
+  </script>
+<script src="../../shared/ot-corner.js?v=9" defer></script>
+</body>
+</html>

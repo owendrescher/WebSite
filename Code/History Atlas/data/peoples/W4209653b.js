@@ -1,0 +1,1 @@
+(window.ATLAS_H||={})["W4209653b"]={"s":["Songye people"],"c":[["Decline",1850,1850,"The centralized power of these chiefdoms began to disintegrate in the late 19th century due to Arab ivory and slave raiding, the arrival of Belgian colonial administrators, and internal succession disputes.",[],[],0]],"e":[],"k":[],"g":[],"cap":[],"pop":[]};

@@ -1,0 +1,1 @@
+(window.ATLAS_H||={})["Q2596884"]={"s":["Principality of Drutsk"],"c":[],"e":[[1116,0,0,0,"In 1116, the Principality of Drutsk was taken over by the Grand Principality of Kiev governed by Volodymyr Monomakh, but by 1150s it was returned to Principality of Minsk.",["Principality of Minsk","Volodymyr Monomakh"],0,1]],"k":[],"g":[],"cap":[["Drutsk",null,null]],"pop":[]};

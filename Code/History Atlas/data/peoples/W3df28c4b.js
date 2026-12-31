@@ -1,0 +1,1 @@
+(window.ATLAS_H||={})["W3df28c4b"]={"s":["Upper Tanana language"],"c":[],"e":[[2000,0,0,0,"In 2000 there were fewer than 100 speakers, and the language was no longer being acquired by children.",[],0,1]],"k":[],"g":[],"cap":[],"pop":[]};

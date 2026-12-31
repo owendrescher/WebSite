@@ -1,0 +1,21 @@
+/* Tabs made by pages.js, and the livelier touches all four sites share. */
+[data-off] { display: none !important; }
+.pg-box { overflow: hidden !important; }
+.pg { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 0 0 9px; min-width: 0; flex: none; }
+.pg button { min-height: 28px; padding: 0 12px; border: 0; border-radius: 99px; background: color-mix(in srgb, var(--hd-raised, #1c2836) 85%, #fff 4%); color: var(--hd-soft, #a5b5c6); font: 700 12.5px/1 "Segoe UI", system-ui, sans-serif; letter-spacing: 0; text-transform: none; cursor: pointer; white-space: nowrap; }
+.pg button:hover:not(:disabled) { color: #fff; } .pg button[aria-current="true"] { background: var(--hd-line, #3f9b57); color: #fff; } .pg button:disabled { opacity: .35; cursor: default; } .pg button:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+.pg.is-small { justify-content: space-between; margin: 2px 0 6px; } .pg.is-small button { min-width: 44px; font-size: 17px; } .pg.is-small span { color: var(--hd-soft, #a5b5c6); font: 700 12.5px/1 "Segoe UI", system-ui, sans-serif; }
+
+/* page tabs get a picture on wide windows */
+@media (min-width: 1280px) {
+  .hd .hd-tabs button::before { margin-right: 6px; font-size: 13px; }
+  .hd-tabs :is([data-page="scoreboard"], [data-page-nav="scoreboard"])::before { content: "🏟️"; } .hd-tabs :is([data-page="leaders"], [data-page-nav="leaders"])::before { content: "👑"; } .hd-tabs :is([data-page="teams"], [data-page-nav="teamStats"])::before { content: "📊"; } .hd-tabs :is([data-page="playoffs"], [data-page-nav="hrLeaderboard"])::before { content: "🏆"; } .hd-tabs :is([data-page="forecasts"], [data-page="forecast"])::before { content: "🔮"; } .hd-tabs [data-page="matchups"]::before { content: "⚔️"; } .hd-tabs [data-page="props"]::before { content: "👀"; }
+}
+
+/* grades: gold for the best, green for good, plain for the rest */
+:is(.hr-rating, .grade)[data-g="A"], :is(.hr-rating, .grade)[data-g="S"] { background: linear-gradient(160deg, #ffe389, #f0ab26) !important; color: #2b1a00 !important; } :is(.hr-rating, .grade)[data-g="B"] { background: #bfeccb !important; color: #0c3319 !important; }
+
+/* when is this game? */
+.when { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 99px; font: 800 11px/1.1 "Segoe UI", system-ui, sans-serif; letter-spacing: .02em; white-space: nowrap; }
+.when.is-pre { background: #ffd166; color: #2b1d00; } .when.is-in { background: #e5333f; color: #fff; } .when.is-in::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #fff; animation: when-pulse 1.2s ease-in-out infinite; } .when.is-post { background: #3a4756; color: #dfe7f0; }
+@keyframes when-pulse { 50% { opacity: .25; } } @media (prefers-reduced-motion: reduce) { .when::before { animation: none !important; } }

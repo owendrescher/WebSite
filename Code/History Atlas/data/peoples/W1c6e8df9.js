@@ -1,0 +1,1 @@
+(window.ATLAS_H||={})["W1c6e8df9"]={"s":["Sanga people"],"c":[],"e":[[1991,0,0,0,"In 1991 the estimated population of Sanga people was about 431,000, scattered through the Lubudi, Mitwaba, and Pweto territories.",[],0,1]],"k":[],"g":[],"cap":[],"pop":[]};

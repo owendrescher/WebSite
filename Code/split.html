@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Two owentools pages side by side: split?math-quiz+lexis&at=60. shared/ot-shell.js does the work. -->
+    <script>
+      // Some hosts add a slash, which would make this page look for its files in the wrong place.
+      if (location.pathname.endsWith("/split/")) history.replaceState(null, "", location.pathname.slice(0, -1) + location.search + location.hash);
+    </script>
+    <script src="shared/ot-load.js?v=6"></script>
+    <link rel="icon" type="image/svg+xml" href="shared/icons/ot-games.svg?v=3612e8">
+    <title>owentools</title>
+  </head>
+  <body></body>
+</html>

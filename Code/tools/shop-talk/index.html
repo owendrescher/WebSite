@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script src="../../shared/ot-load.js?v=6"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="../../shared/icons/shop-talk.svg?v=68b3a3">
+    <title>Shop Talk</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+<aside class="rule" aria-label="Crafts">
+  <h1>Shop Talk</h1>
+  <div id="crafts"></div>
+</aside>
+<main>
+  <form class="tools" role="search" onsubmit="return false">
+    <input id="search" type="search" placeholder="A person, an instrument, a word" aria-label="Search the quotes">
+    <select id="topic" aria-label="Subject"></select>
+    <select id="era" aria-label="When it was said"><option value="">Any time</option><option value="0-1899">Before 1900</option><option value="1900-1949">1900 to 1949</option><option value="1950-1999">1950 to 1999</option><option value="2000-2100">Since 2000</option></select>
+    <button id="saved" type="button" aria-pressed="false">Kept</button>
+    <button id="draw" type="button">Pull one</button>
+  </form>
+  <p id="count" role="status"></p>
+  <div id="slips"></div>
+</main>
+<aside class="person" id="person" aria-label="About the speaker"></aside>
+<script src="app.js?v=1"></script>
+<script src="../../shared/ot-corner.js?v=9" defer></script>
+</body>
+</html>

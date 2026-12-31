@@ -1,0 +1,1 @@
+(window.ATLAS_H||={})["Q1191986"]={"s":["Spanish West Africa"],"c":[],"e":[[1947,0,7,12,"On 12 July 1947, Ifni and the Sahara were raised into distinct entities, but still under the authority of the governor in Ifni.",[],0,1]],"k":[],"g":[],"cap":[["Dakhla",null,null]],"pop":[]};

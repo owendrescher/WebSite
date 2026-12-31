@@ -1,0 +1,1 @@
+(window.ATLAS_H||={})["W4e07603e"]={"s":["Kel Ayr"],"c":[],"e":[[1740,0,0,0,"In 1740 the large Kel Owey destroyed the town of Assodé, sacked Agadez, placed the Sultanate of Agadez under their control, and dispersed the Kel Ayr to the south and west.",["Kel Owey","Assodé","Sultanate of Agadez"],0,2]],"k":[],"g":[],"cap":[],"pop":[]};

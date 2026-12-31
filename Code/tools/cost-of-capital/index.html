@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script src="../../shared/ot-load.js?v=6"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cost of Capital</title>
+<link rel="icon" type="image/svg+xml" href="../../shared/icons/cost-of-capital.svg?v=c4af54">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700&family=Libre+Baskerville:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="styles.css?v=20261228">
+</head>
+<body>
+<section class="chart">
+  <div id="map"></div>
+  <div class="tide">
+    <label for="rise">Water level</label>
+    <output id="level">+1 m</output>
+    <input id="rise" type="range" min="0" max="30" step="0.5" value="1">
+    <p id="area" role="status">Zoom in to a coast to see what sits below it.</p>
+  </div>
+</section>
+<aside>
+  <header>
+    <h1>Cost of Capital</h1>
+    <p>What the sea could reach, and what has been built there.</p>
+  </header>
+  <section>
+    <h2>By 2100</h2>
+    <div class="paths" id="paths"></div>
+    <p class="aside" id="path-note"></p>
+  </section>
+  <section>
+    <div class="head"><h2>Property at risk</h2><div class="when" id="when"><button type="button" data-when="now" aria-pressed="true">2005</button><button type="button" data-when="later" aria-pressed="false">2070s</button></div></div>
+    <p class="aside">Buildings and infrastructure a once-in-100-years flood would reach. Choose a city to go there.</p>
+    <ol id="cities"></ol>
+    <p id="total"></p>
+  </section>
+  <details>
+    <summary>Where this comes from</summary>
+    <p>City figures: Nicholls and others, OECD, 2007, in 2001 US dollars. The 2070s figures assume growth, sinking land and half a metre of sea-level rise.</p>
+    <p>Sea level and warming by 2100: IPCC Sixth Assessment Report, 2021.</p>
+    <p>Map heights: Terrain Tiles on AWS. They are good to a few metres at best, count rooftops in some cities, and know nothing about sea walls. Treat the shading as a picture of low ground, not a forecast.</p>
+    <button id="save" type="button">Save the city table (CSV)</button>
+  </details>
+</aside>
+<script src="../../shared/vendor/leaflet/leaflet.js"></script>
+<script src="app.js?v=20261228"></script>
+<script src="../../shared/ot-corner.js?v=9" defer></script>
+</body>
+</html>

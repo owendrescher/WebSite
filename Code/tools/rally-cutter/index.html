@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <script src="../../shared/ot-load.js?v=6"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rally Cutter</title>
+  <link rel="icon" type="image/svg+xml" href="../../shared/icons/rally-cutter.svg?v=1b988e">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261230">
+  <style>
+  </style>
+</head>
+<body>
+
+  <main class="editor-shell">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Rally Cutter</h1>
+      </div>
+      <div class="top-actions">
+        <label class="file-btn">
+          <input id="videoInput" type="file" accept="video/*">
+          Open a video
+        </label>
+        <button id="analyzeBtn" type="button" disabled>Find the rallies</button>
+      </div>
+    </header>
+
+    <section class="workspace">
+      <section class="viewer-panel">
+        <div class="video-frame">
+          <video id="video" controls playsinline></video>
+          <div id="scoreboard" class="scoreboard" hidden>
+            <span id="playerAName">Player A</span>
+            <strong id="playerAScore">0</strong>
+            <span id="playerBName">Player B</span>
+            <strong id="playerBScore">0</strong>
+          </div>
+          <div id="emptyState" class="empty-state">
+            <strong>Open a match video</strong>
+            <span>It listens for the ball hitting the table and groups the hits into rallies.</span>
+          </div>
+        </div>
+
+        <div class="transport">
+          <button id="prevRallyBtn" type="button" disabled>Previous Rally</button>
+          <button id="playRallyBtn" type="button" disabled>Play Rally</button>
+          <button id="nextRallyBtn" type="button" disabled>Next Rally</button>
+          <span id="timeReadout">00:00.00</span>
+        </div>
+      </section>
+
+      <aside class="settings-panel">
+        <section class="panel-section">
+          <h2>Detection</h2>
+          <label>
+            Sensitivity
+            <input id="sensitivityRange" type="range" min="1" max="10" value="6">
+          </label>
+          <label>
+            Minimum hit spacing
+            <input id="spacingRange" type="range" min="80" max="700" step="20" value="220">
+            <span id="spacingValue">220 ms</span>
+          </label>
+          <label>
+            Rally gap
+            <input id="rallyGapRange" type="range" min="1.2" max="7" step="0.2" value="3.2">
+            <span id="rallyGapValue">3.2 s</span>
+          </label>
+          <label>
+            Cut padding
+            <input id="paddingRange" type="range" min="0.2" max="4" step="0.1" value="1.2">
+            <span id="paddingValue">1.2 s</span>
+          </label>
+        </section>
+
+        <section class="panel-section">
+          <h2>Scoreboard</h2>
+          <div class="name-grid">
+            <label>
+              Left
+              <input id="nameAInput" type="text" value="Player A">
+            </label>
+            <label>
+              Right
+              <input id="nameBInput" type="text" value="Player B">
+            </label>
+          </div>
+          <div class="score-grid">
+            <input id="scoreAInput" type="number" min="0" value="0" aria-label="Left score">
+            <input id="scoreBInput" type="number" min="0" value="0" aria-label="Right score">
+            <button id="addScoreEventBtn" type="button" disabled>Add score here</button>
+          </div>
+          <textarea id="scoreTextInput" rows="4" placeholder="Paste score notes, one per line:&#10;00:42 5-3&#10;01:16 seven five"></textarea>
+          <button id="parseScoresBtn" type="button">Read the notes</button>
+        </section>
+      </aside>
+    </section>
+
+    <section class="timeline-panel">
+      <div class="timeline-head">
+        <div>
+          <h2>Timeline</h2>
+          <p id="analysisSummary">No video analyzed yet.</p>
+        </div>
+        <button id="exportPlanBtn" type="button" disabled>Copy the cut list</button>
+      </div>
+      <div id="timeline" class="timeline" aria-label="Video timeline">
+        <div id="playhead" class="playhead"></div>
+      </div>
+      <div class="lists">
+        <section>
+          <h3>Suggested Rally Cuts</h3>
+          <div id="rallyList" class="list empty-list">No rallies yet.</div>
+        </section>
+        <section>
+          <h3>Score Events</h3>
+          <div id="scoreEventList" class="list empty-list">No score events yet.</div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js?v=20261223"></script>
+<script src="../../shared/ot-corner.js?v=9" defer></script>
+</body>
+</html>

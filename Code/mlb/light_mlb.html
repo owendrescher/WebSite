@@ -2,9 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <script src="../shared/ot-load.js?v=6"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark" />
-    <title>MLB Game Center Light</title>
+    <title>MLB Game Center</title>
     <meta name="description" content="Live MLB scoreboard, lineup cards, hot player tracking, team form, pitcher trends, home run feed, and baseball betting stat tools for every MLB team." />
     <meta name="keywords" content="MLB, baseball, MLB betting, baseball betting, betting stats, live MLB scoreboard, MLB lineups, MLB lineup cards, MLB probable pitchers, MLB hot players, player props, team betting, team baseball betting, hits, batting average, home runs, RBI, OPS, stolen bases, strikeouts, ERA, WHIP, wins, saves, innings pitched, doubles, triples, runs, total bases, extra base hits, walks, BB, runs for, runs against, last seven games, Arizona Diamondbacks, Atlanta Braves, Baltimore Orioles, Boston Red Sox, Chicago Cubs, Chicago White Sox, Cincinnati Reds, Cleveland Guardians, Colorado Rockies, Detroit Tigers, Houston Astros, Kansas City Royals, Los Angeles Angels, Los Angeles Dodgers, Miami Marlins, Milwaukee Brewers, Minnesota Twins, New York Mets, New York Yankees, Athletics, Philadelphia Phillies, Pittsburgh Pirates, San Diego Padres, Seattle Mariners, San Francisco Giants, St Louis Cardinals, Tampa Bay Rays, Texas Rangers, Toronto Blue Jays, Washington Nationals, Arizona Diamondbacks betting, Atlanta Braves betting, Baltimore Orioles betting, Boston Red Sox betting, Chicago Cubs betting, Chicago White Sox betting, Cincinnati Reds betting, Cleveland Guardians betting, Colorado Rockies betting, Detroit Tigers betting, Houston Astros betting, Kansas City Royals betting, Los Angeles Angels betting, Los Angeles Dodgers betting, Miami Marlins betting, Milwaukee Brewers betting, Minnesota Twins betting, New York Mets betting, New York Yankees betting, Athletics betting, Philadelphia Phillies betting, Pittsburgh Pirates betting, San Diego Padres betting, Seattle Mariners betting, San Francisco Giants betting, St Louis Cardinals betting, Tampa Bay Rays betting, Texas Rangers betting, Toronto Blue Jays betting, Washington Nationals betting, Arizona Diamondbacks baseball betting, Atlanta Braves baseball betting, Baltimore Orioles baseball betting, Boston Red Sox baseball betting, Chicago Cubs baseball betting, Chicago White Sox baseball betting, Cincinnati Reds baseball betting, Cleveland Guardians baseball betting, Colorado Rockies baseball betting, Detroit Tigers baseball betting, Houston Astros baseball betting, Kansas City Royals baseball betting, Los Angeles Angels baseball betting, Los Angeles Dodgers baseball betting, Miami Marlins baseball betting, Milwaukee Brewers baseball betting, Minnesota Twins baseball betting, New York Mets baseball betting, New York Yankees baseball betting, Athletics baseball betting, Philadelphia Phillies baseball betting, Pittsburgh Pirates baseball betting, San Diego Padres baseball betting, Seattle Mariners baseball betting, San Francisco Giants baseball betting, St Louis Cardinals baseball betting, Tampa Bay Rays baseball betting, Texas Rangers baseball betting, Toronto Blue Jays baseball betting, Washington Nationals baseball betting" />
     <meta name="news_keywords" content="Arizona-Diamondbacks-baseball-betting, Atlanta-Braves-baseball-betting, Baltimore-Orioles-baseball-betting, Boston-Red-Sox-baseball-betting, Chicago-Cubs-baseball-betting, Chicago-White-Sox-baseball-betting, Cincinnati-Reds-baseball-betting, Cleveland-Guardians-baseball-betting, Colorado-Rockies-baseball-betting, Detroit-Tigers-baseball-betting, Houston-Astros-baseball-betting, Kansas-City-Royals-baseball-betting, Los-Angeles-Angels-baseball-betting, Los-Angeles-Dodgers-baseball-betting, Miami-Marlins-baseball-betting, Milwaukee-Brewers-baseball-betting, Minnesota-Twins-baseball-betting, New-York-Mets-baseball-betting, New-York-Yankees-baseball-betting, Athletics-baseball-betting, Philadelphia-Phillies-baseball-betting, Pittsburgh-Pirates-baseball-betting, San-Diego-Padres-baseball-betting, Seattle-Mariners-baseball-betting, San-Francisco-Giants-baseball-betting, St-Louis-Cardinals-baseball-betting, Tampa-Bay-Rays-baseball-betting, Texas-Rangers-baseball-betting, Toronto-Blue-Jays-baseball-betting, Washington-Nationals-baseball-betting" />
@@ -15,11 +16,18 @@
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="MLB Game Center" />
     <meta name="twitter:description" content="Live MLB scoreboard, lineups, pitcher trends, hot players, and betting stat tools." />
-    <link rel="icon" type="image/png" href="baseball.png" />
+    <link rel="icon" type="image/svg+xml" href="../shared/icons/mlb.svg?v=a37c55">
     <link rel="apple-touch-icon" href="baseball.png" />
     <link rel="stylesheet" href="styles.css?v=20260826teamPalette2" />
-    <link rel="stylesheet" href="dashboard.css?v=20260711bullpen14d1" />
+    <link rel="stylesheet" href="dashboard.css?v=20261222a" />
     <link rel="stylesheet" href="live-prototype.css?v=20260826teamAdornment3" />
+    <link rel="stylesheet" href="postseason.css?v=20261016postseason2" />
+    <link rel="stylesheet" href="../shared/game-center.css?v=20261230e" />
+    <link rel="stylesheet" href="../shared/skin.css?v=17" />
+    <link rel="stylesheet" href="../shared/header.css?v=6" />
+    <link rel="stylesheet" href="../shared/pages.css?v=1" />
+    <script src="../shared/pages.js?v=10" defer></script>
+    <meta name="theme-color" content="#071522" />
     <style>
       @media (hover: none), (pointer: coarse), (max-width: 760px) {
         body.dashboard-page .scoreboard { min-height: 132px !important; }
@@ -198,7 +206,6 @@
       body.dashboard-page pre,
       body.dashboard-page kbd,
       body.dashboard-page samp,
-      body.dashboard-page .owentools-home-link,
       body.dashboard-page .stats-profiler,
       body.dashboard-page .player-track-confidence select,
       body.dashboard-page .player-stat-jersey {
@@ -236,7 +243,7 @@
       @media(max-width:600px){.savant-matchup-arsenal{width:min(100%,320px)}.savant-arsenal-column-head,.savant-arsenal-pitch{grid-template-columns:34px 54px 51px 51px 22px 25px}}
     </style>
   </head>
-  <body class="dashboard-page light-mlb-page" data-dashboard-page="scoreboard">
+  <body class="dashboard-page light-mlb-page gc-site gc-mlb" data-dashboard-page="scoreboard">
 
     <dialog id="gamePickDialog" class="bet-dialog">
       <form id="gamePickDialogForm" class="bet-dialog-form">
@@ -333,47 +340,49 @@
     <div class="dashboard-shell">
       <main class="dashboard-main">
         <section class="overlay dashboard-scoreboard" id="overlay">
-          <a class="owentools-home-link" href="../index.html" aria-label="Back to owentools" title="Back to owentools">ot</a>
-          <header class="topbar">
-            <div class="topbar-left">
-              <h1>MLB GAME CENTER</h1>
-              <label>
+          <header class="topbar hd">
+            <div class="topbar-left hd-flat">
+              <h1 class="hd-title">MLB Game Center</h1>
+              <label class="hd-flat">
                 <span>Date</span>
-                <input id="dateInput" type="text" inputmode="numeric" autocomplete="off" placeholder="YYYY-MM-DD" />
-                <span class="date-step-row">
-                  <button id="datePrevBtn" class="date-step-btn" type="button" aria-label="Back day">&lsaquo;</button>
-                  <button id="dateNextBtn" class="date-step-btn" type="button" aria-label="Forward day">&rsaquo;</button>
+                <input id="dateInput" class="hd-field" type="text" inputmode="numeric" autocomplete="off" placeholder="YYYY-MM-DD" />
+                <span class="date-step-row hd-flat">
+                  <button id="datePrevBtn" class="date-step-btn hd-prev" type="button" aria-label="Back day">&lsaquo;</button>
+                  <button id="dateNextBtn" class="date-step-btn hd-next" type="button" aria-label="Forward day">&rsaquo;</button>
+                  <button id="dateTodayBtn" class="date-step-btn hd-today" type="button">Today</button>
                 </span>
               </label>
             </div>
-            <div class="topbar-actions">
-              <span id="dashboardSummary" class="dashboard-summary">Loading games</span>
+            <div class="topbar-actions hd-flat">
+              <span id="dashboardSummary" class="dashboard-summary hd-note">Loading games</span>
               <button id="overlayDockToggleBtn" class="toolbar-btn dashboard-hidden" type="button">Scoreboard: Right</button>
-              <button id="scoreboardColumnsBtn" class="toolbar-btn help-btn site-options-btn" type="button" aria-label="Open options and help" title="Options and help">&#9881;</button>
-              <button id="globalPlayerSearchBtn" class="toolbar-btn player-search-btn" type="button" aria-label="Search players" title="Search players">&#128269;</button>
-              <div id="gameVisibilityControl" class="game-visibility-control" hidden>
-                <button id="gameVisibilityBtn" class="toolbar-btn game-visibility-btn" type="button" aria-label="Hide games by status" aria-expanded="false">Hide</button>
+              <button id="scoreboardColumnsBtn" class="toolbar-btn help-btn site-options-btn hd-options" type="button" aria-label="Open options and help" title="Options and help">&#9881;</button>
+              <button id="globalPlayerSearchBtn" class="toolbar-btn player-search-btn hd-search" type="button" aria-label="Search players" title="Search players"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button>
+              <div id="gameVisibilityControl" class="game-visibility-control hd-second-wrap" hidden>
+                <button id="gameVisibilityBtn" class="toolbar-btn game-visibility-btn hd-second" type="button" aria-label="Hide games by status" aria-expanded="false">Hide</button>
                 <div id="gameVisibilityMenu" class="game-visibility-menu" role="menu" hidden>
                   <button type="button" role="menuitemcheckbox" data-hide-game-state="past"><span class="visibility-dot"></span>Past games</button>
                   <button type="button" role="menuitemcheckbox" data-hide-game-state="ongoing"><span class="visibility-dot"></span>Ongoing games</button>
                   <button type="button" role="menuitemcheckbox" data-hide-game-state="future"><span class="visibility-dot"></span>Future games</button>
                 </div>
               </div>
-              <button id="clearPendingPicksBtn" class="toolbar-btn clear-picks-btn" type="button" aria-label="Clear selected bet teams" title="Clear selected bet teams">Clear Picks</button>
-              <div class="dashboard-page-tabs" role="tablist" aria-label="Dashboard pages">
+              <button id="clearPendingPicksBtn" class="toolbar-btn clear-picks-btn hd-clear" type="button" aria-label="Clear selected bet teams" title="Clear selected bet teams">Clear picks</button>
+              <nav class="gc-league-switch hd-leagues" aria-label="Switch league"><span class="is-current" aria-current="page"><b>MLB</b></span><a href="../nfl/database.html" title="Open NFL Game Center"><b>NFL</b></a><a href="../nhl/index.html" title="Open NHL Game Center"><b>NHL</b></a><a href="../nba/index.html" title="Open NBA Game Center"><b>NBA</b></a></nav>
+              <a class="toolbar-btn hd-lab" href="hr-projections.html" title="Historical home-run projections using prior-day statistics">HR Lab</a>
+              <div class="dashboard-page-tabs hd-tabs" role="tablist" aria-label="Dashboard pages">
                 <button type="button" data-page-nav="scoreboard" aria-selected="true">Scoreboard</button>
                 <button type="button" data-page-nav="leaders" aria-selected="false">Leaders</button>
                 <button type="button" data-page-nav="teamStats" aria-selected="false">Team Stats</button>
                 <button type="button" data-page-nav="hrLeaderboard" aria-selected="false">Playoff Picture</button>
               </div>
             </div>
-            <nav class="dashboard-page-tabs mobile-page-tabs" role="tablist" aria-label="Mobile pages">
+            <nav class="dashboard-page-tabs mobile-page-tabs hd-off" role="tablist" aria-label="Mobile pages">
               <button type="button" data-page-nav="scoreboard" aria-selected="true">Scoreboard</button>
               <button type="button" data-page-nav="leaders" aria-selected="false">League Leaders</button>
               <button type="button" data-page-nav="teamStats" aria-selected="false">Team Stats</button>
               <button type="button" data-page-nav="hrLeaderboard" aria-selected="false">Playoff Picture</button>
             </nav>
-            <div id="leadersToolbar" class="leaders-toolbar" hidden>
+            <div id="leadersToolbar" class="leaders-toolbar hd-bar" hidden>
               <label class="leaders-filter">
                 <span>Team</span>
                 <select id="leadersTeamSelect">
@@ -742,6 +751,7 @@
                 <button type="button" class="player-stat-tab active" data-player-stat-tab="stats" aria-selected="true">Stats</button>
                 <button type="button" class="player-stat-tab" data-player-stat-tab="outcomes" aria-selected="false">Outcomes</button>
                 <button type="button" class="player-stat-tab" data-player-stat-tab="contract" aria-selected="false">Contract</button>
+                <button type="button" class="player-stat-tab" data-player-stat-tab="postseason" aria-selected="false" title="Postseason stats: this October by round, game log, and career">Playoffs</button>
                 </div>
                 <button id="playerStatCloseBtn" class="player-stat-close" type="button" aria-label="Close player card">x</button>
               </header>
@@ -760,6 +770,7 @@
               <div id="playerStatHeatmap" class="player-stat-heatmap" hidden></div>
               <div id="playerStatOutcomes" class="player-stat-outcomes" hidden></div>
               <div id="playerStatContract" class="player-stat-contract" hidden></div>
+              <div id="playerStatPostseason" class="player-stat-postseason" hidden></div>
               <footer class="player-stat-footer">Click player rows for stats</footer>
             </article>
           </section>
@@ -770,7 +781,7 @@
         <aside id="betDisplay" class="utility-panel retro-panel" data-panel="bet">
           <header class="panel-header">
             <div class="panel-tabs">
-              <button id="playerTrackerTabBtn" class="panel-tab-btn is-active" type="button">PLAYER TRACKER</button>
+              <button id="playerTrackerTabBtn" class="panel-tab-btn is-active" type="button">Player Tracker</button>
               <button id="betInputTabBtn" class="panel-tab-btn" type="button" hidden>BET INPUT</button>
               <button id="betLogTabBtn" class="panel-tab-btn" type="button" hidden>BET LOG</button>
             </div>
@@ -857,7 +868,7 @@
 
         <aside id="hrDisplay" class="utility-panel retro-panel" data-panel="hr">
           <header class="panel-header">
-            <strong>HOME RUN FEED</strong>
+            <strong>Home Run Feed</strong>
             <div class="panel-header-actions">
               <button class="hint panel-sort-toggle rail-swap-btn" type="button" data-rail-swap aria-label="Swap player tracker and home run feed order">SWAP</button>
               <button id="hrCollapseBtn" class="hint panel-sort-toggle" type="button" aria-pressed="false">compact</button>
@@ -922,8 +933,8 @@
               <span class="score-mini-count score-mini-outs">O <strong>0</strong></span>
               <div class="score-mini-context">
                 <span class="score-mini-over-under" aria-label="Pregame total lean" hidden>
-                  <button type="button" class="score-mini-ou-btn score-mini-ou-under" data-over-under-side="under" aria-label="Mark under">â†“</button>
-                  <button type="button" class="score-mini-ou-btn score-mini-ou-over" data-over-under-side="over" aria-label="Mark over">â†‘</button>
+                  <button type="button" class="score-mini-ou-btn score-mini-ou-under" data-over-under-side="under" aria-label="Mark under">↓</button>
+                  <button type="button" class="score-mini-ou-btn score-mini-ou-over" data-over-under-side="over" aria-label="Mark over">↑</button>
                 </span>
                 <span class="score-mini-inning"></span>
                 <span class="score-mini-last-play"></span>
@@ -958,12 +969,14 @@
         ]
       };
     </script>
-    <script src="owentools-sync.js?v=20260721durableSession1"></script>
-    <script src="rotowire-default-lineups.js?v=20260825rotowire"></script>
+    <script src="owentools-sync.js?v=20261222a"></script>
+    <script src="rotowire-default-lineups.js?v=20260925rotowire"></script>
     <script src="mlb-contracts-data.js?v=20260708liveSearchFix1"></script>
     <script>window.MLB_DASHBOARD_BUILD_ID="20260711-tooltip-cleanup2";</script>
     <script src="data/savant/savant_aggregates_2026.js?v=20260818armAngle1"></script>
-    <script src="live-dashboard-prototype.js?v=20260826teamAdornment1"></script>
+    <script src="postseason.js?v=20261016postseason1"></script>
+    <script src="live-dashboard-prototype.js?v=20261230d"></script>
+  <script src="../shared/ot-corner.js?v=9" defer></script>
   </body>
 </html>
 

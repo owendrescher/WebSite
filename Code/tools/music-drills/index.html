@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script src="../../shared/ot-load.js?v=6"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Music Drills</title>
+<link rel="icon" type="image/svg+xml" href="../../shared/icons/music-drills.svg?v=a0b507">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261228">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Music Drills</h1>
+    <nav id="modes" aria-label="Drill"></nav>
+  </header>
+  <section class="stage">
+    <div class="ask">
+      <button id="listen" type="button"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M13 8v24l20-12z"/></svg><span>Start</span></button>
+      <svg id="staff" viewBox="0 0 260 150" hidden role="img" aria-label="A note on a staff"></svg>
+      <p id="say" role="status"></p>
+      <div class="score"><div><b id="right">0</b><span>of <i id="asked">0</i></span></div><div><b id="streak">0</b><span>in a row</span></div><div><b id="best">0</b><span>best</span></div></div>
+    </div>
+    <div id="keys" class="keys" aria-label="Piano keys"></div>
+    <div id="choices" class="choices" hidden></div>
+  </section>
+  <section class="options">
+    <div><h2>Include</h2><div id="include"></div></div>
+    <div><h2>Sound</h2><div id="sound"></div><label>Volume <input id="volume" type="range" min="5" max="100" value="60"></label></div>
+    <div><h2>What you miss</h2><div id="misses"></div></div>
+  </section>
+</main>
+<script src="app.js?v=20261228"></script>
+<script src="../../shared/ot-corner.js?v=9" defer></script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script src="../../shared/ot-load.js?v=6"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Pingpong 3D</title>
+<link rel="icon" type="image/svg+xml" href="../../shared/icons/pingpong.svg?v=49ed0d">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261228">
+</head>
+<body>
+<canvas id="game" aria-label="Table tennis table"></canvas>
+<div class="board" aria-live="polite">
+  <span id="you-serve">You</span><b id="you">0</b><b id="them">0</b><span id="them-serve">Them</span>
+</div>
+<p id="message" role="status"></p>
+<div class="face" title="Your paddle's angle"><svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="46"/><path d="M-46 0H46M0-46V46"/><g id="needle"><circle r="9"/></g></svg><span id="shot"></span></div>
+<div class="set">
+  <div id="levels"><button type="button" data-level="0">Easy</button><button type="button" data-level="1">Club</button><button type="button" data-level="2">Pro</button></div>
+  <button id="help-open" type="button">How to play</button>
+  <button id="restart" type="button">New match</button>
+</div>
+<dialog id="help">
+  <h1>Pingpong 3D</h1>
+  <p>Get the paddle behind the ball and it hits. Where the ball goes depends on how the paddle is moving and which way it faces.</p>
+  <dl>
+    <dt>Move</dt><dd>Mouse, or one finger</dd>
+    <dt>Aim and spin</dt><dd>Swipe left or right as you hit</dd>
+    <dt>Hit harder</dt><dd>Swipe up the screen. Too hard goes long</dd>
+    <dt>Turn the paddle</dt><dd>Scroll, two fingers, or A and D. W and S tilt it</dd>
+    <dt>Face it straight again</dt><dd>Double-click, or X</dd>
+  </dl>
+  <p>First to 11, two clear. Serve changes every two points.</p>
+  <form method="dialog"><button>Play</button></form>
+</dialog>
+<script src="../../shared/vendor/three.min.js"></script>
+<script src="app.js?v=20261228"></script>
+<script src="../../shared/ot-corner.js?v=9" defer></script>
+</body>
+</html>

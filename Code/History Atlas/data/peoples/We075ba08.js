@@ -1,0 +1,1 @@
+(window.ATLAS_H||={})["We075ba08"]={"s":["Kotoko people"],"c":[["History",1500,1500,"They founded the Kotoko kingdom in c. 1500 CE, and are considered to be descendants of the Sao civilization.",[["P7252436 Kotoko lost wax Donkey, Chad (7648537652).jpg","Kotoko brass donkey with rider"]],["Kotoko kingdom","Sao civilization"],0]],"e":[],"k":[],"g":[],"cap":[],"pop":[]};

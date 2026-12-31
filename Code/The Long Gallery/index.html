@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script src="../shared/ot-load.js?v=6"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Long Gallery</title>
+<meta name="description" content="A museum you walk through sideways: a new artist every day, and every movement from the first marks to now.">
+<link rel="icon" type="image/svg+xml" href="../shared/icons/long-gallery.svg?v=6da205">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://thumb.wikimedia.org">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Bodoni+Moda:opsz,wght@6..96,400..600&family=Marcellus&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="gallery.css">
+</head>
+<body>
+<div class="scene" aria-hidden="true"><i class="cornice"></i><i class="rail"></i><i class="skirting"></i><i class="floor"></i></div>
+
+<div id="veil" class="scene" hidden aria-hidden="true"><i class="cornice"></i><i class="rail"></i><i class="skirting"></i><i class="floor"></i></div>
+
+<header>
+  <a class="site" href="#">The Long Gallery</a>
+  <div class="rooms" role="navigation" aria-label="Museum">
+    <a href="#today" data-room="today">Today<span>’s artist</span></a>
+    <a href="#artists" id="random">Random<span> artist</span></a>
+    <a href="#movements" data-room="movements">Movements</a>
+    <a href="#artists" data-room="artists">Artists</a>
+  </div>
+  <button id="reset" title="Put every room back to the start of the day" aria-label="Reset: put every room back to the start of the day"><b>Reset</b></button>
+</header>
+
+<main id="track" tabindex="0" aria-label="Gallery wall. Use the left and right arrow keys to walk along it.">
+  <p class="notice">Opening the gallery…</p>
+</main>
+
+<nav id="steps" aria-label="Along the wall">
+  <button id="list" title="Let this artist go and return to the full list" hidden><b>All artists</b></button>
+  <button id="prev" aria-label="Step left"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div id="plan"></div>
+  <select id="jump" aria-label="Go to a movement" hidden></select>
+  <span id="count"></span>
+  <button id="next" aria-label="Step right"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+</nav>
+
+<dialog id="close" aria-labelledby="closeTitle">
+  <div id="stage"><img id="big" alt="" draggable="false"></div>
+  <div class="tools">
+    <button id="zoomOut" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <button id="zoomIn" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+    <button id="toggleLabel" class="text" aria-expanded="true" aria-controls="closeLabel">Hide label</button>
+    <button id="shut" aria-label="Step back"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div id="closeLabel"></div>
+</dialog>
+
+<dialog id="past" aria-labelledby="pastTitle">
+  <div class="pastHead"><h2 id="pastTitle">Past artists</h2><button id="shutPast" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="pastList"></div>
+</dialog>
+
+<noscript><p class="notice">This gallery needs JavaScript to hang the pictures.</p></noscript>
+<script src="data/index.js"></script>
+<script src="cards.js"></script>
+<script src="gallery.js"></script>
+<script src="../shared/ot-corner.js?v=9" defer></script>
+</body>
+</html>

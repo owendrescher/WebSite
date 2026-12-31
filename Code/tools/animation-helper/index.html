@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <script src="../../shared/ot-load.js?v=6"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Animation Helper</title>
+  <link rel="icon" type="image/svg+xml" href="../../shared/icons/animation.svg?v=95495e">
+  <link rel="stylesheet" href="styles.css?v=20261223">
+  <style>
+  </style>
+</head>
+<body>
+  <dialog id="projectStartDialog" class="project-start-dialog">
+    <form method="dialog" class="project-start-form">
+      <div class="project-start-head">
+        
+        <h2>Open Project</h2>
+      </div>
+      <div class="project-start-actions">
+        <button id="continueProjectChoice" class="action-btn action-btn--primary" type="button">Continue Project</button>
+        <button id="newProjectChoice" class="action-btn" type="button">Start New</button>
+      </div>
+      <div id="projectChoices" class="project-choice-list" aria-label="Saved projects"></div>
+      <section id="newProjectOptions" class="project-start-options" hidden>
+        <label class="stacked-field" for="startProjectName">
+          Name
+          <input id="startProjectName" type="text" maxlength="80" value="Untitled Project">
+        </label>
+        <label class="stacked-field" for="startCanvasWidth">
+          Width
+          <input id="startCanvasWidth" type="number" min="64" max="4096" value="960">
+        </label>
+        <label class="stacked-field" for="startCanvasHeight">
+          Height
+          <input id="startCanvasHeight" type="number" min="64" max="4096" value="540">
+        </label>
+        <label class="stacked-field" for="startCanvasBackground">
+          Background
+          <select id="startCanvasBackground">
+            <option value="transparent">Transparent</option>
+            <option value="white">White</option>
+          </select>
+        </label>
+        <button id="createProjectChoice" class="action-btn action-btn--primary" type="button">Create</button>
+      </section>
+    </form>
+  </dialog>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-inline">
+        <span class="brand-mini">Animation Helper</span>
+        <h1>Layer Studio</h1>
+        <span id="toolSummary" class="current-tool-pill">Move</span>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="newProjectBtn" class="action-btn" title="New project">New</button>
+        <button id="openImageBtn" class="action-btn" title="Import image">Import</button>
+        <button id="saveImageBtn" class="action-btn action-btn--primary" title="Export PNG">Export</button>
+        <input id="fileInput" type="file" accept="image/*" hidden>
+      </div>
+    </header>
+
+    <section class="ribbon">
+      <div class="toolbar-strip toolbar-strip--tools" id="toolGrid" aria-label="Tools">
+        <button class="tool-btn is-active" data-tool="move" title="Move" aria-label="Move"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg></button>
+        <button class="tool-btn" data-tool="hand" title="Pan view" aria-label="Pan view"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V6a1.5 1.5 0 0 1 3 0v5M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v8c0 4-2 7-6 7-3 0-4.500-1.500-6-4l-1.800-3.200a1.500 1.500 0 0 1 2.600-1.500L8 14"/></svg></button>
+        <button class="tool-btn" data-tool="select" title="Rectangular selection" aria-label="Rectangular selection"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke-dasharray="3 3" d="M4 5h16v14H4z"/></svg></button>
+        <button class="tool-btn" data-tool="pencil" title="Pencil" aria-label="Pencil"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19l-4 1zM14 7l3 3"/></svg></button>
+        <button class="tool-btn" data-tool="brush" title="Brush" aria-label="Brush"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4L10.500 13.500M8 14c-2 0-3 1.500-3 3.500 0 1.500-1 2.500-2 2.500 3 1 8 .5 8-3 0-1.700-1.300-3-3-3z"/></svg></button>
+        <button class="tool-btn" data-tool="blur" title="Blur tool" aria-label="Blur tool"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.500c3.500 4.500 6 7.500 6 10.500a6 6 0 0 1-12 0c0-3 2.500-6 6-10.500z"/></svg></button>
+        <button class="tool-btn" data-tool="gradient" title="Gradient" aria-label="Gradient"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4z"/><path fill="currentColor" stroke="none" d="M4 5h5v14H4z"/><path d="M12 5v14M15 5v14" stroke-width="1.200"/></svg></button>
+        <button class="tool-btn" data-tool="eraser" title="Eraser" aria-label="Eraser"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20l-4.500-4.500a1.500 1.500 0 0 1 0-2L13 4l7 7-9 9H8zM8.500 8.500l7 7M11 20h9"/></svg></button>
+        <button class="tool-btn" data-tool="fill" title="Fill" aria-label="Fill"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l7-7 7 7-7 7zM9 3l3 2M20 15c1 1.500 1.500 2.300 1.500 3a1.500 1.500 0 0 1-3 0c0-.7.5-1.500 1.500-3z"/></svg></button>
+        <button class="tool-btn" data-tool="eyedropper" title="Picker" aria-label="Picker"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 7l4 4M5 19l1-4 8-8 3 3-8 8-4 1zM14 6l2-2a2 2 0 0 1 4 4l-2 2"/></svg></button>
+        <button class="tool-btn" data-tool="line" title="Line" aria-label="Line"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19L19 5"/></svg></button>
+        <button class="tool-btn" data-tool="rectangle" title="Rectangle" aria-label="Rectangle"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4z"/></svg></button>
+        <button class="tool-btn" data-tool="ellipse" title="Ellipse" aria-label="Ellipse"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="6"/></svg></button>
+        <button class="tool-btn" data-tool="text" title="Text" aria-label="Text"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7V5h14v2M12 5v14M9 19h6"/></svg></button>
+      </div>
+
+      <div class="toolbar-strip toolbar-strip--quick" aria-label="Quick actions">
+        <button id="undoBtn" class="action-btn icon-btn" title="Undo" aria-label="Undo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3"/></svg></button>
+        <button id="redoBtn" class="action-btn icon-btn" title="Redo" aria-label="Redo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 5l4 4-4 4M20 9H10a5 5 0 0 0 0 10h3"/></svg></button>
+        <button id="clearLayerBtn" class="action-btn icon-btn" title="Clear active layer" aria-label="Clear active layer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/></svg></button>
+        <button id="smartCutoutBtn" class="action-btn icon-btn action-btn--primary" title="Cut out subject on active layer" aria-label="Cut out subject"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l12 9M8 16L20 7M6 9a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM6 20a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z"/></svg></button>
+      </div>
+
+      <div class="toolbar-strip toolbar-strip--colors" aria-label="Main colors">
+        <button id="primaryColorChip" class="color-chip color-chip--main" aria-label="Primary color"></button>
+        <button id="secondaryColorChip" class="color-chip color-chip--main" aria-label="Secondary color"></button>
+        <button id="swapColorsBtn" class="action-btn icon-btn" title="Swap colors" aria-label="Swap colors"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg></button>
+        <input id="primaryColorInput" type="color" value="#111111" hidden>
+        <input id="secondaryColorInput" type="color" value="#ffffff" hidden>
+      </div>
+
+      <div class="toolbar-strip toolbar-strip--menus" aria-label="Menus">
+        <details class="menu-pop">
+          <summary>Brush</summary>
+          <div class="menu-content">
+            <label class="stacked-field" for="sizeRange">
+              Size
+              <input id="sizeRange" type="range" min="1" max="96" value="8">
+            </label>
+            <label class="stacked-field" for="sizeNumber">
+              PX
+              <input id="sizeNumber" type="number" min="1" max="96" value="8">
+            </label>
+            <label class="stacked-field" for="textSizeInput">
+              Text
+              <input id="textSizeInput" type="number" min="8" max="144" value="30">
+            </label>
+          </div>
+        </details>
+
+        <details class="menu-pop menu-pop--wide">
+          <summary>Tool Options</summary>
+          <div class="menu-content tool-options-grid">
+            <label class="stacked-field" for="brushOpacityRange">
+              Opacity
+              <input id="brushOpacityRange" type="range" min="5" max="100" value="100">
+            </label>
+            <label class="stacked-field" for="brushHardnessRange">
+              Hardness
+              <input id="brushHardnessRange" type="range" min="10" max="100" value="90">
+            </label>
+            <label class="stacked-field" for="strokeCapSelect">
+              Stroke Cap
+              <select id="strokeCapSelect">
+                <option value="round">Round</option>
+                <option value="square">Square</option>
+                <option value="butt">Flat</option>
+              </select>
+            </label>
+            <label class="stacked-field" for="lineDashSelect">
+              Line Style
+              <select id="lineDashSelect">
+                <option value="solid">Solid</option>
+                <option value="dash">Dash</option>
+                <option value="dot">Dot</option>
+              </select>
+            </label>
+            <label class="stacked-field" for="fillToleranceRange">
+              Fill Tolerance
+              <input id="fillToleranceRange" type="range" min="0" max="80" value="0">
+            </label>
+            <label class="stacked-field" for="blurStrengthRange">
+              Blur Strength
+              <input id="blurStrengthRange" type="range" min="1" max="18" value="5">
+            </label>
+            <label class="stacked-field" for="gradientTypeSelect">
+              Gradient
+              <select id="gradientTypeSelect">
+                <option value="linear">Linear</option>
+                <option value="radial">Radial</option>
+              </select>
+            </label>
+            <label class="stacked-field" for="textFontSelect">
+              Text Font
+              <select id="textFontSelect">
+                <option value="Aptos, Trebuchet MS, sans-serif">Aptos</option>
+                <option value="Georgia, serif">Georgia</option>
+                <option value="Impact, sans-serif">Impact</option>
+                <option value="Consolas, monospace">Consolas</option>
+              </select>
+            </label>
+            <label class="stacked-field" for="panSpeedRange">
+              Pan Speed
+              <input id="panSpeedRange" type="range" min="50" max="200" value="100">
+            </label>
+            <label class="stacked-field" for="pickerSampleRange">
+              Picker Sample
+              <input id="pickerSampleRange" type="range" min="1" max="9" step="2" value="1">
+            </label>
+            <label class="stacked-field option-check" for="constrainShapeToggle">
+              <input id="constrainShapeToggle" type="checkbox">
+              Constrain shapes
+            </label>
+            <label class="stacked-field option-check" for="moveWrapToggle">
+              <input id="moveWrapToggle" type="checkbox">
+              Wrap moved pixels
+            </label>
+          </div>
+        </details>
+
+        <details class="menu-pop">
+          <summary>Shape</summary>
+          <div class="menu-content">
+            <label class="stacked-field" for="shapeModeSelect">
+              Mode
+              <select id="shapeModeSelect">
+                <option value="stroke">Outline</option>
+                <option value="fill">Fill</option>
+                <option value="both">Both</option>
+              </select>
+            </label>
+          </div>
+        </details>
+
+        <details class="menu-pop">
+          <summary>Cutout</summary>
+          <div class="menu-content">
+            <label class="stacked-field" for="cutoutModeSelect">
+              Mode
+              <select id="cutoutModeSelect">
+                <option value="remove">Remove</option>
+                <option value="add">Add</option>
+              </select>
+            </label>
+            <button id="applySelectionCutoutBtn" class="action-btn">Apply Selection</button>
+            <button id="deselectSelectionBtn" class="action-btn">Deselect</button>
+            <p class="menu-note">Brush adds. Eraser removes. Smart cutout follows the current mode.</p>
+          </div>
+        </details>
+
+        <details class="menu-pop">
+          <summary>Adjust</summary>
+          <div class="menu-content">
+            <div class="adjustment-grid">
+              <button class="action-btn adjust-btn" data-adjust="grayscale">Gray</button>
+              <button class="action-btn adjust-btn" data-adjust="invert">Invert</button>
+              <button class="action-btn adjust-btn" data-adjust="sepia">Sepia</button>
+              <button class="action-btn adjust-btn" data-adjust="blur">Blur</button>
+              <button class="action-btn adjust-btn" data-adjust="sharpen">Sharp</button>
+            </div>
+
+            <label class="stacked-field" for="brightnessRange">
+              Bright
+              <input id="brightnessRange" type="range" min="25" max="200" value="100">
+            </label>
+            <label class="stacked-field" for="contrastRange">
+              Contrast
+              <input id="contrastRange" type="range" min="25" max="200" value="100">
+            </label>
+            <button id="applyToneBtn" class="action-btn">Apply Tone</button>
+          </div>
+        </details>
+
+        <details class="menu-pop">
+          <summary>Canvas</summary>
+          <div class="menu-content">
+            <label class="stacked-field" for="canvasWidthInput">
+              W
+              <input id="canvasWidthInput" type="number" min="64" max="4096" value="960">
+            </label>
+            <label class="stacked-field" for="canvasHeightInput">
+              H
+              <input id="canvasHeightInput" type="number" min="64" max="4096" value="540">
+            </label>
+            <button id="resizeCanvasBtn" class="action-btn">Resize</button>
+          </div>
+        </details>
+
+        <details class="menu-pop">
+          <summary>View</summary>
+          <div class="menu-content">
+            <label class="stacked-field" for="zoomRange">
+              Zoom
+              <input id="zoomRange" type="range" min="25" max="400" step="25" value="100">
+            </label>
+            <div class="zoom-readout" id="zoomReadout">100%</div>
+          </div>
+        </details>
+      </div>
+
+      <div class="smart-status-chip" id="smartCutoutStatus">Model idle.</div>
+    </section>
+
+    <div id="colorPopover" class="color-popover" hidden>
+      <div class="color-popover__head">
+        <span id="colorPopoverTitle">Primary Color</span>
+        <button id="closeColorPopoverBtn" class="action-btn icon-btn" type="button" aria-label="Close color picker">✕</button>
+      </div>
+      <div id="colorField" class="color-field">
+        <div id="colorFieldHandle" class="color-field__handle"></div>
+      </div>
+      <label class="stacked-field" for="hueRange">
+        Hue
+        <input id="hueRange" type="range" min="0" max="360" value="0">
+      </label>
+      <label class="stacked-field" for="brightnessSlider">
+        Brightness
+        <input id="brightnessSlider" type="range" min="0" max="100" value="100">
+      </label>
+      <label class="stacked-field" for="colorHexInput">
+        Hex
+        <input id="colorHexInput" type="text" value="#111111" spellcheck="false">
+      </label>
+      <div id="palette" class="palette" aria-label="Color palette"></div>
+    </div>
+
+    <main class="workspace">
+      <section class="canvas-stage">
+        <div class="canvas-scroll">
+          <div id="canvasWrapper" class="canvas-wrapper">
+            <div id="layerCanvasStack" class="layer-canvas-stack" aria-label="Layer stack"></div>
+            <canvas id="previewCanvas" width="960" height="540"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <aside class="layers-panel">
+        <section class="panel panel--layers">
+          <div class="layers-panel-top">
+            <p class="panel-title">Layers</p>
+            <span id="layerCountTag" class="panel-tag">0 Layers</span>
+          </div>
+
+          <div class="layer-actions">
+            <button id="addLayerBtn" class="action-btn icon-btn" title="Add layer" aria-label="Add layer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+            <button id="duplicateLayerBtn" class="action-btn icon-btn" title="Duplicate layer" aria-label="Duplicate layer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8h12v12H8zM4 16V4h12"/></svg></button>
+            <button id="deleteLayerBtn" class="action-btn icon-btn" title="Delete layer" aria-label="Delete layer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5"/></svg></button>
+            <button id="mergeDownBtn" class="action-btn icon-btn" title="Merge down" aria-label="Merge down"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20L15 9M17 3v4M15 5h4M20 11v3M18.5 12.500h3M9 4v2M8 5h2"/></svg></button>
+            <button id="moveLayerUpBtn" class="action-btn icon-btn" title="Move layer up" aria-label="Move layer up"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+            <button id="moveLayerDownBtn" class="action-btn icon-btn" title="Move layer down" aria-label="Move layer down"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+          </div>
+
+          <label class="stacked-field" for="layerOpacityRange">
+            Opacity
+            <input id="layerOpacityRange" type="range" min="0" max="100" value="100">
+          </label>
+
+          <label class="stacked-field" for="blendModeSelect">
+            Blend
+            <select id="blendModeSelect">
+              <option value="source-over">Normal</option>
+              <option value="multiply">Multiply</option>
+              <option value="screen">Screen</option>
+              <option value="overlay">Overlay</option>
+              <option value="darken">Darken</option>
+              <option value="lighten">Lighten</option>
+            </select>
+          </label>
+
+          <div id="layersList" class="layers-list" aria-label="Layers list"></div>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="statusbar">
+      <span id="statusTool">Tool: Move</span>
+      <span id="statusCoords">Coords: --, --</span>
+      <span id="statusSize">Brush: 8 px</span>
+      <span id="statusCanvas">Canvas: 960 x 540</span>
+      <span id="statusLayer">Layer: --</span>
+    </footer>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-core@4.22.0/dist/tf-core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-converter@4.22.0/dist/tf-converter.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-backend-webgl@4.22.0/dist/tf-backend-webgl.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/body-pix@2.2.1/dist/body-pix.min.js"></script>
+  <script src="../../shared/supabase-config.js?v=20260510f"></script>
+  <script>
+    window.OWENTOOLS_SYNC = {
+      toolId: "animation-helper",
+      label: "Animation Helper project",
+      include: ["animation-helper-project:", "animation-helper-autosave"]
+    };
+  </script>
+  <script src="../../shared/owentools-sync.js?v=20261222a"></script>
+  <script src="app.js?v=20261223"></script>
+<script src="../../shared/ot-corner.js?v=9" defer></script>
+</body>
+</html>

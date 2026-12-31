@@ -1,0 +1,1 @@
+(window.ATLAS_H||={})["Q1164281"]={"s":["Mamertines"],"c":[],"e":[[-280,0,0,0,"In 280 BC, the Syracusans appealed to King Pyrrhus of Epirus for help against the Mamertines.",["Pyrrhus of Epirus"],0,3]],"k":[],"g":[],"cap":[],"pop":[]};

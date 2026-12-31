@@ -1,0 +1,1 @@
+(window.ATLAS_H||={})["Q2062030"]={"s":["Southern Nigeria Protectorate"],"c":[],"e":[[1914,0,0,0,"In 1914, Southern Nigeria was joined with Northern Nigeria Protectorate to form the single colony of Nigeria.",["Northern Nigeria Protectorate","Colony"],0,1]],"k":[],"g":[["constitutional monarchy",null,null]],"cap":[["Lagos",null,null]],"pop":[]};

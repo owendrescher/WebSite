@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <script src="../../shared/ot-load.js?v=6"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Owen Drescher</title>
+    <meta name="description" content="Software by Owen Drescher." />
+    <link rel="icon" type="image/svg+xml" href="../../shared/icons/portfolio.svg?v=51a39d">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Schibsted+Grotesk:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css?v=20261223d" />
+  </head>
+  <body class="home">
+    <header class="top">
+      <a class="me" href="index.html" aria-current="page">Owen Drescher</a>
+      <nav aria-label="Portfolio">
+        <a href="#work">Work</a>
+        <a href="about.html">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <h1>Owen Drescher</h1>
+        <div class="field" aria-hidden="true"><canvas id="name"></canvas></div>
+        <div class="under">
+          <p class="lead">I studied physics. I build software for sports, music, history and languages.</p>
+          <p class="how">The letters are an Ising model, running live. Point at them to add heat.</p>
+          <div class="control">
+          <label for="heat">Temperature <output id="reading" for="heat">1.20</output></label>
+          <input id="heat" type="range" min="0.6" max="14" step="0.1" value="1.2" />
+          <button id="still" type="button" aria-pressed="false">Hold still</button>
+        </div>
+        </div>
+      </section>
+
+      <section class="show atlas" id="work">
+        <div class="say">
+          <h2><a href="../../history-atlas/">History Atlas</a></h2>
+          <p>A world map you can set to any year from 3400 BCE to today. Click a state or a people and it tells you who they were, what they spoke and what they traded.</p>
+          <p>Old borders are often guesswork, so the atlas lists its sources and says where the lines are approximate.</p>
+          <a class="go" href="../../history-atlas/">Open the atlas</a>
+        </div>
+        <div class="stage">
+          <a class="stack" href="../../history-atlas/#y=1279" aria-label="Open the atlas at the year shown"><img src="plates/atlas/-3000.webp?v=20261223d" data-year="3000 BCE" data-y="-3000" data-note="4 states on the map. The largest is Early Dynastic Egypt." alt="" loading="lazy" width="1200" height="628" /><img src="plates/atlas/-1200.webp?v=20261223d" data-year="1200 BCE" data-y="-1200" data-note="7 states on the map. The largest is the New Kingdom of Egypt." alt="" loading="lazy" width="1200" height="628" /><img src="plates/atlas/-300.webp?v=20261223d" data-year="300 BCE" data-y="-300" data-note="38 states on the map. The largest is the Seleucid Empire." alt="" loading="lazy" width="1200" height="628" /><img src="plates/atlas/117.webp?v=20261223d" data-year="117 CE" data-y="117" data-note="36 states on the map. The largest is the Roman Empire." alt="" loading="lazy" width="1200" height="628" /><img src="plates/atlas/800.webp?v=20261223d" data-year="800 CE" data-y="800" data-note="76 states on the map. The largest is the Abbasid Caliphate." alt="" loading="lazy" width="1200" height="628" /><img src="plates/atlas/1279.webp?v=20261223d" data-year="1279" data-y="1279" data-note="121 states on the map. The largest is the Mongol Empire." alt="" loading="lazy" width="1200" height="628" class=on /><img src="plates/atlas/1500.webp?v=20261223d" data-year="1500" data-y="1500" data-note="130 states on the map. The largest is the Northern Yuan." alt="" loading="lazy" width="1200" height="628" /><img src="plates/atlas/1700.webp?v=20261223d" data-year="1700" data-y="1700" data-note="104 states on the map. The largest is the Tsardom of Russia." alt="" loading="lazy" width="1200" height="628" /><img src="plates/atlas/1914.webp?v=20261223d" data-year="1914" data-y="1914" data-note="177 states on the map. The largest is the Russian Empire." alt="" loading="lazy" width="1200" height="628" /><img src="plates/atlas/1980.webp?v=20261223d" data-year="1980" data-y="1980" data-note="184 states on the map. The largest is the Soviet Union." alt="" loading="lazy" width="1200" height="628" /><b class="year">1279</b></a>
+          <input id="year" type="range" min="0" max="9" step="1" value="5" aria-label="Year" />
+          <p class="note" id="year-note">121 states on the map. The largest is the Mongol Empire.</p>
+        </div>
+      </section>
+
+      <section class="show ball">
+        <a class="pic scores" href="../../mlb/"><img src="plates/mlb.webp?v=20261223d" alt="Fifteen games on the MLB Game Center scoreboard" loading="lazy" width="1400" height="831" /><canvas></canvas></a>
+        <div class="say">
+          <h2><a href="../../mlb/">MLB Game Center</a></h2>
+          <p>A scoreboard for every game, with lineups, Statcast numbers and a feed of each home run as it is hit.</p>
+          <p>Its second screen, HR Lab, ranks every likely starter by the chance of a home run that day. The model only sees stats from before the game, so you can load an old date, make your picks and reveal what happened.</p>
+          <a class="go" href="../../mlb/">Open the scoreboard</a> <a class="go" href="../../mlb/home-runs">Open HR Lab</a>
+        </div>
+        <a class="pic homers" href="../../mlb/home-runs"><img src="plates/homers.webp?v=20261223d" alt="HR Lab's ranked list of hitters" loading="lazy" width="1300" height="659" /><canvas></canvas></a>
+      </section>
+
+      <section class="show score">
+        <h2><a href="../../score-studio/">Score Studio</a></h2>
+        <div class="line"><svg viewBox="62 150 876 126" role="img" aria-label="The first two bars of the Prelude from Bach's first cello suite"><path class="staff" d="M70 190H930M70 200H930M70 210H930M70 220H930M70 230H930M500 190V230M930 190V230"/><path class="beams" d="M156.3 264L176.4 261M156.3 258L176.4 255M176.4 261L196.6 258M176.4 255L196.6 252M196.6 258L216.7 254.9M196.6 252L216.7 248.9M236.8 241L256.9 244M236.8 235L256.9 238M256.9 244L277.1 247M256.9 238L277.1 241M277.1 247L297.2 250M277.1 241L297.2 244M317.3 264L337.4 261M317.3 258L337.4 255M337.4 261L357.6 258M337.4 255L357.6 252M357.6 258L377.7 254.9M357.6 252L377.7 248.9M397.8 241L417.9 244M397.8 235L417.9 238M417.9 244L438.1 247M417.9 238L438.1 241M438.1 247L458.2 250M438.1 241L458.2 244M512.3 264L537 260.3M512.3 258L537 254.3M537 260.3L561.8 256.6M537 254.3L561.8 250.6M561.8 256.6L586.5 252.9M561.8 250.6L586.5 246.9M611.3 235.3L636 239M611.3 229.3L636 233M636 239L660.8 242.7M636 233L660.8 236.7M660.8 242.7L685.5 246.4M660.8 236.7L685.5 240.4M710.3 264L735 260.3M710.3 258L735 254.3M735 260.3L759.8 256.6M735 254.3L759.8 250.6M759.8 256.6L784.5 252.9M759.8 250.6L784.5 246.9M809.3 235.3L834 239M809.3 229.3L834 233M834 239L858.8 242.7M834 233L858.8 236.7M858.8 242.7L883.5 246.4M858.8 236.7L883.5 240.4"/><text x="74" y="224" font-size="45" font-family="Segoe UI Symbol,Apple Symbols,Noto Music,serif">𝄢</text><text x="110" y="205" font-size="19">♯</text><text x="124" y="208" font-size="22" font-weight="700" font-family="Georgia,serif">4</text><text x="124" y="228" font-size="22" font-weight="700" font-family="Georgia,serif">4</text><g data-m="43" data-b=".25"><path class="hit" d="M152 160h20v115h-20z"/><ellipse cx="162" cy="230" rx="6.2" ry="4.2" transform="rotate(-18 162 230)"/><path d="M156.3 230V264"/></g><g data-m="50" data-b=".25"><path class="hit" d="M172.1 160h20v115h-20z"/><ellipse cx="182.1" cy="210" rx="6.2" ry="4.2" transform="rotate(-18 182.1 210)"/><path d="M176.4 210V261"/></g><g data-m="59" data-b=".25"><path class="hit" d="M192.2 160h20v115h-20z"/><ellipse cx="202.2" cy="185" rx="6.2" ry="4.2" transform="rotate(-18 202.2 185)"/><path d="M196.6 185V258"/></g><g data-m="57" data-b=".25"><path class="hit" d="M212.4 160h20v115h-20z"/><ellipse cx="222.4" cy="190" rx="6.2" ry="4.2" transform="rotate(-18 222.4 190)"/><path d="M216.7 190V254.9"/></g><g data-m="59" data-b=".25"><path class="hit" d="M232.5 160h20v115h-20z"/><ellipse cx="242.5" cy="185" rx="6.2" ry="4.2" transform="rotate(-18 242.5 185)"/><path d="M236.8 185V241"/></g><g data-m="50" data-b=".25"><path class="hit" d="M252.6 160h20v115h-20z"/><ellipse cx="262.6" cy="210" rx="6.2" ry="4.2" transform="rotate(-18 262.6 210)"/><path d="M256.9 210V244"/></g><g data-m="59" data-b=".25"><path class="hit" d="M272.8 160h20v115h-20z"/><ellipse cx="282.8" cy="185" rx="6.2" ry="4.2" transform="rotate(-18 282.8 185)"/><path d="M277.1 185V247"/></g><g data-m="50" data-b=".25"><path class="hit" d="M292.9 160h20v115h-20z"/><ellipse cx="302.9" cy="210" rx="6.2" ry="4.2" transform="rotate(-18 302.9 210)"/><path d="M297.2 210V250"/></g><g data-m="43" data-b=".25"><path class="hit" d="M313 160h20v115h-20z"/><ellipse cx="323" cy="230" rx="6.2" ry="4.2" transform="rotate(-18 323 230)"/><path d="M317.3 230V264"/></g><g data-m="50" data-b=".25"><path class="hit" d="M333.1 160h20v115h-20z"/><ellipse cx="343.1" cy="210" rx="6.2" ry="4.2" transform="rotate(-18 343.1 210)"/><path d="M337.4 210V261"/></g><g data-m="59" data-b=".25"><path class="hit" d="M353.2 160h20v115h-20z"/><ellipse cx="363.2" cy="185" rx="6.2" ry="4.2" transform="rotate(-18 363.2 185)"/><path d="M357.6 185V258"/></g><g data-m="57" data-b=".25"><path class="hit" d="M373.4 160h20v115h-20z"/><ellipse cx="383.4" cy="190" rx="6.2" ry="4.2" transform="rotate(-18 383.4 190)"/><path d="M377.7 190V254.9"/></g><g data-m="59" data-b=".25"><path class="hit" d="M393.5 160h20v115h-20z"/><ellipse cx="403.5" cy="185" rx="6.2" ry="4.2" transform="rotate(-18 403.5 185)"/><path d="M397.8 185V241"/></g><g data-m="50" data-b=".25"><path class="hit" d="M413.6 160h20v115h-20z"/><ellipse cx="423.6" cy="210" rx="6.2" ry="4.2" transform="rotate(-18 423.6 210)"/><path d="M417.9 210V244"/></g><g data-m="59" data-b=".25"><path class="hit" d="M433.8 160h20v115h-20z"/><ellipse cx="443.8" cy="185" rx="6.2" ry="4.2" transform="rotate(-18 443.8 185)"/><path d="M438.1 185V247"/></g><g data-m="50" data-b=".25"><path class="hit" d="M453.9 160h20v115h-20z"/><ellipse cx="463.9" cy="210" rx="6.2" ry="4.2" transform="rotate(-18 463.9 210)"/><path d="M458.2 210V250"/></g><g data-m="43" data-b=".25"><path class="hit" d="M508 160h20v115h-20z"/><ellipse cx="518" cy="230" rx="6.2" ry="4.2" transform="rotate(-18 518 230)"/><path d="M512.3 230V264"/></g><g data-m="52" data-b=".25"><path class="hit" d="M532.8 160h20v115h-20z"/><ellipse cx="542.8" cy="205" rx="6.2" ry="4.2" transform="rotate(-18 542.8 205)"/><path d="M537 205V260.3"/></g><g data-m="60" data-b=".25"><path class="hit" d="M557.5 160h20v115h-20z"/><ellipse cx="567.5" cy="180" rx="6.2" ry="4.2" transform="rotate(-18 567.5 180)"/><path d="M561.8 180V256.6M557.5 180H577.5"/></g><g data-m="59" data-b=".25"><path class="hit" d="M582.2 160h20v115h-20z"/><ellipse cx="592.2" cy="185" rx="6.2" ry="4.2" transform="rotate(-18 592.2 185)"/><path d="M586.5 185V252.9"/></g><g data-m="60" data-b=".25"><path class="hit" d="M607 160h20v115h-20z"/><ellipse cx="617" cy="180" rx="6.2" ry="4.2" transform="rotate(-18 617 180)"/><path d="M611.3 180V235.3M607 180H627"/></g><g data-m="52" data-b=".25"><path class="hit" d="M631.8 160h20v115h-20z"/><ellipse cx="641.8" cy="205" rx="6.2" ry="4.2" transform="rotate(-18 641.8 205)"/><path d="M636 205V239"/></g><g data-m="60" data-b=".25"><path class="hit" d="M656.5 160h20v115h-20z"/><ellipse cx="666.5" cy="180" rx="6.2" ry="4.2" transform="rotate(-18 666.5 180)"/><path d="M660.8 180V242.7M656.5 180H676.5"/></g><g data-m="52" data-b=".25"><path class="hit" d="M681.2 160h20v115h-20z"/><ellipse cx="691.2" cy="205" rx="6.2" ry="4.2" transform="rotate(-18 691.2 205)"/><path d="M685.5 205V246.4"/></g><g data-m="43" data-b=".25"><path class="hit" d="M706 160h20v115h-20z"/><ellipse cx="716" cy="230" rx="6.2" ry="4.2" transform="rotate(-18 716 230)"/><path d="M710.3 230V264"/></g><g data-m="52" data-b=".25"><path class="hit" d="M730.8 160h20v115h-20z"/><ellipse cx="740.8" cy="205" rx="6.2" ry="4.2" transform="rotate(-18 740.8 205)"/><path d="M735 205V260.3"/></g><g data-m="60" data-b=".25"><path class="hit" d="M755.5 160h20v115h-20z"/><ellipse cx="765.5" cy="180" rx="6.2" ry="4.2" transform="rotate(-18 765.5 180)"/><path d="M759.8 180V256.6M755.5 180H775.5"/></g><g data-m="59" data-b=".25"><path class="hit" d="M780.2 160h20v115h-20z"/><ellipse cx="790.2" cy="185" rx="6.2" ry="4.2" transform="rotate(-18 790.2 185)"/><path d="M784.5 185V252.9"/></g><g data-m="60" data-b=".25"><path class="hit" d="M805 160h20v115h-20z"/><ellipse cx="815" cy="180" rx="6.2" ry="4.2" transform="rotate(-18 815 180)"/><path d="M809.3 180V235.3M805 180H825"/></g><g data-m="52" data-b=".25"><path class="hit" d="M829.8 160h20v115h-20z"/><ellipse cx="839.8" cy="205" rx="6.2" ry="4.2" transform="rotate(-18 839.8 205)"/><path d="M834 205V239"/></g><g data-m="60" data-b=".25"><path class="hit" d="M854.5 160h20v115h-20z"/><ellipse cx="864.5" cy="180" rx="6.2" ry="4.2" transform="rotate(-18 864.5 180)"/><path d="M858.8 180V242.7M854.5 180H874.5"/></g><g data-m="52" data-b=".25"><path class="hit" d="M879.2 160h20v115h-20z"/><ellipse cx="889.2" cy="205" rx="6.2" ry="4.2" transform="rotate(-18 889.2 205)"/><path d="M883.5 205V246.4"/></g></svg></div>
+        <button id="play" type="button">Play</button>
+        <p>This is the start of Bach's first cello suite, as Score Studio draws it. Press play, or click a note to hear it.</p>
+        <p>Give the studio a scan or a PDF and it reads the page into notes you can move, play back in different sounds and save as MusicXML. The reading is done by Audiveris on your own computer, and I built the editor and player around it.</p>
+        <a class="go" href="../../score-studio/">Open the studio</a>
+      </section>
+
+      <section class="show maths">
+        <div class="say">
+          <h2><a href="../../math-quiz/">Math Quiz</a></h2>
+          <p>44 courses and 339 topics, from arithmetic to algebraic topology. Each topic has a study guide and practice questions, and the graduate courses follow real qualifying exam syllabi.</p>
+          <p class="named" aria-hidden="true">Each symbol opens a course.</p>
+        </div>
+        <div class="symbols">
+            <a href="../../math-quiz/#/c/arithmetic" data-name="Arithmetic" aria-label="Arithmetic"><math><mrow><mo>+</mo><mtext> </mtext><mo>×</mo></mrow></math></a>
+            <a href="../../math-quiz/#/c/fractions" data-name="Fractions and Decimals" aria-label="Fractions and Decimals"><math><mrow><mfrac><mn>3</mn><mn>4</mn></mfrac></mrow></math></a>
+            <a href="../../math-quiz/#/c/ratios" data-name="Ratios and Percents" aria-label="Ratios and Percents"><math><mrow><mi>a</mi><mo>:</mo><mi>b</mi></mrow></math></a>
+            <a href="../../math-quiz/#/c/measurement" data-name="Shapes and Measurement" aria-label="Shapes and Measurement"><math><mrow><mi mathvariant="normal">△</mi></mrow></math></a>
+            <a href="../../math-quiz/#/c/prealgebra" data-name="Pre-Algebra" aria-label="Pre-Algebra"><math><mrow><mi>x</mi></mrow></math></a>
+            <a href="../../math-quiz/#/c/algebra1" data-name="Algebra I" aria-label="Algebra I"><math><mrow><mi>m</mi><mi>x</mi><mo>+</mo><mi>b</mi></mrow></math></a>
+            <a href="../../math-quiz/#/c/geometry" data-name="Geometry" aria-label="Geometry"><math><mrow><mi mathvariant="normal">∠</mi></mrow></math></a>
+            <a href="../../math-quiz/#/c/algebra2" data-name="Algebra II" aria-label="Algebra II"><math><mrow><msup><mi>x</mi><mn>2</mn></msup></mrow></math></a>
+            <a href="../../math-quiz/#/c/trig" data-name="Trigonometry" aria-label="Trigonometry"><math><mrow><mi>sin</mi><mo>⁡</mo><mi>θ</mi></mrow></math></a>
+            <a href="../../math-quiz/#/c/precalc" data-name="Precalculus" aria-label="Precalculus"><math><mrow><mi>f</mi><mo>∘</mo><mi>g</mi></mrow></math></a>
+            <a href="../../math-quiz/#/c/stats" data-name="Intro Statistics" aria-label="Intro Statistics"><math><mrow><mover accent="true"><mi>x</mi><mo>ˉ</mo></mover></mrow></math></a>
+            <a href="../../math-quiz/#/c/calc1" data-name="Calculus I" aria-label="Calculus I"><math><mrow><mfrac><mrow><mi>d</mi><mi>y</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac></mrow></math></a>
+            <a href="../../math-quiz/#/c/calc2" data-name="Calculus II" aria-label="Calculus II"><math><mrow><mo>∫</mo></mrow></math></a>
+            <a href="../../math-quiz/#/c/calc3" data-name="Multivariable Calculus" aria-label="Multivariable Calculus"><math><mrow><mi mathvariant="normal">∇</mi><mi>f</mi></mrow></math></a>
+            <a href="../../math-quiz/#/c/linear" data-name="Linear Algebra" aria-label="Linear Algebra"><math><mrow><mi>A</mi><mi mathvariant="bold">x</mi></mrow></math></a>
+            <a href="../../math-quiz/#/c/diffeq" data-name="Differential Equations" aria-label="Differential Equations"><math><mrow><msup><mi>y</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo>=</mo><mi>f</mi></mrow></math></a>
+            <a href="../../math-quiz/#/c/proofs" data-name="Introduction to Proofs" aria-label="Introduction to Proofs"><math><mrow><mo>∴</mo></mrow></math></a>
+            <a href="../../math-quiz/#/c/discrete" data-name="Discrete Mathematics" aria-label="Discrete Mathematics"><math><mrow><mo fence="true">(</mo><mfrac linethickness="0px"><mi>n</mi><mi>k</mi></mfrac><mo fence="true">)</mo></mrow></math></a>
+            <a href="../../math-quiz/#/c/numtheory" data-name="Number Theory" aria-label="Number Theory"><math><mrow><mi>a</mi><mo>≡</mo><mi>b</mi></mrow></math></a>
+            <a href="../../math-quiz/#/c/probability" data-name="Probability" aria-label="Probability"><math><mrow><mi mathvariant="double-struck">P</mi></mrow></math></a>
+            <a href="../../math-quiz/#/c/mathstats" data-name="Mathematical Statistics" aria-label="Mathematical Statistics"><math><mrow><mover accent="true"><mi>θ</mi><mo>^</mo></mover></mrow></math></a>
+            <a href="../../math-quiz/#/c/analysis" data-name="Real Analysis" aria-label="Real Analysis"><math><mrow><mi>ε</mi><mo separator="true">,</mo><mi>δ</mi></mrow></math></a>
+            <a href="../../math-quiz/#/c/complexvars" data-name="Complex Variables" aria-label="Complex Variables"><math><mrow><msup><mi>e</mi><mrow><mi>i</mi><mi>θ</mi></mrow></msup></mrow></math></a>
+            <a href="../../math-quiz/#/c/abstract" data-name="Abstract Algebra" aria-label="Abstract Algebra"><math><mrow><mi>G</mi><mi mathvariant="normal">/</mi><mi>H</mi></mrow></math></a>
+            <a href="../../math-quiz/#/c/topology" data-name="Topology" aria-label="Topology"><math><mrow><mi mathvariant="script">T</mi></mrow></math></a>
+            <a href="../../math-quiz/#/c/numerical" data-name="Numerical Analysis" aria-label="Numerical Analysis"><math><mrow><msub><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow></math></a>
+            <a href="../../math-quiz/#/c/gradalgebra" data-name="Graduate Algebra" aria-label="Graduate Algebra"><math><mrow><mi mathvariant="normal">G</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi></mrow></math></a>
+            <a href="../../math-quiz/#/c/measure" data-name="Measure and Integration" aria-label="Measure and Integration"><math><mrow><mo>∫</mo><mi>f</mi><mtext> </mtext><mi>d</mi><mi>μ</mi></mrow></math></a>
+            <a href="../../math-quiz/#/c/functional" data-name="Functional Analysis" aria-label="Functional Analysis"><math><mrow><mi mathvariant="script">B</mi><mo stretchy="false">(</mo><mi>H</mi><mo stretchy="false">)</mo></mrow></math></a>
+            <a href="../../math-quiz/#/c/gradcomplex" data-name="Graduate Complex Analysis" aria-label="Graduate Complex Analysis"><math><mrow><mo>∮</mo></mrow></math></a>
+            <a href="../../math-quiz/#/c/algtop" data-name="Algebraic Topology" aria-label="Algebraic Topology"><math><mrow><msub><mi>π</mi><mn>1</mn></msub><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo></mrow></math></a>
+            <a href="../../math-quiz/#/c/manifolds" data-name="Smooth Manifolds" aria-label="Smooth Manifolds"><math><mrow><msub><mi>T</mi><mi>p</mi></msub><mi>M</mi></mrow></math></a>
+            <a href="../../math-quiz/#/c/riemannian" data-name="Riemannian Geometry" aria-label="Riemannian Geometry"><math><mrow><msub><mi>R</mi><mrow><mi>i</mi><mi>j</mi><mi>k</mi><mi>l</mi></mrow></msub></mrow></math></a>
+            <a href="../../math-quiz/#/c/commalg" data-name="Commutative Algebra" aria-label="Commutative Algebra"><math><mrow><msub><mi>R</mi><mi mathvariant="fraktur">p</mi></msub></mrow></math></a>
+            <a href="../../math-quiz/#/c/alggeom" data-name="Algebraic Geometry" aria-label="Algebraic Geometry"><math><mrow><msup><mi mathvariant="double-struck">P</mi><mi>n</mi></msup></mrow></math></a>
+            <a href="../../math-quiz/#/c/reptheory" data-name="Representation Theory" aria-label="Representation Theory"><math><mrow><msub><mi>χ</mi><mi>V</mi></msub></mrow></math></a>
+            <a href="../../math-quiz/#/c/ant" data-name="Algebraic Number Theory" aria-label="Algebraic Number Theory"><math><mrow><msub><mi mathvariant="script">O</mi><mi>K</mi></msub></mrow></math></a>
+            <a href="../../math-quiz/#/c/pde" data-name="Partial Differential Equations" aria-label="Partial Differential Equations"><math><mrow><mi mathvariant="normal">Δ</mi><mi>u</mi></mrow></math></a>
+            <a href="../../math-quiz/#/c/dynamics" data-name="ODEs and Dynamical Systems" aria-label="ODEs and Dynamical Systems"><math><mrow><mover accent="true"><mi>x</mi><mo>˙</mo></mover></mrow></math></a>
+            <a href="../../math-quiz/#/c/gradprob" data-name="Measure-Theoretic Probability" aria-label="Measure-Theoretic Probability"><math><mrow><msub><mi mathvariant="script">F</mi><mi>n</mi></msub></mrow></math></a>
+            <a href="../../math-quiz/#/c/stochastic" data-name="Stochastic Processes" aria-label="Stochastic Processes"><math><mrow><mi>d</mi><msub><mi>B</mi><mi>t</mi></msub></mrow></math></a>
+            <a href="../../math-quiz/#/c/gradnum" data-name="Advanced Numerical Analysis" aria-label="Advanced Numerical Analysis"><math><mrow><mi>κ</mi><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo></mrow></math></a>
+            <a href="../../math-quiz/#/c/logic" data-name="Logic and Set Theory" aria-label="Logic and Set Theory"><math><mrow><mo>⊢</mo></mrow></math></a>
+            <a href="../../math-quiz/#/c/category" data-name="Categories and Homological Algebra" aria-label="Categories and Homological Algebra"><math><mrow><mi mathvariant="normal">E</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">t</mi></mrow></math></a>
+        </div>
+      </section>
+
+      <section class="show gallery">
+        <div class="wall">
+          <a href="../../long-gallery/#artist/Q5586"><img src="plates/art/Q5586.webp?v=20261223d" alt="The Great Wave off Kanagawa" loading="lazy" width="640" height="465" /><span>Hokusai</span></a>
+          <a href="../../long-gallery/#artist/Q41264"><img src="plates/art/Q41264.webp?v=20261223d" alt="Girl with a Pearl Earring" loading="lazy" width="420" height="492" /><span>Johannes Vermeer</span></a>
+          <a href="../../long-gallery/#artist/Q43270"><img src="plates/art/Q43270.webp?v=20261223d" alt="The Hunters in the Snow" loading="lazy" width="640" height="463" /><span>Pieter Bruegel the Elder</span></a>
+          <a href="../../long-gallery/#artist/Q104884"><img src="plates/art/Q104884.webp?v=20261223d" alt="Wanderer above the Sea of Fog" loading="lazy" width="420" height="527" /><span>Caspar David Friedrich</span></a>
+          <a href="../../long-gallery/#artist/Q5582"><img src="plates/art/Q5582.webp?v=20261223d" alt="The Starry Night" loading="lazy" width="560" height="446" /><span>Vincent van Gogh</span></a>
+        </div>
+        <h2><a href="../../long-gallery/">The Long Gallery</a></h2>
+        <p>The history of art as a museum you walk through. 592 artists have a gallery of their own, and another 52 rooms follow the movements from the first cave marks onward.</p>
+        <p>Click a painting to visit its artist, or start at the front door. <a class="go" href="../../long-gallery/">Enter the museum</a></p>
+      </section>
+
+      <section class="show vale">
+        <a class="stack" href="../../waymark-vale/" aria-label="Open Waymark Vale"><img src="plates/vale/6.webp?v=20261223d" data-time="6 am" alt="" loading="lazy" width="1500" height="585" /><img src="plates/vale/9.webp?v=20261223d" data-time="9 am" alt="" loading="lazy" width="1500" height="585" /><img src="plates/vale/13.webp?v=20261223d" data-time="1 pm" alt="" loading="lazy" width="1500" height="585" /><img src="plates/vale/18.webp?v=20261223d" data-time="6 pm" alt="" loading="lazy" width="1500" height="585" /><img src="plates/vale/19.webp?v=20261223d" data-time="7:30 pm" alt="" loading="lazy" width="1500" height="585" class=on /><img src="plates/vale/21.webp?v=20261223d" data-time="9 pm" alt="" loading="lazy" width="1500" height="585" /></a>
+        <div class="clock">
+          <label for="hour">Time in the village <output id="time" for="hour">7:30 pm</output></label>
+          <input id="hour" type="range" min="0" max="5" step="1" value="4" />
+        </div>
+        <h2><a href="../../waymark-vale/">Waymark Vale</a></h2>
+        <p>A fantasy RPG that runs in the browser. You make a character, find companions, and fight in turns under fifth edition tabletop rules, with spells from cantrips to 9th level.</p>
+        <p>The clock runs while you play: the light changes, and the villagers go about their day. <a class="go" href="../../waymark-vale/">Start a character</a></p>
+      </section>
+
+      <section class="also">
+        <h2>Also built</h2>
+        <ul>
+          <li><a href="../../dual-lyrics/"><span class="pic"><img src="plates/lyrics.webp?v=20261223c" alt="" loading="lazy" /><canvas></canvas></span><b>Dual Lyrics</b><span class="line">Picks up whatever Spotify is playing and shows the lyrics and a translation side by side, in time with the song.</span></a></li>
+          <li><a href="../../lexis/"><span class="pic"><img src="plates/lexis.webp?v=20261223c" alt="" loading="lazy" /><canvas></canvas></span><b>Lexis</b><span class="line">Vocabulary, listening and speaking practice in seven languages, in order of how common each word is.</span></a></li>
+          <li><a href="../../hanyu/"><span class="pic"><img src="plates/hanyu.webp?v=20261223c" alt="" loading="lazy" /><canvas></canvas></span><b>Hanyu</b><span class="line">A Mandarin course: tones, characters by stroke order, lessons and spaced review.</span></a></li>
+          <li><a href="../../nfl/"><span class="pic"><img src="plates/nfl.webp?v=20261223c" alt="" loading="lazy" /><canvas></canvas></span><b>NFL Game Center</b><span class="line">The football half of the scoreboard, with rosters and a forecast for each matchup.</span></a></li>
+          <li><a href="../../scripts/"><span class="pic"><img src="plates/scripts.webp?v=20261223c" alt="" loading="lazy" /><canvas></canvas></span><b>Script Learning</b><span class="line">Learn to read and write Arabic, Hangul and Cyrillic one letter at a time.</span></a></li>
+          <li><a href="../../world-map/"><span class="pic"><img src="plates/map.webp?v=20261223c" alt="" loading="lazy" /><canvas></canvas></span><b>World Information Map</b><span class="line">Join any countries together and see their population, GDP and area as one.</span></a></li>
+          <li><a href="../../tasks/"><span class="pic"><img src="plates/tasks.webp?v=20261223c" alt="" loading="lazy" /><canvas></canvas></span><b>Daily Tasks</b><span class="line">A planner for tasks, goals and recaps, with charts of how the weeks have gone.</span></a></li>
+          <li><a href="../../"><span class="pic"><canvas data-critical></canvas></span><b>owentools</b><span class="line">Everything else, on one page.</span></a></li>
+        </ul>
+      </section>
+
+      <section class="contact" id="contact">
+        <div class="sea" aria-hidden="true"><canvas data-critical></canvas></div>
+        <div class="reach">
+          <h2>Contact</h2>
+          <p><a href="mailto:owendrescher@gmail.com">owendrescher<wbr />@gmail.com</a></p>
+          <p><a href="tel:+19784788890">+1 (978) 478-8890</a></p>
+        </div>
+      </section>
+    </main>
+
+    <script src="lattice.js?v=20261223d"></script>
+    <script src="app.js?v=20261223d"></script>
+    <script src="../../shared/ot-corner.js?v=9" defer></script>
+  </body>
+</html>

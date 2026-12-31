@@ -1,0 +1,1 @@
+(window.ATLAS_H||={})["W9765188b"]={"s":["Sumbwa people"],"c":[],"e":[[1987,0,0,0,"In 1987 the Sumbwa population was estimated to be 191,000 Sumbwa is a tribe that has had its own traditions and good practices.",[],0,1]],"k":[],"g":[],"cap":[],"pop":[]};

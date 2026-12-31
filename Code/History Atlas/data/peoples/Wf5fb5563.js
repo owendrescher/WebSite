@@ -1,0 +1,1 @@
+(window.ATLAS_H||={})["Wf5fb5563"]={"s":["Funnelbeaker culture"],"c":[],"e":[[-2650,0,0,0,"By 2650 BCE, the Funnelbeaker culture had been replaced by the Corded Ware culture.",["Corded Ware culture"],0,1]],"k":[],"g":[],"cap":[],"pop":[]};

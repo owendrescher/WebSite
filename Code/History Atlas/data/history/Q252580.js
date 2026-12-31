@@ -1,0 +1,1 @@
+(window.ATLAS_H||={})["Q252580"]={"s":["Duchy of Modena and Reggio"],"c":[["Historical flags and coat of arms",1829,1830,"Following the annexation of the Duchy of Massa and Carrara in 1829, Modena gained access to the sea and adopted new flags in January 1830.",[],["Duchy of Massa and Carrara"],0]],"e":[],"k":[],"g":[],"cap":[["Modena",null,null]],"pop":[]};

@@ -1,0 +1,306 @@
+/*
+ * Game Center: shared chrome for the MLB and NFL dashboards.
+ * Loaded last by both sites so their headers, tabs, buttons, panel heads, empty
+ * states and live indicators read as one product. Site-specific rules are scoped
+ * with body.gc-mlb / body.gc-nfl. Nothing here hides or removes existing content.
+ */
+
+:root {
+  --gc-accent: #66d9ff;
+  --gc-live: #ff4d5e;
+  --gc-gold: #ffd978;
+  --gc-win: #8dffb4;
+  --gc-ink: #f3f7ff;
+  --gc-muted: #b9c8dd;
+  --gc-line: rgba(140, 196, 255, 0.3);
+  --gc-line-strong: rgba(140, 196, 255, 0.55);
+  --gc-surface: rgba(6, 14, 26, 0.95);
+  --gc-head:
+    linear-gradient(90deg, rgba(102, 217, 255, 0.16), transparent 58%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent),
+    #0c2236;
+  --gc-chip:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 60%),
+    rgba(12, 32, 52, 0.92);
+  --gc-display: 'Bahnschrift SemiCondensed', 'Arial Narrow', 'Segoe UI', sans-serif;
+  --gc-ui: 'Aptos', 'Segoe UI Variable Text', 'Segoe UI', sans-serif;
+  --gc-radius: 7px;
+}
+
+/* ---------- Shared basics ---------- */
+
+.gc-site ::selection { background: rgba(102, 217, 255, 0.35); color: #fff; }
+
+.gc-site * { scrollbar-width: thin; scrollbar-color: rgba(102, 217, 255, 0.32) transparent; }
+
+.gc-site :where(a, button, select, input, summary, [role='button'], [tabindex]):focus-visible {
+  outline: 2px solid var(--gc-accent);
+  outline-offset: 2px;
+}
+
+/* ---------- League switch (both headers) ---------- */
+
+.gc-league-switch {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid color-mix(in srgb, var(--gc-accent) 24%, transparent);
+  border-radius: 8px;
+  background: rgba(4, 13, 24, 0.78);
+}
+
+body.gc-site .gc-league-switch > a,
+body.gc-site .gc-league-switch > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: auto;
+  height: 26px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--gc-muted);
+  font: 900 0.64rem/1 var(--gc-display);
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+body.gc-site .gc-league-switch > a:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
+
+body.gc-site .gc-league-switch > .is-current {
+  background: color-mix(in srgb, var(--gc-accent) 22%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gc-accent) 30%, transparent);
+  color: #fff;
+}
+
+.gc-league-switch i {
+  font-style: normal;
+  font-size: 0.8rem;
+  line-height: 1;
+  filter: saturate(0.85);
+}
+
+/* ---------- Live badge ---------- */
+
+.gc-live-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gc-live);
+  box-shadow: 0 0 0 0 rgba(255, 77, 94, 0.6);
+  animation: gcLivePulse 1.6s ease-out infinite;
+}
+
+@keyframes gcLivePulse {
+  0% { box-shadow: 0 0 0 0 rgba(255, 77, 94, 0.55); }
+  70% { box-shadow: 0 0 0 6px rgba(255, 77, 94, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 77, 94, 0); }
+}
+
+/* ======================================================================
+   MLB
+   ====================================================================== */
+
+body.gc-mlb .topbar-actions .gc-league-switch { margin-right: 2px; }
+body.gc-mlb .topbar-left h1 { flex: 0 0 6.6em; }
+.gc-league-switch b { font-weight: inherit; }
+
+
+body.gc-mlb .dashboard-page-tabs button { transition: background 0.15s ease, color 0.15s ease; }
+body.gc-mlb .dashboard-page-tabs button:not(.active):not([aria-selected='true']):hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text, #fff);
+}
+
+body.gc-mlb .dashboard-summary span:first-child { display: inline-flex; align-items: center; gap: 6px; }
+body.gc-mlb .dashboard-summary .gc-live-dot { margin-right: 1px; }
+
+body.gc-mlb .toolbar-btn { transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease; }
+body.gc-mlb .toolbar-btn:active { transform: translateY(1px); }
+
+@media (max-width: 720px) {
+  body.gc-mlb .topbar-actions .gc-league-switch { display: none; }
+}
+
+/* ======================================================================
+   NFL — brought in line with the MLB header, tabs, chips and rail panels
+   ====================================================================== */
+
+/* Header */
+body.gc-nfl .app-shell > .topbar {
+  border-color: color-mix(in srgb, var(--gc-line-strong) 80%, transparent);
+  background:
+    linear-gradient(90deg, rgba(102, 217, 255, 0.16), transparent 52%),
+    linear-gradient(180deg, #10304b, #071522);
+}
+
+body.gc-nfl .gc-brand-cluster {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+body.gc-nfl .brand span {
+  font: 800 1.12rem/1 var(--gc-display);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+body.gc-nfl .brand strong {
+  color: var(--gc-muted);
+  font-size: 0.56rem;
+  letter-spacing: 0.12em;
+}
+
+
+/* Page tabs: one segmented control, same as MLB */
+body.gc-nfl .topbar .tabs {
+  justify-self: end;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid color-mix(in srgb, var(--gc-accent) 24%, transparent);
+  border-radius: 6px;
+  background: rgba(4, 13, 24, 0.72);
+}
+body.gc-nfl .topbar .tabs button {
+  min-height: 26px;
+  padding: 5px 9px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--gc-muted);
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-shadow: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+body.gc-nfl .topbar .tabs button:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
+body.gc-nfl .topbar .tabs button.active {
+  background: color-mix(in srgb, var(--gc-accent) 22%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gc-accent) 18%, transparent);
+  color: var(--gc-ink);
+}
+
+/* Header chips (week stepping, Today, Refresh, Clear picks) */
+body.gc-nfl .topbar .date-tools > button:not(.nfl-week-picker),
+body.gc-nfl .rail-card header button {
+  min-height: 28px;
+  padding: 5px 9px;
+  border: 1px solid color-mix(in srgb, var(--gc-accent) 36%, transparent);
+  border-radius: 4px;
+  background: var(--gc-chip);
+  color: var(--gc-ink);
+  font: 800 0.6rem/1 var(--gc-ui);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+}
+body.gc-nfl .topbar .date-tools > button:not(.nfl-week-picker):hover,
+body.gc-nfl .rail-card header button:hover {
+  border-color: color-mix(in srgb, var(--gc-accent) 70%, transparent);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.12), transparent 60%),
+    rgba(18, 46, 72, 0.95);
+}
+body.gc-nfl .topbar .date-tools > button:active,
+body.gc-nfl .rail-card header button:active { transform: translateY(1px); }
+body.gc-nfl .rail-card header .td-sound-btn { min-width: 28px; padding-inline: 6px; font-size: 0.8rem; letter-spacing: 0; }
+
+/* Panels */
+body.gc-nfl .rail .rail-card,
+body.gc-nfl[data-page='scoreboard'] .main-panel {
+  border-color: color-mix(in srgb, var(--gc-line-strong) 70%, transparent);
+  border-radius: 4px;
+}
+body.gc-nfl .rail .rail-card header {
+  min-height: 37px;
+  margin: 0;
+  padding: 6px 9px;
+  border-bottom: 1px solid color-mix(in srgb, var(--gc-line) 80%, transparent);
+  background: var(--gc-head);
+}
+body.gc-nfl .rail .rail-card header .eyebrow {
+  color: var(--gc-ink);
+  font: 800 0.6rem/1.1 var(--gc-ui);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+body.gc-nfl .status-bar {
+  border-bottom: 1px solid color-mix(in srgb, var(--gc-line) 70%, transparent);
+  background: linear-gradient(90deg, rgba(102, 217, 255, 0.08), transparent 60%), rgba(9, 25, 42, 0.82);
+}
+
+/* Empty states read as quiet notes, like MLB's */
+body.gc-nfl .touchdown-feed .empty,
+body.gc-nfl .games-grid > .empty {
+  padding: 14px 12px;
+  border: 1px dashed color-mix(in srgb, var(--gc-line) 90%, transparent);
+  border-radius: 6px;
+  color: var(--gc-muted);
+  font-size: 0.7rem;
+  line-height: 1.45;
+  text-align: center;
+}
+
+/* Game cards share MLB's tighter corner radius */
+body.gc-nfl .compact-game-card { border-radius: 8px; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+body.gc-nfl .compact-game-card:hover { transform: translateY(-1px); }
+body.gc-nfl .compact-matchup { border-radius: 6px; }
+
+/* Live badge in the Touchdown Tracker matches the MLB live markers */
+body.gc-nfl .td-live-badge.is-live { display: inline-flex; align-items: center; gap: 5px; }
+body.gc-nfl .td-live-badge.is-live::before { display: none; }
+
+@media (max-width: 850px) {
+  body.gc-nfl .topbar .tabs { justify-self: stretch; overflow-x: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gc-live-dot { animation: none; }
+  body.gc-nfl .compact-game-card:hover { transform: none; }
+}
+
+/* Section buttons on the other NFL pages use the same chip as the header
+   (primary actions like Analyze matchup keep their filled style). */
+body.gc-nfl .section-head button,
+body.gc-nfl .soft-btn,
+body.gc-nfl .prop-form button {
+  min-height: 30px;
+  padding: 6px 11px;
+  border: 1px solid color-mix(in srgb, var(--gc-accent) 36%, transparent);
+  border-radius: 4px;
+  background: var(--gc-chip);
+  font: 800 0.62rem/1 var(--gc-ui);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+body.gc-nfl .section-head button:hover,
+body.gc-nfl .soft-btn:hover,
+body.gc-nfl .prop-form button:hover { border-color: color-mix(in srgb, var(--gc-accent) 70%, transparent); }
+body.gc-nfl .status-bar { padding: 7px 10px; font-size: 0.6rem; letter-spacing: 0.08em; }
+
+/* NFL header in narrow windows: title and dates on their own rows, so they never overlap. */
+@media (max-width: 900px) {
+  body.gc-nfl .app-shell > .topbar { grid-template-columns: auto minmax(0, 1fr); }
+  body.gc-nfl .topbar > .date-tools { grid-column: 1 / -1; flex-wrap: wrap; justify-content: flex-start; }
+}
+
+/* Room for the owentools corner buttons (shared/ot-corner.js), so they never cover a control. */
+@media (hover: hover) and (min-width: 901px) {
+  body.gc-mlb .dashboard-rail .panel-header:has(#playerTrackerCopyBtn) { padding-right: 88px; }
+  body.gc-nfl .app-shell > .topbar { padding-right: 88px; }
+}
+
+/* The tracker buttons were cut off beside the title on laptop screens */
+@media (min-width: 1001px) and (max-width: 1500px) { body.gc-nfl .rail .rail-card header { padding-inline: 7px; gap: 4px; } body.gc-nfl .rail .rail-card header button { padding-inline: 6px; letter-spacing: .02em; } body.gc-nfl .rail .rail-card header strong { letter-spacing: .02em; } }

@@ -1,0 +1,1 @@
+(window.ATLAS_H||={})["Q849770"]={"s":["Western Liang (555–587)"],"c":[],"e":[],"k":[["state","","Emperor Xuan of Western Liang",555,562,"Khalili Collection Islamic Art mss 0727 fol 14b.jpg"],["state","","Emperor Ming of Western Liang",562,585,""],["state","","Emperor Jing of Western Liang",585,587,""]],"g":[],"cap":[["Jiangling County",null,null]],"pop":[]};

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script src="../../shared/ot-load.js?v=6"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="../../shared/icons/plays.svg?v=52d1fb">
+    <title>Curtain Up</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+<aside class="foyer">
+  <h1>Curtain Up</h1>
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="shows">Shows</button><button type="button" role="tab" data-tab="players">Performers</button><button type="button" role="tab" data-tab="writers">Writers</button>
+  </div>
+  <input id="search" type="search" placeholder="A show, a part, a name" aria-label="Search">
+  <div class="picks" id="picks">
+    <select id="when" aria-label="Decade"></select>
+    <select id="kind" aria-label="Plays or musicals"><option value="">Plays and musicals</option><option value="play">Plays</option><option value="musical">Musicals</option></select>
+    <select id="theme" aria-label="Theme"></select>
+  </div>
+  <p id="count" role="status"></p>
+  <div id="list"></div>
+</aside>
+<main id="book" tabindex="-1"></main>
+<script src="app.js?v=1"></script>
+<script src="../../shared/ot-corner.js?v=9" defer></script>
+</body>
+</html>

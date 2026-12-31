@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script src="../../shared/ot-load.js?v=6"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shakespeare</title>
+<link rel="icon" type="image/svg+xml" href="../../shared/icons/shakespeare.svg?v=2b40e4">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+DW+Pica:ital@0;1&family=IM+Fell+English+SC&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=3">
+</head>
+<body>
+<main id="shelf"></main>
+<main id="desk" hidden>
+  <header>
+    <button type="button" id="back">Shelf</button>
+    <button type="button" id="contents">Contents</button>
+    <b id="title"></b>
+    <button type="button" id="seek">Search</button>
+    <button type="button" id="mark">Bookmark</button>
+    <span id="size"><button type="button" id="smaller" aria-label="Smaller text">A</button><button type="button" id="larger" aria-label="Larger text">A</button></span>
+    <button type="button" id="night">Dark</button>
+  </header>
+  <section id="book">
+    <button type="button" id="prev" aria-label="Previous page"></button>
+    <div id="spread"><div id="window"><div id="text"></div></div><i id="ribbon" hidden></i><div id="folio"><span></span><span></span></div></div>
+    <button type="button" id="next" aria-label="Next page"></button>
+    <aside id="drawer" hidden></aside>
+  </section>
+  <footer><span id="where"></span><input type="range" id="slide" min="0" step="1" aria-label="Page"><span id="count"></span></footer>
+</main>
+<div id="gloss" hidden role="status"></div>
+<script src="gloss.js?v=3"></script>
+<script src="app.js?v=6"></script>
+<script src="../../shared/ot-corner.js?v=9" defer></script>
+</body>
+</html>

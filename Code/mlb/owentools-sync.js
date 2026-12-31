@@ -46,7 +46,6 @@
   const AUTH_STORAGE_KEY = "owentools-auth-session";
   const AUTH_STORAGE_BACKUP_KEY = "owentools-auth-session-backup";
   const EMAIL_STORAGE_KEY = "owentools-sync-email";
-  const POSITION_KEY = "owentools-sync-position";
   const HARD_DENY_PATTERNS = [
     "games:",
     "games-archive:",
@@ -78,7 +77,7 @@
 
   function shouldSyncKey(key) {
     if (pageConfig.loginOnly) return false;
-    if (String(key).startsWith("owentools-sync-")) return false;
+    if (/^owentools-(sync-|minimized)/.test(String(key))) return false;
     if (isHardDeniedKey(key)) return false;
     if (!key || matchesAny(key, pageConfig.exclude)) return false;
     if (!pageConfig.include || pageConfig.include.length === 0) return true;
@@ -888,18 +887,16 @@
   }
 
   function createWidget() {
+    // The panel above the sign-in button that shared/ot-corner.js puts in the bottom right corner.
+    // In a shadow root, so it looks the same whatever the page's own styles are.
     const root = document.createElement("div");
     root.className = "owentools-sync";
-    if (window.localStorage.getItem(POSITION_KEY) === "bottom-right") {
-      root.classList.add("is-bottom-right");
-    }
-    root.innerHTML = `
-      <button class="owentools-sync__button" type="button" aria-expanded="false">
-        <span class="owentools-sync__dot"></span>
-        <span class="owentools-sync__status">Sync</span>
-      </button>
-      <div class="owentools-sync__menu" hidden>
-        <p class="owentools-sync__title">owentools sync</p>
+    root.style.cssText = "all:initial;position:fixed;inset:auto 0 0 auto;width:0;height:0;z-index:2147483646";
+    const shadow = root.attachShadow({ mode: "open" });
+    shadow.innerHTML = `
+      <div class="owentools-sync__menu" role="dialog" aria-label="owentools account" hidden>
+        <p class="owentools-sync__title">owentools</p>
+        <p class="owentools-sync__status" role="status"></p>
         <p class="owentools-sync__copy"></p>
         <form class="owentools-sync__form">
           <input class="owentools-sync__email" type="email" name="email" autocomplete="username" placeholder="email@example.com" />
@@ -929,89 +926,74 @@
 
     const style = document.createElement("style");
     style.textContent = `
-      .owentools-sync{position:fixed;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));z-index:2147483647;font:500 14px/1.35 system-ui,-apple-system,Segoe UI,sans-serif;color:#111}
-      .owentools-sync.is-bottom-right{top:auto;bottom:max(14px,env(safe-area-inset-bottom))}
-      .owentools-sync__button{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:8px 12px;border:1px solid rgba(0,0,0,.14);border-radius:999px;background:rgba(255,255,255,.92);box-shadow:0 12px 28px rgba(0,0,0,.16);backdrop-filter:blur(14px);cursor:pointer;color:#111}
-      .owentools-sync__dot{width:8px;height:8px;border-radius:50%;background:#a1a1aa}
-      .owentools-sync[data-state="signed-in"] .owentools-sync__dot{background:#16a34a}
-      .owentools-sync[data-state="working"] .owentools-sync__dot{background:#2563eb}
-      .owentools-sync[data-state="error"] .owentools-sync__dot{background:#dc2626}
-      .owentools-sync__menu{position:absolute;right:0;top:48px;width:min(300px,calc(100vw - 28px));padding:14px;border:1px solid rgba(0,0,0,.14);border-radius:14px;background:rgba(255,255,255,.96);box-shadow:0 18px 44px rgba(0,0,0,.22);backdrop-filter:blur(18px)}
-      .owentools-sync__title{margin:0 0 6px;font-weight:800}
-      .owentools-sync__copy{margin:0 0 12px;color:#52525b}
+      *{box-sizing:border-box}
+      [hidden]{display:none!important}
+      .owentools-sync__menu{position:fixed;right:12px;bottom:56px;width:min(310px,calc(100vw - 24px));max-height:calc(100vh - 72px);overflow:auto;padding:18px;border:1px solid color-mix(in srgb,var(--ot-accent,#7cc4ff) 26%,transparent);border-radius:20px;background:#0a0d13;color:#f5f8fb;box-shadow:0 18px 44px rgb(0 0 0/.45);font:500 14px/1.4 system-ui,sans-serif;animation:owentools-sync-in .16s ease-out;scrollbar-width:thin;scrollbar-color:var(--ot-high,#2f7fc4) transparent}
+      @keyframes owentools-sync-in{from{opacity:0;transform:translateY(8px)}}
+      @media (prefers-reduced-motion:reduce){.owentools-sync__menu{animation:none}}
+      .owentools-sync__title{margin:0;font-weight:800;font-size:17px;letter-spacing:-.03em}
+      .owentools-sync__status{margin:2px 0 10px;color:var(--ot-accent,#7cc4ff);font-size:13px;font-weight:600}
+      .owentools-sync__copy{margin:0 0 14px;color:#b6c1d0}
       .owentools-sync__form{display:grid;gap:8px}
-      .owentools-sync__form[hidden],.owentools-sync__manual-row[hidden],.owentools-sync__signout[hidden],.owentools-sync__save-list[hidden]{display:none!important}
-      .owentools-sync input{min-width:0;padding:9px 10px;border:1px solid #d4d4d8;border-radius:10px;font:inherit}
-      .owentools-sync__actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-      .owentools-sync__form button,.owentools-sync__pull,.owentools-sync__push,.owentools-sync__save,.owentools-sync__quick-load,.owentools-sync__load-list-toggle,.owentools-sync__signout{padding:9px 10px;border:0;border-radius:10px;background:#111827;color:white;font:700 13px/1 system-ui;cursor:pointer}
-      .owentools-sync__signup{background:#3f3f46!important}
-      .owentools-sync__reset{background:transparent!important;color:#3f3f46!important;border:1px solid #d4d4d8!important}
-      .owentools-sync__manual-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
-      .owentools-sync__save{background:#0f766e!important}
-      .owentools-sync__load-split{display:grid;grid-template-columns:minmax(0,1fr) auto;border-radius:10px;overflow:hidden;background:#1d4ed8}
-      .owentools-sync__quick-load,.owentools-sync__load-list-toggle{border-radius:0!important;background:#1d4ed8!important}
-      .owentools-sync__quick-load{display:flex;min-width:0;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;text-align:left}
-      .owentools-sync__quick-load small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:italic 10px/1.15 system-ui;opacity:.8}
-      .owentools-sync__load-list-toggle{border-left:1px solid rgba(255,255,255,.28)!important;padding-inline:10px!important}
-      .owentools-sync__save-list{grid-column:1/-1;max-height:260px;overflow:auto;padding:5px;border:1px solid #d4d4d8;border-radius:10px;background:white}
-      .owentools-sync__save-item{display:flex;width:100%;flex-direction:column;align-items:flex-start;gap:3px;padding:9px;border:0;border-bottom:1px solid #e4e4e7;background:white;color:#18181b;text-align:left;cursor:pointer}
-      .owentools-sync__save-item:last-child{border-bottom:0}.owentools-sync__save-item:hover{background:#f4f4f5}
-      .owentools-sync__save-item strong{font:700 12px/1.25 system-ui}.owentools-sync__save-item small{font:500 10px/1.25 system-ui;color:#71717a}
-      .owentools-sync__save-empty{margin:8px;color:#71717a;font:italic 12px/1.3 system-ui}
-      .owentools-sync__signout{width:100%;margin-top:6px}
-      .owentools-sync__pull{background:#1d4ed8!important}
-      .owentools-sync__push{background:#0f766e!important}
-      .owentools-sync__signout{background:#27272a}
-      .owentools-sync.is-bottom-right .owentools-sync__menu{top:auto;bottom:48px}
-      @media (max-width: 700px){.owentools-sync{top:auto;bottom:max(14px,env(safe-area-inset-bottom))}.owentools-sync__menu{top:auto;bottom:48px}}
+      input{width:100%;min-width:0;padding:10px 12px;border:1px solid #ffffff2e;border-radius:11px;background:#151b26;color:#f5f8fb;font:inherit}
+      input::placeholder{color:#8492a6}
+      button{padding:11px 12px;border:1px solid #ffffff24;border-radius:11px;background:#1b2331;color:#f5f8fb;font:700 13px/1 system-ui,sans-serif;cursor:pointer}
+      button:hover{background:#283347}
+      input:focus-visible,button:focus-visible{outline:2px solid var(--ot-accent,#7cc4ff);outline-offset:1px}
+      .owentools-sync__signin,.owentools-sync__save,.owentools-sync__pull{background:var(--ot-accent,#7cc4ff);border-color:transparent;color:#06101c}
+      .owentools-sync__signin:hover,.owentools-sync__save:hover,.owentools-sync__pull:hover{background:color-mix(in srgb,var(--ot-accent,#7cc4ff) 84%,#fff)}
+      .owentools-sync__actions,.owentools-sync__manual-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+      .owentools-sync__reset{background:none;border-color:transparent;color:#b6c1d0}
+      .owentools-sync__load-split{display:grid;grid-template-columns:minmax(0,1fr) auto}
+      .owentools-sync__quick-load{display:flex;min-width:0;flex-direction:column;align-items:flex-start;gap:3px;padding-block:7px;border-radius:11px 0 0 11px;text-align:left}
+      .owentools-sync__quick-load small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 10px/1.15 system-ui;color:#b6c1d0}
+      .owentools-sync__load-list-toggle{padding-inline:10px;border-left:0;border-radius:0 11px 11px 0}
+      .owentools-sync__save-list{grid-column:1/-1;max-height:260px;overflow:auto;padding:5px;border:1px solid #ffffff24;border-radius:11px;scrollbar-width:thin;scrollbar-color:var(--ot-high,#2f7fc4) transparent}
+      .owentools-sync__save-item{display:flex;width:100%;flex-direction:column;align-items:flex-start;gap:3px;padding:9px;border:0;border-radius:8px;background:none;text-align:left}
+      .owentools-sync__save-item small{font:500 11px/1.25 system-ui;color:#b6c1d0}
+      .owentools-sync__save-empty{margin:8px;color:#b6c1d0}
+      .owentools-sync__signout{width:100%;margin-top:8px}
     `;
 
-    document.head.append(style);
-    document.body.append(root);
+    shadow.prepend(style);
+    document.documentElement.append(root);
 
-    statusEl = root.querySelector(".owentools-sync__status");
-    menuEl = root.querySelector(".owentools-sync__menu");
-    const button = root.querySelector(".owentools-sync__button");
-    const copy = root.querySelector(".owentools-sync__copy");
+    statusEl = shadow.querySelector(".owentools-sync__status");
+    menuEl = shadow.querySelector(".owentools-sync__menu");
+    const copy = shadow.querySelector(".owentools-sync__copy");
     copyEl = copy;
-    const form = root.querySelector(".owentools-sync__form");
-    const email = root.querySelector(".owentools-sync__email");
-    const password = root.querySelector(".owentools-sync__password");
-    const signIn = root.querySelector(".owentools-sync__signin");
-    const signUp = root.querySelector(".owentools-sync__signup");
-    const reset = root.querySelector(".owentools-sync__reset");
-    manualSyncButton = root.querySelector(".owentools-sync__manual-row");
-    const pullButton = root.querySelector(".owentools-sync__pull");
-    const pushButton = root.querySelector(".owentools-sync__push");
-    const saveButton = root.querySelector(".owentools-sync__save");
-    const quickLoadButton = root.querySelector(".owentools-sync__quick-load");
-    const loadListToggle = root.querySelector(".owentools-sync__load-list-toggle");
+    const form = shadow.querySelector(".owentools-sync__form");
+    const email = shadow.querySelector(".owentools-sync__email");
+    const password = shadow.querySelector(".owentools-sync__password");
+    const signIn = shadow.querySelector(".owentools-sync__signin");
+    const signUp = shadow.querySelector(".owentools-sync__signup");
+    const reset = shadow.querySelector(".owentools-sync__reset");
+    manualSyncButton = shadow.querySelector(".owentools-sync__manual-row");
+    const pullButton = shadow.querySelector(".owentools-sync__pull");
+    const pushButton = shadow.querySelector(".owentools-sync__push");
+    const saveButton = shadow.querySelector(".owentools-sync__save");
+    const quickLoadButton = shadow.querySelector(".owentools-sync__quick-load");
+    const loadListToggle = shadow.querySelector(".owentools-sync__load-list-toggle");
     quickLoadTimeEl = quickLoadButton?.querySelector("small") || null;
-    saveHistoryListEl = root.querySelector(".owentools-sync__save-list");
-    const signOut = root.querySelector(".owentools-sync__signout");
+    saveHistoryListEl = shadow.querySelector(".owentools-sync__save-list");
+    const signOut = shadow.querySelector(".owentools-sync__signout");
     try {
       email.value = window.localStorage.getItem(EMAIL_STORAGE_KEY) || "";
     } catch {
       // ignore
     }
 
-    button.addEventListener("click", (event) => {
-      if (event?.shiftKey) {
-        const bottom = !root.classList.contains("is-bottom-right");
-        root.classList.toggle("is-bottom-right", bottom);
-        try {
-          if (bottom) window.localStorage.setItem(POSITION_KEY, "bottom-right");
-          else window.localStorage.removeItem(POSITION_KEY);
-        } catch {
-          // ignore
-        }
-        return;
-      }
-      const next = menuEl.hidden;
-      menuEl.hidden = !next;
-      button.setAttribute("aria-expanded", String(next));
-      if (next && pageConfig.saveHistory && session) void fetchSaveHistory();
-    });
+    // Closes like any menu: a click elsewhere, or Escape.
+    document.addEventListener("pointerdown", (event) => {
+      if (!menuEl.hidden && !event.composedPath().some((one) => one === root || one.localName === "ot-corner")) toggleMenu(false);
+    }, true);
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || menuEl.hidden) return;
+      event.stopPropagation();
+      toggleMenu(false);
+    }, true);
+    // Typing here is not for the page's own shortcuts.
+    for (const kind of ["keydown", "keypress", "keyup"]) root.addEventListener(kind, (event) => event.stopPropagation());
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
@@ -1128,7 +1110,7 @@
       try {
         result = await withTimeout(
           client.auth.resetPasswordForEmail(email.value, {
-            redirectTo: window.location.href.split("#")[0]
+            redirectTo: pageConfig.resetTo || window.location.href.split("#")[0]
           }),
           "Password reset"
         );
@@ -1249,13 +1231,30 @@
     root.__refresh();
   }
 
+  function toggleMenu(open = menuEl?.hidden) {
+    if (!menuEl || menuEl.hidden === !open) return;
+    menuEl.hidden = !open;
+    if (open && pageConfig.saveHistory && session) void fetchSaveHistory();
+    if (!open) window.dispatchEvent(new CustomEvent("owentools:account-closed"));
+  }
+
+  // Tells the sign-in button in the corner what to show.
+  function announce() {
+    const state = document.querySelector(".owentools-sync")?.dataset.state || "signed-out";
+    window.dispatchEvent(new CustomEvent("owentools:account", {
+      detail: { state, text: statusEl?.textContent || "Sign in", signedIn: Boolean(session) }
+    }));
+  }
+
   function setStatus(text) {
     if (statusEl) statusEl.textContent = text;
+    announce();
   }
 
   function setState(state) {
     const root = document.querySelector(".owentools-sync");
     if (root) root.dataset.state = state;
+    announce();
   }
 
   function refreshWidget() {
@@ -1307,7 +1306,9 @@
     pullRemoteState,
     pushLocalState,
     flushUploads,
-    getSession: () => session
+    getSession: () => session,
+    toggleMenu,
+    menuOpen: () => Boolean(menuEl && !menuEl.hidden)
   };
 
   document.addEventListener("visibilitychange", () => {

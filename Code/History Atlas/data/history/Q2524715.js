@@ -1,0 +1,1 @@
+(window.ATLAS_H||={})["Q2524715"]={"s":["Taifa of Ronda"],"c":[],"e":[[1065,0,0,0,"From 1065 until 1091, the taifa was under the control of the Taifa of Seville, led by Abbad II al-Mu'tadid.",["Taifa","Taifa of Seville","Abbad II al-Mu'tadid"],0,2]],"k":[],"g":[["monarchy",null,null]],"cap":[["Ronda",null,null]],"pop":[]};

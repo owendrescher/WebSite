@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script src="../../shared/ot-load.js?v=6"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dual Lyrics</title>
+  <link rel="icon" type="image/svg+xml" href="../../shared/icons/dual-lyrics.svg?v=3f658b">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css?v=20261223">
+  <style>
+  </style>
+</head>
+<body>
+  <div class="background">
+    <div class="orb orb-a"></div>
+    <div class="orb orb-b"></div>
+    <div class="grain"></div>
+  </div>
+  <main class="app-shell">
+    <section class="hero-card">
+      <div class="cover-frame">
+        <img id="album-cover" class="album-cover hidden" alt="Album cover">
+        <div id="album-fallback" class="album-fallback">Dual Lyrics</div>
+      </div>
+      <div class="hero-top">
+        <div>
+          <p class="status" id="status-label">Waiting for Spotify</p>
+          <h1 id="track-title"><span id="track-title-text">Dual Lyrics</span></h1>
+          <p class="artist" id="track-artist">Play something in Spotify to start.</p>
+        </div>
+        <div class="chip-stack">
+          <span class="chip" id="translation-chip">Translations off</span>
+          <span class="chip subtle" id="mode-chip">No track</span>
+          <label class="lang-picker" for="language-select">
+            <span>Output</span>
+            <select id="language-select"></select>
+          </label>
+        </div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-track" id="progress-track"><div class="progress-bar" id="progress-bar"></div></div>
+        <div class="progress-labels">
+          <span id="elapsed">00:00</span>
+          <span id="duration">00:00</span>
+        </div>
+      </div>
+      <div class="transport-slot" id="transport-slot">
+        <div class="transport" id="transport" hidden>
+          <button class="transport-button minor" id="ctl-shuffle" type="button" title="Shuffle" aria-label="Shuffle" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3.5c2 0 3.2 1 4.3 2.6l2.4 3.8c1.1 1.6 2.3 2.6 4.3 2.6H21M3 17h3.5c1.5 0 2.5-.6 3.4-1.6M14.1 8.6c.9-1 1.9-1.6 3.4-1.6H21M18 4l3 3-3 3M18 14l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button class="transport-button" id="ctl-prev" type="button" title="Previous (P)" aria-label="Previous">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path transform="matrix(-1 0 0 1 24 0)" d="M6 6.5v11a1 1 0 0 0 1.55.83L15 13.2V17a1 1 0 0 0 2 0V7a1 1 0 0 0-2 0v3.8L7.55 5.67A1 1 0 0 0 6 6.5z" fill="currentColor"/></svg>
+          </button>
+          <button class="transport-button play" id="ctl-toggle" type="button" title="Play / pause (Space)" aria-label="Play">
+            <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg>
+            <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.5" height="14" rx="1.2" fill="currentColor"/><rect x="13.5" y="5" width="4.5" height="14" rx="1.2" fill="currentColor"/></svg>
+          </button>
+          <button class="transport-button" id="ctl-next" type="button" title="Next (N)" aria-label="Next">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6.5v11a1 1 0 0 0 1.55.83L15 13.2V17a1 1 0 0 0 2 0V7a1 1 0 0 0-2 0v3.8L7.55 5.67A1 1 0 0 0 6 6.5z" fill="currentColor"/></svg>
+          </button>
+          <button class="transport-button minor" id="ctl-repeat" type="button" title="Repeat" aria-label="Repeat" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11V9a3 3 0 0 1 3-3h12M16 3l3 3-3 3M20 13v2a3 3 0 0 1-3 3H5M8 21l-3-3 3-3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="lyrics-panel">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title">
+            <span>Lyrics</span>
+            <span id="panel-language-flag" class="panel-language-flag hidden" aria-label="Detected lyric language"></span>
+          </h2>
+        </div>
+        <div class="panel-actions">
+          <button class="ghost-button" id="manual-toggle" type="button" aria-expanded="false">Manual lyrics</button>
+          <button class="ghost-button" id="jump-button" type="button">Following active line</button>
+          <button class="ghost-button" id="fullscreen-button" type="button" aria-pressed="false">Fullscreen lyrics</button>
+          <button class="ghost-button icon-button" id="display-toggle" type="button" aria-expanded="false" aria-controls="display-panel" title="Display settings (D)">Aa</button>
+        </div>
+      </div>
+      <div class="display-panel hidden" id="display-panel" role="dialog" aria-label="Display settings">
+        <div class="display-row">
+          <span class="display-label">Text size</span>
+          <input id="text-size" type="range" min="0.7" max="1.6" step="0.05" value="1">
+          <span class="display-value" id="text-size-value">100%</span>
+        </div>
+        <div class="display-row">
+          <span class="display-label">Lyric timing</span>
+          <div class="stepper">
+            <button class="ghost-button small" id="offset-earlier" type="button" title="Show lyrics earlier (])">Earlier</button>
+            <span class="display-value" id="offset-value">0.00s</span>
+            <button class="ghost-button small" id="offset-later" type="button" title="Show lyrics later ([)">Later</button>
+          </div>
+          <button class="ghost-button small" id="offset-reset" type="button">Reset</button>
+        </div>
+        <div class="display-toggles">
+          <label class="switch"><input type="checkbox" id="pref-translation" checked><span>Translations</span></label>
+          <label class="switch"><input type="checkbox" id="pref-phonetic" checked><span>Pronunciation</span></label>
+          <label class="switch"><input type="checkbox" id="pref-timestamps" checked><span>Timestamps</span></label>
+          <label class="switch"><input type="checkbox" id="pref-word-links" checked><span>Word links</span></label>
+          <label class="switch"><input type="checkbox" id="pref-tint" checked><span>Album colors</span></label>
+          <label class="switch"><input type="checkbox" id="pref-true-fullscreen" checked><span>Fullscreen fills screen</span></label>
+        </div>
+        <p class="shortcut-hint">
+          <kbd>Space</kbd> play/pause <kbd>N</kbd><kbd>P</kbd> next/previous <kbd>&larr;</kbd><kbd>&rarr;</kbd> skip 5s
+          <kbd>F</kbd> fullscreen <kbd>C</kbd> follow line <kbd>T</kbd> translations
+          <kbd>[</kbd><kbd>]</kbd> timing <kbd>+</kbd><kbd>-</kbd> text size <kbd>D</kbd> this panel <kbd>Esc</kbd> close
+        </p>
+      </div>
+      <div class="manual-panel hidden" id="manual-panel">
+        <div class="manual-grid">
+          <label>
+            Song
+            <input id="manual-title" type="text" placeholder="Track title">
+          </label>
+          <label>
+            Artist
+            <input id="manual-artist" type="text" placeholder="Artist">
+          </label>
+          <label>
+            Source
+            <select id="manual-source">
+              <option value="auto">Auto detect</option>
+              <option value="en">English</option>
+              <option value="fr">French</option>
+              <option value="es">Spanish</option>
+              <option value="it">Italian</option>
+              <option value="de">German</option>
+              <option value="pt">Portuguese</option>
+              <option value="ru">Russian</option>
+              <option value="ja">Japanese</option>
+              <option value="ko">Korean</option>
+              <option value="zh">Chinese</option>
+            </select>
+          </label>
+          <label>
+            YouTube URL
+            <input id="youtube-url" type="text" placeholder="https://www.youtube.com/watch?v=...">
+          </label>
+          <label>
+            Captions
+            <input id="youtube-language" type="text" value="en.*" placeholder="en.*, ru, es">
+          </label>
+        </div>
+        <textarea id="manual-lyrics" placeholder="Paste lyrics here, or import a .txt/.lrc file."></textarea>
+        <div class="manual-actions">
+          <input id="manual-file" type="file" accept=".txt,.lrc,text/plain">
+          <button class="ghost-button" id="youtube-import" type="button">Import YouTube captions</button>
+          <button class="ghost-button attention" id="manual-translate" type="button">Translate pasted lyrics</button>
+        </div>
+        <p class="manual-note" id="manual-note">This part works in the browser. Following Spotify needs the Dual Lyrics program running on this computer.</p>
+      </div>
+      <div class="lyrics-scroll" id="lyrics-scroll">
+        <div class="empty-state" id="empty-state">
+          <h3>Press play in Spotify desktop</h3>
+          <p id="empty-copy">The lyrics and a translation appear here and follow the song.</p>
+        </div>
+        <div class="lyrics-list" id="lyrics-list"></div>
+      </div>
+    </section>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="./romanize.js"></script>
+  <script src="./pipeline.js"></script>
+  <script src="./word-links.js"></script>
+  <script src="./app.js?v=20261223"></script>
+<script src="../../shared/ot-corner.js?v=9" defer></script>
+</body>
+</html>

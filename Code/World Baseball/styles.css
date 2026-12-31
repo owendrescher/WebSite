@@ -1,0 +1,153 @@
+/* Only what MLB Game Center does not have: the wheel, and small fixes where this page shows something different. */
+body.world [hidden] { display: none !important; }
+body.world button { cursor: pointer; }
+body.world button:disabled { cursor: default; opacity: .35; }
+
+/* ---- header and wheel ---- */
+body.world .topbar:has(.picker:hover, .picker:focus-within, .picker.is-open) { z-index: 30; }
+body.world .topbar { position: relative; border-left: 0; box-shadow: inset 4px 0 0 var(--league, #66d9ff); }
+body.world .topbar-left { align-items: center; gap: 14px; }
+.picker { position: relative; flex: none; margin-left: 26px; }
+.wheel { width: 94px; height: 92px; touch-action: none; cursor: grab; user-select: none; border-radius: 50%; }
+.wheel:active { cursor: grabbing; }
+.wheel svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.rim { fill: #06121d; stroke: rgb(140 196 255 / .55); stroke-width: 3; }
+.spin { transform: rotate(var(--turn, 0deg)); transition: transform .5s cubic-bezier(.2, .9, .25, 1.05); }
+.label { transform: rotate(calc(var(--turn, 0deg) * -1)); transition: transform .5s cubic-bezier(.2, .9, .25, 1.05); fill: #fff; font: 800 25px "Bahnschrift SemiCondensed", "Arial Narrow", sans-serif; text-anchor: middle; pointer-events: none; }
+.quick :is(.spin, .label) { transition: none; }
+.wedge { cursor: pointer; }
+.wedge path { fill: var(--c); stroke: #06121d; stroke-width: 4; }
+.wedge:hover path { filter: brightness(1.2); }
+.wedge.closed path { fill: url(#closed); }
+.wedge.closed .label { fill: #93a1b1; }
+.ball { fill: #f3efe4; } .seam { fill: none; stroke: #c8342e; stroke-width: 2.6; stroke-dasharray: 3 3; }
+.pointer { fill: #ffd978; stroke: #06121d; stroke-width: 3; }
+.league-list { position: absolute; top: calc(100% + 4px); left: -10px; z-index: 60; width: 390px; max-width: calc(100vw - 24px); padding: 5px; border: 1px solid rgb(140 196 255 / .5); border-radius: 7px; background: #081826; opacity: 0; visibility: hidden; transition: opacity .15s, visibility .15s; }
+.league-list::before { content: ""; position: absolute; inset: -8px 0 100%; }
+.picker.is-open .league-list, .picker:focus-within .league-list { opacity: 1; visibility: visible; }
+@media (hover: hover) { .picker:hover .league-list { opacity: 1; visibility: visible; transition-delay: .18s; } }
+body.world .league-list button { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; align-items: center; gap: 11px; width: 100%; padding: 8px 10px 8px 6px; border: 0; border-radius: 5px; background: none; color: #f3f7ff; text-align: left; font: 13px/1.25 var(--gc-ui); }
+body.world .league-list button:hover { background: rgb(255 255 255 / .08); }
+.league-list i { align-self: stretch; border-radius: 2px; background: #46505c; }
+.league-list .is-on i { background: var(--c); }
+.league-list :is(b, small) { display: block; } .league-list small { color: var(--gc-muted); font-size: 11.5px; }
+.league-list em { font-style: normal; text-align: right; color: var(--gc-muted); font-size: 11.5px; max-width: 170px; }
+.league-list strong { display: block; font-size: 12.5px; color: var(--gc-muted); } .league-list .is-on strong { color: var(--gc-win); }
+body.world.gc-mlb .topbar-left h1 { flex: none; margin: 0; padding: 0; max-width: 17em; font-size: 1.02rem; line-height: 1.15; }
+#status { margin: 5px 0 0; font: 12px/1.35 var(--gc-ui); color: var(--gc-muted); }
+#status b { display: inline-block; padding: 1px 6px; margin-right: 4px; border-radius: 3px; background: #3a4552; color: #dfe6ee; }
+#status b.is-on { background: #1d6b45; color: #fff; }
+.league-name { width: 262px; }
+body.world .topbar-left { flex: 1 1 0; }
+body.world .topbar-actions { flex: 0 0 auto; width: min(395px, 44%); flex-wrap: wrap; justify-content: flex-end; row-gap: 8px; }
+body.world #tabs { flex: none; margin-left: auto; }
+@media (min-width: 721px) { body.world .topbar-actions::before { content: ""; order: 1; flex-basis: 100%; height: 0; } body.world #tabs { order: 2; } }
+body.world .handedness-tag { margin-left: 4px; }
+body.world #dateInput { width: 122px; }
+body.world .toolbar-btn { text-decoration: none; }
+
+/* ---- scoreboard ---- */
+body.world .scores { flex: 1; min-height: 0; overflow: auto; }
+body.world .scores .games { height: auto; max-height: none; overflow: visible; grid-template-columns: repeat(var(--games-columns, 4), minmax(0, 1fr)); }
+body.world .game-card { cursor: pointer; }
+body.world .matchup-line { display: block; white-space: normal; overflow: hidden; line-height: 1.22; }
+body.world .matchup-line b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.world .matchup-line small { display: block; font-size: .72em; font-weight: 600; opacity: .85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.world .score-mini-last-play { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.world .game-card:is(.is-final, .is-pre, .is-off) :is(.score-mini-diamond, .score-mini-count) { display: none !important; }
+body.world .game-card.is-off { opacity: .6; }
+body.world .game-card.is-live .score-mini-inning { color: #ff8a94; }
+.scores-note { margin: 10px 14px 0; font: 13px/1.4 var(--gc-ui); color: var(--gc-muted); }
+body.world .scores-standings { width: auto; min-width: 0; margin: 8px 12px 14px; }
+body.world #teamStatsPage .team-stats-table { min-width: 0; width: 100%; }
+body.world #teamStatsPage .team-stats-table :is(th, td) { padding-inline: 5px; }
+body.world .scores-standings .team-stats-table { min-width: 0; width: 100%; table-layout: auto; }
+body.world .scores-standings .team-stats-table :is(th, td) { min-width: 0; padding-inline: 6px; }
+body.world .ps-bracket-grid, body.world .playoff-hunt-table { min-width: 0 !important; }
+@media (max-width: 900px) { body.world .ps-bracket-grid { min-width: 760px !important; } body.world .playoff-hunt-table { min-width: 560px !important; } }
+body.world .is-one-league .ps-bracket-grid { grid-template-columns: minmax(0, 1fr); }
+body.world .team-stats-team[data-team], body.world .team-stats-team[data-player], body.world .playoff-team-cell { cursor: pointer; }
+.is-logo { object-fit: contain !important; background: #fff; }
+.show-all { margin: 10px 0; }
+.all-kind { display: flex; gap: 6px; }
+body.world .leader-card-page, body.world .leader-card-meta button { border: 0; background: none; color: inherit; font: inherit; }
+
+/* ---- the cards ---- */
+body.world .player-card-link { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+body.world .player-card-link:hover { text-decoration: underline; }
+body.world .lineup-list .is-sub .lineup-name { padding-left: 10px; opacity: .85; }
+body.world .lineup-series-game { font: inherit; }
+body.world .lineup-live-details.with-line { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); }
+body.world .lineup-live-details.with-line:has(.count-col) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) 90px; }
+body.world .lineup-live-details .ticker { max-height: 92px; overflow: auto; margin: 0; padding: 0; list-style: none; }
+.line-score { width: 100%; border-collapse: collapse; font: 600 12.5px/1 var(--gc-ui); font-variant-numeric: tabular-nums; }
+.line-score :is(th, td) { padding: 6px 2px; text-align: center; color: var(--gc-muted); }
+.line-score .ran { color: #fff; font-weight: 800; } .line-score .r { color: #fff; font-weight: 900; font-size: 15px; }
+.line-score tbody tr { border-top: 1px solid rgb(140 196 255 / .2); }
+body.world .live-lab-svg-base-group.is-occupied rect { fill: #ffd166; }
+body.world .live-lab-svg-contact.is-hit circle { fill: #2f9e5f; } body.world .live-lab-svg-contact.is-homer circle { fill: #d8901c; }
+body.world [data-play], body.world [data-batter] { cursor: pointer; }
+.player-stat-wide { overflow: auto; padding: 12px; min-height: 0; }
+.player-stat-wide table { width: 100%; }
+.team-games { margin: 8px 0 0; padding: 0; list-style: none; }
+.team-games li { display: grid; grid-template-columns: 52px 24px 1fr auto; align-items: center; gap: 9px; padding: 5px 4px; border-bottom: 1px solid rgb(140 196 255 / .16); cursor: pointer; font: 13px var(--gc-ui); }
+.team-games li:hover { background: rgb(255 255 255 / .06); }
+.team-games img, .found-face { width: 24px; height: 24px; object-fit: contain; }
+.team-games em { font-style: normal; font-weight: 700; } .team-games .won { color: var(--gc-win); } .team-games .lost { color: #ff9aa4; }
+.found-face { width: 34px; height: 40px; object-fit: cover; border-radius: 4px; }
+.world-help { max-width: 520px; padding: 22px 24px; border: 1px solid rgb(140 196 255 / .5); border-radius: 8px; background: #081826; color: #eaf1fa; font: 14.5px/1.5 var(--gc-ui); }
+.world-help::backdrop { background: rgb(2 7 12 / .7); } .world-help h2 { margin: 0 0 8px; font-size: 19px; } .world-help a { color: #8fdcff; } .world-help .lineup-close-btn { float: right; }
+@media (prefers-reduced-motion: reduce) { .spin, .label { transition: none; } }
+
+/* ---- room for what the MLB cards cut off ---- */
+body.world .player-stat-leader-badges { margin-top: 0 !important; align-self: flex-start; }
+body.world .player-stat-leader-ribbon small { font-size: .5rem; }
+body.world .stat-series { grid-column: 1 / -1; }
+body.world .lineup-series-games { justify-content: flex-start !important; overflow-x: auto; scrollbar-width: none; }
+body.world .lineup-series-game { flex: 0 0 62px !important; min-width: 0 !important; width: 62px !important; }
+body.world .live-lab-metrics { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; grid-auto-flow: row !important; }
+body.world .live-lab-metric { min-width: 0 !important; padding-inline: 5px !important; }
+body.world .lineup-logo { background: #f4f6f8 !important; }
+
+/* ---- header on wide screens ---- */
+@media (min-width: 721px) {
+  body.world .topbar { display: flex !important; flex-wrap: wrap; align-items: center; }
+  body.world .topbar-left { width: auto !important; }
+  body.world #leadersToolbar { flex: 0 0 100%; }
+}
+body.world .lineup-dashboard-stats.lineup-row-recent-stats { padding-right: 8px; }
+
+/* ---- half screen and phone ---- */
+@media (max-width: 720px) {
+  body.world .topbar-left { flex-wrap: wrap; row-gap: 8px; }
+  body.world .topbar-left h1 { display: block !important; font-size: .95rem; }
+  .league-name { flex: 1 1 190px; width: auto; }
+  .picker { margin-left: 8px; }
+  body.world .scores .games { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  body.world .lineup-live-details.with-line { display: grid; grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: auto auto !important; height: auto !important; max-height: 40vh; overflow: auto; }
+  body.world .lineup-live-details .detail-col { height: auto !important; max-height: none !important; min-height: 0; overflow: visible !important; }
+  body.world .lineup-live-details .count-col { display: none; }
+  .line-score { display: table !important; }
+  body.world .live-lab-play { height: auto !important; min-height: 0 !important; align-content: start !important; grid-template-rows: none !important; grid-auto-rows: max-content !important; }
+}
+@media (max-width: 500px) {
+  body.world .dashboard-main { padding-top: 38px; }
+  body.world .topbar-left > label { flex: 1 1 100%; justify-content: center; }
+  .picker { margin-left: 2px; }
+  .league-name { flex-basis: 0; }
+  body.world .mobile-page-tabs { gap: 0; }
+  body.world .mobile-page-tabs button { min-width: 0; padding-inline: 4px; font-size: .68rem; }
+  body.world .lineup-modal, body.world .player-stat-modal { padding-top: 40px; }
+  body.world .scores, body.world .lineup-modal-body, body.world .player-stat-body, body.world .player-stat-wide { padding-bottom: 60px !important; }
+}
+body.world #teamStatsPage .team-stats-table :is(th, td) { min-width: 0; padding-inline: 3px; font-size: .72rem; }
+@media (max-width: 720px) { body.world .live-lab-center { grid-template-rows: none !important; grid-auto-rows: max-content !important; } }
+@media (max-width: 500px) {
+  body.world .matchup-line { display: none !important; }
+  body.world .mobile-page-tabs { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: hidden; }
+  body.world .mobile-page-tabs > * { min-width: 0 !important; width: auto !important; padding-inline: 2px !important; font-size: .62rem !important; letter-spacing: 0 !important; }
+}
+@media (max-width: 500px) {
+  body.world .game-card :has(> .matchup-line) { border: 0 !important; background: none !important; box-shadow: none !important; }
+  body.world .live-lab-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+}

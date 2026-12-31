@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Editor tests</title><body><pre id="results">Running…</pre><iframe id="editor" src="../index.html" width="1280" height="1000"></iframe><script>
+const frame=document.getElementById('editor');
+frame.onload=async()=>{
+  const result=document.getElementById('results');let passed=0;
+  function check(ok,label){if(!ok)throw Error(label);passed++;}
+  try{
+    const w=frame.contentWindow,d=frame.contentDocument,$=id=>d.getElementById(id);
+    $('demo').click();check($('measure').options.length===4,'Four measures render');
+    check(d.querySelectorAll('.note-beam').length>0,'Eighth beams rendered');check(d.querySelector('.score-page').querySelectorAll('.note-flag').length===0,'Beamed eighths have no flags');
+    d.querySelector('.note').dispatchEvent(new w.MouseEvent('click'));check(!$('apply').disabled,'Note selection');
+    $('pitch').value='D';$('beats').value='0.75';$('note-form').dispatchEvent(new w.Event('submit',{cancelable:true}));
+    check(d.querySelector('.selected').getAttribute('aria-label').startsWith('D'),'Pitch edit applied');
+    check($('beats').value==='0.75','Dotted rhythm edit applied');
+    $('undo').click();check($('count').textContent.includes('20 notes'),'Undo retains score');
+    $('new').click();check(d.querySelectorAll('.note').length===0,'New score empty');
+    $('pitch').value='C';$('beats').value='1';$('add-note').click();check(d.querySelectorAll('.note').length===1,'Append note');
+    $('clef').value='tenor';$('clef').dispatchEvent(new w.Event('change'));check($('clef').value==='tenor','Clef changes');
+    $('add-measure').click();check($('measure').options.length===2,'Add measure');
+    $('undo').click();check($('measure').options.length===1,'Undo added measure');
+    const file=new w.File(['{"invalid":true}'],'bad.json',{type:'application/json'});
+    await w.importFile(file);check($('status').classList.contains('error'),'Invalid project error visible');check(d.querySelectorAll('.note').length===1,'Failed import preserves score');
+    await w.play();check($('play').textContent.includes('Stop'),'Playback starts');w.stop();check($('play').textContent.includes('Play'),'Playback stops');
+    $('demo').click();result.textContent=`PASS: ${passed} editor interaction checks`;
+  }catch(e){result.textContent='FAIL: '+e.message;}
+};
+</script><script src="../../shared/ot-corner.js?v=9" defer></script>
+</body></html>

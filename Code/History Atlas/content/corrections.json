@@ -1,0 +1,66 @@
+{
+  "about": "Hand corrections applied on top of the border datasets. 'follow' gives the colour of the first state to the others. 'same' joins two records for one country (the first name is kept). 'dates' fixes the first or last month of territories that only Cliopatria covers, because it samples them every few years. 'extend' closes a hole in the data: [name, month it stops, month it should stop]. 'control' hatches land that one state holds but whose status is contested: [area, from, to, ruler code, tooltip]. 'overlayEnds' gives the last month of a control area. 'micro' adds states too small for either dataset, drawn as a dot: [from, to, status, ruler code, name, wikipedia].",
+  "same": [
+    ["Switzerland", "Swiss Confederation"], ["Bhutan", "Kingdom of Bhutan"], ["Qing Dynasty", "Qing China"],
+    ["Kingdom of Nepal", "Nepal@1886"], ["United States", "United States of America"], ["Siam", "Rattanakosin Kingdom"],
+    ["Merina Kingdom", "Merina Kingdom (Madagascar)"], ["Chile", "Republic of Chile"], ["Sweden–Norway", "United Kingdoms of Sweden and Norway"],
+    ["Peru", "Republic of Peru"], ["Uruguay", "Oriental Republic of Uruguay"], ["Belgium", "Kingdom of Belgium"], ["Ecuador", "Republic of Ecuador"],
+    ["Costa Rica", "Republic of Costa Rica"], ["Nicaragua", "Republic of Nicaragua"], ["El Salvador", "Republic of El Salvador"],
+    ["Liberia", "Republic of Liberia"], ["Orange Free State", "Free Orange State"], ["French Indochina", "Vietnam (French Indochina)"],
+    ["Argentina", "Argentine Republic"], ["Colombia", "Republic of Colombia"], ["Gold Coast", "British Gold Coast"], ["Cape Colony", "British Cape Colony"],
+    ["Raj of Sarawak", "Kingdom of Sarawak"], ["Morocco@1886", "Sharifian Empire"], ["Qajar Iran (Persia)", "Qajar Dynasty"],
+    ["Muscat and Oman", "Sultanate of Oman"], ["Haiti", "Republic of Haiti"], ["Khedivate of Egypt", "Khedivate of Egypt (British occupation)"],
+    ["First Portuguese Republic", "Portuguese Republic"], ["Portugal (Estado Novo)", "Estado Novo"], ["Cape Verde", "Republic of Cabo Verde"],
+    ["Bahamas", "Commonwealth of The Bahamas"], ["Papua and New Guinea", "Territory of Papua and New Guinea"], ["British Colonial Empire", "British Empire"],
+    ["Portuguese Empire", "Portuguese Colonies"], ["Pahang", "Pahang Kingdom"], ["Norway", "Kingdom of Norway"], ["France", "French Fifth Republic"],
+    ["Monaco", "Kingdom of Monaco"], ["Monaco", "Principality of Monaco"]
+  ],
+  "rename": {"Saint Kitts": "Saint Kitts and Nevis", "Saint Vincent": "Saint Vincent and the Grenadines", "Micronesia": "Federated States of Micronesia"},
+  "drop": [["East Africa Protectorate", 1961, 1972]],
+  "dates": [
+    ["New Hebrides", null, "1980-06"], ["Vanuatu", "1980-07", null], ["Grenada", "1974-02", null], ["Saint Lucia", "1979-02", null],
+    ["Commonwealth of Dominica", "1978-11", null], ["Saint Vincent", "1979-10", null], ["Saint Kitts", "1983-09", null], ["Antigua and Barbuda", "1981-11", null],
+    ["Seychelles", "1976-06", null], ["São Tomé and Príncipe", "1975-07", null], ["Palau", "1994-10", null], ["Micronesia", "1986-11", null],
+    ["Netherlands Antilles", null, "2010-09"], ["Curaçao", "2010-10", null], ["Sint Maarten", "2010-10", null], ["Aruba", "1986-01", null]
+  ],
+  "follow": {
+    "United Kingdom": ["British Colonial Empire", "British Africa", "British Overseas Territories", "British East India Company"],
+    "France": ["French Africa", "Free French", "First French colonial empire", "New France", "Kingdom of France", "Bourbon Kingdom of France", "French Third Republic", "French Second Republic", "Second French Empire", "First French Empire", "French First Republic", "French Directory", "French Consulate", "French Fourth Republic", "France (Provisional Government)", "Vichy France"],
+    "German Empire": ["German Africa"]
+  },
+  "extend": [["Principality of Andorra", "1935-12", "1942-12"]],
+  "overlayEnds": [["Syrian Mujahideen", "2024-11"]],
+  "control": [
+    ["west-bank", "1967-06", null, 666, "West Bank: held by Israel since June 1967, claimed by Palestine"],
+    ["gaza", "1967-06", "2005-08", 666, "Gaza Strip: under Israeli military rule, 1967 to 2005"],
+    ["golan", "1967-06", null, 666, "Golan Heights: held by Israel since June 1967, claimed by Syria"],
+    ["western-sahara", "1976-02", null, 600, "Western Sahara: mostly held by Morocco, claimed by the Sahrawi Republic"],
+    ["crimea", "2014-03", null, 365, "Crimea: annexed by Russia in March 2014, claimed by Ukraine"]
+  ],
+  "micro": [
+    {"at": [114.15, 22.37], "km2": 1106, "rows": [
+      ["1886-01", "1941-11", "c", 200, "British Hong Kong", "British Hong Kong"], ["1941-12", "1945-08", "o", 740, "Hong Kong (Japanese occupation)", "Japanese occupation of Hong Kong"],
+      ["1945-09", "1997-06", "c", 200, "British Hong Kong", "British Hong Kong"]]},
+    {"at": [113.55, 22.17], "km2": 30, "rows": [["1886-01", "1999-11", "c", 235, "Portuguese Macau", "Portuguese Macau"]]},
+    {"at": [-5.35, 36.14], "km2": 6.8, "rows": [["1713-07", null, "c", 200, "Gibraltar", "Gibraltar"]]},
+    {"at": [-170.7, -14.3], "km2": 199, "rows": [["1900-04", null, "c", 2, "American Samoa", "American Samoa"]]},
+    {"at": [-159.8, -21.2], "km2": 236, "rows": [["1888-10", "1901-05", "p", 200, "Cook Islands Federation", "Cook Islands Federation"], ["1901-06", null, "c", 920, "Cook Islands", "Cook Islands"]]},
+    {"at": [12.453, 41.903], "km2": 0.49, "rows": [["1929-02", null, "i", 0, "Vatican City", "Vatican City"]]},
+    {"at": [12.46, 43.94], "km2": 61, "rows": [["1463-12", null, "i", 0, "San Marino", "San Marino"]]},
+    {"at": [9.55, 47.15], "km2": 160, "rows": [["1719-01", null, "i", 0, "Liechtenstein", "Liechtenstein"]]},
+    {"at": [7.41, 43.745], "km2": 2.1, "rows": [["1886-01", null, "i", 0, "Monaco", "Monaco"]]},
+    {"at": [171.2, 7.1], "km2": 181, "rows": [
+      ["1886-01", "1914-09", "c", 255, "Marshall Islands (German rule)", "German New Guinea"], ["1914-10", "1944-01", "m", 740, "Marshall Islands (Japanese rule)", "South Seas Mandate"],
+      ["1944-02", "1986-09", "m", 2, "Marshall Islands (US administration)", "Trust Territory of the Pacific Islands"], ["1986-10", null, "i", 0, "Marshall Islands", "Marshall Islands"]]},
+    {"at": [166.93, -0.53], "km2": 21, "rows": [
+      ["1888-04", "1914-10", "c", 255, "Nauru (German rule)", "History of Nauru"], ["1914-11", "1942-07", "m", 900, "Nauru (Australian administration)", "History of Nauru"],
+      ["1942-08", "1945-08", "o", 740, "Nauru (Japanese occupation)", "Japanese occupation of Nauru"], ["1945-09", "1967-12", "m", 900, "Nauru (Australian administration)", "History of Nauru"],
+      ["1968-01", null, "i", 0, "Nauru", "Nauru"]]},
+    {"at": [173.0, 1.4], "km2": 811, "rows": [["1892-05", "1979-06", "c", 200, "Gilbert Islands", "Gilbert and Ellice Islands"], ["1979-07", null, "i", 0, "Kiribati", "Kiribati"]]},
+    {"at": [179.2, -8.5], "km2": 26, "rows": [["1892-10", "1978-09", "c", 200, "Ellice Islands", "Gilbert and Ellice Islands"], ["1978-10", null, "i", 0, "Tuvalu", "Tuvalu"]]},
+    {"at": [-175.2, -21.2], "km2": 747, "rows": [["1845-12", "1900-04", "i", 0, "Tonga", "Tonga"], ["1900-05", "1970-05", "p", 200, "Tonga", "Tonga"], ["1970-06", null, "i", 0, "Tonga", "Tonga"]]},
+    {"at": [-172.1, -13.75], "km2": 2831, "rows": [
+      ["1900-03", "1914-07", "c", 255, "German Samoa", "German Samoa"], ["1914-08", "1961-12", "m", 920, "Western Samoa", "Western Samoa Trust Territory"],
+      ["1962-01", null, "i", 0, "Samoa", "Samoa"]]}
+  ]
+}

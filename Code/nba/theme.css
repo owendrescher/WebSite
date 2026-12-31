@@ -1,0 +1,9 @@
+/* Basketball: warm dark arena, hardwood and an amber shot clock. */
+.arena-nba { --hd-line: #a8632f; --bg: #17110d; --panel: #211914; --raised: #33271f; --strip: #1a130f; --edge: #4a392d; --line: #35291f; --ink: #fbf1e6; --soft: #c4ae9b; --accent: #ff9142; --on-accent: #261103; --live: #ff4a3d; --hot: #cf3d16; --good: #6fd68a; --bad: #ff8375; --tile: #0d0907; --tile-ink: #ffb52e; --round: 6px; --display: "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif; --body: "Segoe UI", system-ui, sans-serif; --mark-hole: transparent; --mark-edge: #1a0f07; }
+.arena-nba .score, .arena-nba .ticker strong { box-shadow: inset 0 0 0 1px #4a392d; }
+/* The strip is a plank of the floor. */
+.arena-nba .strip { background: repeating-linear-gradient(90deg, #6b4526 0 58px, #644022 58px 116px, #70492a 116px 170px); --soft: #f3dfc9; }
+.arena-nba .pips i { background: rgba(0,0,0,.35); } .arena-nba .pips .is-done { background: #f3dfc9; } .arena-nba .pips .is-now { background: #ffb52e; } .arena-nba .hype i { background: linear-gradient(to top, #ffb52e var(--hype), rgba(0,0,0,.4) var(--hype)); }
+.arena-nba .strip-open:hover .status { color: #ffd28a; } .arena-nba .strip .total button:hover { background: rgba(0,0,0,.3); }
+.court .wood { fill: #d9a86c; } .court .grain { stroke: #c4935a; stroke-width: .12; fill: none; } .court .paint { fill: #9c5426; opacity: .5; } .court .chalk { fill: none; stroke: #fff; stroke-width: .35; } .court .rim { fill: none; stroke: #d9480f; stroke-width: .4; } .court .boards { fill: none; stroke: #5d3a1f; stroke-width: 1; }
+.arena-nba .arena-floor .marks .away { --mark-color: var(--a-fill); } .arena-nba .arena-floor .marks .home { --mark-color: var(--h-fill); } .arena-nba .marks .miss { stroke-width: .3; }

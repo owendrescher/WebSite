@@ -1,0 +1,1 @@
+(window.ATLAS_H||={})["W1227082c"]={"s":["Kafficho people"],"c":[],"e":[[2021,0,9,0,"In September 2021, the Kaffa people held a referendum to create a new region, Ethiopia's 11th, called the South West and made up of Kaffa and five other nearby administrative areas.",[],0,2]],"k":[],"g":[],"cap":[],"pop":[]};

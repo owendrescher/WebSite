@@ -1,0 +1,10 @@
+/* Hockey: a dark building, white ice, the red line and the blue lines. */
+.arena-nhl { --hd-line: #c8203a; --bg: #0a111c; --panel: #111b2a; --raised: #1c2a3d; --strip: #0d1622; --edge: #2c3e55; --line: #1f2d40; --ink: #edf4fa; --soft: #9fb3c7; --accent: #7fd6f5; --on-accent: #06202c; --live: #ff4655; --hot: #d3213a; --good: #55d98a; --bad: #ff7a70; --tile: #eef6fb; --tile-ink: #0b1a2b; --round: 12px; --display: "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif; --body: "Segoe UI", system-ui, sans-serif; --mark-hole: #fff; --mark-edge: #0b1a2b; }
+/* The strip between the two teams is the center line. */
+.arena-nhl .strip { border-top: 2px solid #c8203a; border-bottom: 2px solid #2b6fc4; }
+.arena-nhl .score { box-shadow: inset 0 -3px 0 #bcd6e6; }
+.arena-nhl .rail { border-left: 3px solid #2b6fc4; }
+.rink .ice { fill: #eef6fb; } .rink .line { stroke-width: 1; fill: none; } .rink .line.thin { stroke-width: .35; } .rink .ring { fill: none; stroke-width: .35; } .rink .red { stroke: #d2314a; } .rink .blue { stroke: #2b6fc4; } .rink .dot.red { fill: #d2314a; } .rink .dot.blue { fill: #2b6fc4; } .rink .crease { fill: #a9d8f2; stroke: #d2314a; stroke-width: .3; } .rink .net { fill: none; stroke: #59697a; stroke-width: .5; } .rink .boards { fill: none; stroke: #7d93a8; stroke-width: 1; }
+/* Marks sit on white, so they use the full team color. */
+.arena-nhl .arena-floor .marks .away { --mark-color: var(--a-fill); } .arena-nhl .arena-floor .marks .home { --mark-color: var(--h-fill); }
+.arena-nhl .marks .away.miss { fill: #fff; } .arena-nhl .marks .home.miss { fill: color-mix(in srgb, var(--h-fill) 35%, #fff); }

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <script src="../../shared/ot-load.js?v=6"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Language Match</title>
+  <link rel="icon" type="image/svg+xml" href="../../shared/icons/language-match.svg?v=ffab15">
+  <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=20261228" />
+</head>
+<body>
+  <header>
+    <h1>Language Match</h1>
+    <select id="language" aria-label="Language"></select>
+    <select id="words" aria-label="Words"></select>
+    <select id="band" aria-label="Which of the thousand words"></select>
+    <select id="amount" aria-label="How many pairs"></select>
+    <button id="deal" type="button">New words</button>
+    <button id="voice" type="button"></button>
+  </header>
+  <main>
+    <div id="board"><svg id="threads" aria-hidden="true"></svg><div id="english" class="side"></div><div id="other" class="side"></div></div>
+    <aside>
+      <p id="time">0.0</p>
+      <p id="tally" role="status"></p>
+      <div id="done" hidden><h2 id="result"></h2><p id="slips"></p><button id="more" type="button">Next set</button><button id="same" type="button">Same words again</button></div>
+      <h2>Best times</h2>
+      <ol id="best"></ol>
+      <button id="hint" type="button">Show me one</button>
+    </aside>
+  </main>
+
+  <script src="../../shared/supabase-config.js?v=20260510f"></script>
+  <script>
+    window.OWENTOOLS_SYNC = {
+      toolId: "converted-lang-game",
+      label: "Lang Game scores",
+      include: ["highscore-list-"]
+    };
+  </script>
+  <script src="../../shared/owentools-sync.js?v=20261222a"></script>
+  <script src="papaparse.min.js"></script>
+  <script src="main.js?v=20261228"></script>
+  <script src="../../shared/ot-corner.js?v=9" defer></script>
+</body>
+</html>

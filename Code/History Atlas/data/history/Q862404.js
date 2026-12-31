@@ -1,0 +1,1 @@
+(window.ATLAS_H||={})["Q862404"]={"s":["Sultanate of Hobyo"],"c":[],"e":[],"k":[["state","","Yusuf Ali Kenadid",1878,1905,"Sultan Yusuf Ali Kenadid Painting.png"],["state","","Ali Yusuf Kenadid",1905,1927,"Sultan Ali Yusuf Kenadid.jpg"]],"g":[],"cap":[["Hobyow",null,null]],"pop":[]};

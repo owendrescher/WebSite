@@ -1,0 +1,4 @@
+pipeline/raw/
+pipeline/.venv/
+pipeline/cache/
+__pycache__/

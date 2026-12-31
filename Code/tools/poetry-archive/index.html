@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script src="../../shared/ot-load.js?v=6"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Poetry Archive</title>
+<link rel="icon" type="image/svg+xml" href="../../shared/icons/poetry.svg?v=486b8c">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261230">
+</head>
+<body>
+<nav class="shelf" aria-label="Poems and poets">
+  <header>
+    <h1><button id="tab-poems" type="button" aria-pressed="true">Poems</button><button id="tab-poets" type="button" aria-pressed="false">Poets</button></h1>
+    <button id="add-open" type="button">Add a poem</button>
+  </header>
+  <input id="search" type="search" placeholder="Title, poet or a line you remember" aria-label="Search">
+  <div class="sift">
+    <select id="place" aria-label="From"></select>
+    <select id="author" aria-label="Poet"></select>
+    <select id="sort" aria-label="Order"><option value="author">By poet</option><option value="title">By title</option><option value="old">Oldest first</option><option value="short">Shortest first</option><option value="added">Yours first</option></select>
+  </div>
+  <div class="sift links">
+    <button id="only-marked" type="button" aria-pressed="false">Bookmarked</button>
+    <button id="only-original" type="button" aria-pressed="false" title="Poems shown in their own language as well">Originals</button>
+    <button id="random" type="button">Random</button>
+    <span id="count" role="status"></span>
+  </div>
+  <ol id="list"></ol>
+</nav>
+<main id="page" tabindex="-1">
+  <article id="leaf">
+    <p id="by"></p>
+    <h2 id="title"></h2>
+    <p id="note"></p>
+    <div id="lines"></div>
+    <p id="source"></p>
+    <aside id="about"></aside>
+  </article>
+  <article id="poet" hidden></article>
+  <div class="ribbon" id="ribbon" hidden></div>
+  <div class="bar">
+    <button id="back" type="button">List</button>
+    <button id="prev" type="button" title="Left arrow">Previous</button>
+    <button id="next" type="button" title="Right arrow">Next</button>
+    <button id="mark" type="button" aria-pressed="false">Bookmark</button>
+    <button id="view" type="button" hidden></button>
+    <button id="smaller" type="button" aria-label="Smaller text">A&minus;</button>
+    <button id="bigger" type="button" aria-label="Larger text">A+</button>
+    <button id="delete" type="button" hidden>Delete</button>
+  </div>
+</main>
+<dialog id="add">
+  <form method="dialog">
+    <h2>Add a poem</h2>
+    <label>Title<input id="new-title" autocomplete="off"></label>
+    <label>Poet<input id="new-author" autocomplete="off"></label>
+    <label>Poem<textarea id="new-text" rows="10"></textarea></label>
+    <label class="file">Or open a text file<input id="new-file" type="file" accept=".txt,.md,text/plain"></label>
+    <p id="add-note" role="status"></p>
+    <div><button id="export" type="button">Export everything</button><span></span><button value="cancel" formnovalidate>Cancel</button><button id="save" type="button">Add it</button></div>
+  </form>
+</dialog>
+<script src="app.js?v=20261230"></script>
+<script src="../../shared/ot-corner.js?v=9" defer></script>
+</body>
+</html>

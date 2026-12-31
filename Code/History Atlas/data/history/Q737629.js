@@ -1,0 +1,1 @@
+(window.ATLAS_H||={})["Q737629"]={"s":["Twenty-second Dynasty of Egypt"],"c":[["Readings",-950,-750,"Category:States and territories disestablished in the 8th century BC\nCategory:States and territories established in the 10th century BC",[],[],0]],"e":[],"k":[],"g":[],"cap":[],"pop":[]};

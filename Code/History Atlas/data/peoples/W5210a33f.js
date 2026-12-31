@@ -1,0 +1,1 @@
+(window.ATLAS_H||={})["W5210a33f"]={"s":["Confederated Tribes of the Colville Reservation"],"c":[],"e":[[1872,0,0,0,"In 1872, the Confederated Tribes of the Colville Reservation was formed by executive order under President Ulysses S. Grant for the purpose of occupying the Colville Reservation.",["Ulysses S. Grant"],0,3]],"k":[],"g":[],"cap":[],"pop":[]};

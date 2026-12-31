@@ -872,8 +872,8 @@ const PREDICTION_STADIUM_COORDINATES = {
 const LEADER_SECTIONS = [
   {
     key: 'hitting',
-    title: 'Batting Leaders',
-    subtitle: 'Hits, average, power, and speed',
+    title: '💥 Batting Leaders',
+    subtitle: 'Who is hitting it hard, often and far',
     categories: [
       { key: 'hits', label: 'Hits', valueType: 'count', group: 'hitting', sortStat: 'hits' },
       { key: 'battingAverage', label: 'AVG', valueType: 'avg', group: 'hitting', sortStat: 'avg' },
@@ -886,8 +886,8 @@ const LEADER_SECTIONS = [
   },
   {
     key: 'pitching',
-    title: 'Pitching Leaders',
-    subtitle: 'Run prevention and strikeout pace',
+    title: '🔥 Pitching Leaders',
+    subtitle: 'Who is making hitters miserable',
     categories: [
       { key: 'strikeOuts', label: 'K', valueType: 'count', group: 'pitching', sortStat: 'strikeOuts' },
       { key: 'earnedRunAverage', label: 'ERA', valueType: 'era', group: 'pitching', sortStat: 'era', sort: 'asc' },
@@ -3071,6 +3071,11 @@ function lastName(fullName) {
     return `${parts[parts.length - 2]} ${last}`;
   }
   return last || '-';
+}
+
+/** Names on screen are always written in full. lastName stays for matching and lookups. */
+function fullPlayerName(value) {
+  return correctedPlayerDisplayName(value) || '-';
 }
 
 function lineupBatterLastName(entry) {
@@ -5535,7 +5540,7 @@ function seriesStarterRowHtml(item = {}, side = '') {
   return `
     <span class="lineup-series-pitcher lineup-series-${escapeHtml(side)}-pitcher" style="--series-pitcher:${escapeHtml(color || getTeamColor(team) || '#7bd0ff')}"${starter ? ` data-theme-tooltip-html="${escapeHtml(tooltipHtml)}" aria-label="${escapeHtml(seriesStarterPitcherTitle(starter))}"` : ''}>
       <span>${escapeHtml(label)}</span>
-      <b>${escapeHtml(starter?.name || 'SP')}</b>
+      <b>${escapeHtml(starter?.fullName || starter?.name || 'SP')}</b>
     </span>
   `;
 }
@@ -5599,8 +5604,8 @@ function seasonSeriesRecordTooltipHtml(h2h = {}) {
   return `<div class="lineup-season-series-tooltip">${games.map((game) => {
     const awayColor = game.awayColor || getTeamColor(game.away) || '#7bd0ff';
     const homeColor = game.homeColor || getTeamColor(game.home) || '#7bd0ff';
-    const awayPitcher = lastName(game?.starters?.away?.fullName || game?.starters?.away?.name || 'SP');
-    const homePitcher = lastName(game?.starters?.home?.fullName || game?.starters?.home?.name || 'SP');
+    const awayPitcher = fullPlayerName(game?.starters?.away?.fullName || game?.starters?.away?.name || 'SP');
+    const homePitcher = fullPlayerName(game?.starters?.home?.fullName || game?.starters?.home?.name || 'SP');
     return `<span><b style="color:${escapeHtml(awayColor)}">${escapeHtml(awayPitcher)}</b> <strong>${escapeHtml(String(game.awayScore))}-${escapeHtml(String(game.homeScore))}</strong> <b style="color:${escapeHtml(homeColor)}">${escapeHtml(homePitcher)}</b></span>`;
   }).join('')}</div>`;
 }
@@ -5645,7 +5650,7 @@ async function fetchOfficialProbablePitcherForSide(teamAbbrev, opponentAbbrev, t
     url.searchParams.set('sportId', '1');
     url.searchParams.set('teamId', String(teamId));
     url.searchParams.set('date', targetDate);
-    url.searchParams.set('gameTypes', 'S,E,R');
+    url.searchParams.set('gameTypes', 'S,E,R,F,D,L,W');
     url.searchParams.set('hydrate', 'probablePitcher(note)');
     const response = await getJson(url.toString());
     const games = listify(response?.dates).flatMap((day) => listify(day?.games));
@@ -6747,8 +6752,8 @@ async function fetchPreviousCompletedLineupFromStatsApi(game, side) {
     url.searchParams.set('teamId', String(teamId));
     url.searchParams.set('startDate', startDate);
     url.searchParams.set('endDate', endDate);
-    url.searchParams.set('gameType', 'S,E,R');
-    url.searchParams.set('gameTypes', 'S,E,R');
+    url.searchParams.set('gameType', 'S,E,R,F,D,L,W');
+    url.searchParams.set('gameTypes', 'S,E,R,F,D,L,W');
     const schedule = await getJson(url.toString());
     const games = listify(schedule?.dates)
       .flatMap((day) => listify(day?.games))
@@ -6878,8 +6883,8 @@ async function fetchRecentSameHandedLineupFromStatsApi(game, side, opponentHand)
     url.searchParams.set('teamId', String(teamId));
     url.searchParams.set('startDate', startDate);
     url.searchParams.set('endDate', endDate);
-    url.searchParams.set('gameType', 'S,E,R');
-    url.searchParams.set('gameTypes', 'S,E,R');
+    url.searchParams.set('gameType', 'S,E,R,F,D,L,W');
+    url.searchParams.set('gameTypes', 'S,E,R,F,D,L,W');
     const schedule = await getJson(url.toString());
     const games = listify(schedule?.dates)
       .flatMap((day) => listify(day?.games))
@@ -6963,6 +6968,12 @@ async function fetchMlbStartingLineupFallback(game, side, options = {}) {
 function gameHasDoubleheaderProbableAmbiguity(game = null) {
   const value = String(game?.doubleHeader || game?.doubleheader || '').trim().toUpperCase();
   if (value && value !== 'N' && value !== '0' && value !== 'FALSE') return true;
+  // Postseason descriptions ("ALCS Game 1", "World Series Game 2") are series game
+  // numbers, not doubleheader games. Postseason doubleheaders do not exist.
+  const gameTypeCode = String(game?.gameType || '').toUpperCase();
+  if (['F', 'D', 'L', 'W'].includes(gameTypeCode)
+    || /\b(wild card|alds|nlds|alcs|nlcs|division series|championship series|world series)\b/i.test(`${game?.description || ''} ${game?.seriesDescription || ''}`)
+    || (typeof postseasonInfoForGame === 'function' && postseasonInfoForGame(game))) return false;
   const text = [
     game?.description,
     game?.seriesDescription,
@@ -9240,7 +9251,7 @@ async function getSchedule(date) {
   const scheduleUrl = new URL(`${MLB_API_BASE}/schedule`);
   scheduleUrl.searchParams.set('sportId', '1');
   scheduleUrl.searchParams.set('date', date);
-  scheduleUrl.searchParams.set('gameTypes', 'S,E,R');
+  scheduleUrl.searchParams.set('gameTypes', 'S,E,R,F,D,L,W');
   return getJson(scheduleUrl.toString());
 }
 
@@ -17349,7 +17360,7 @@ function scoreboardHitterName(hitter) {
   const fullName = cleanSummary(hitter.fullName || hitter.name || '');
   if (!fullName) return '-';
   const nameOnly = fullName.replace(/\s*\(.*$/, '').replace(/\s+AVG\b.*$/i, '').trim();
-  return lastName(nameOnly || fullName);
+  return fullPlayerName(nameOnly || fullName);
 }
 
 function scoreboardHitterAvg(hitter) {
@@ -17370,7 +17381,7 @@ function scoreboardPitcherName(pitcher) {
   const fullName = cleanSummary(pitcher?.fullName || pitcher?.name || '');
   const nameOnly = fullName.replace(/\s+\(P\d+\).*$/i, '').replace(/\s+\d+P\b.*$/i, '').trim();
   if (!nameOnly) return '-';
-  const shortName = /^TBD$/i.test(nameOnly) ? 'TBD' : lastName(nameOnly);
+  const shortName = /^TBD$/i.test(nameOnly) ? 'TBD' : fullPlayerName(nameOnly);
   return pitcher?.isTbdFallbackStarter && shortName !== 'TBD' ? `TBD ${shortName}` : shortName;
 }
 
@@ -17463,14 +17474,18 @@ function renderScoreboardMatchupLine(el, game, side) {
     el.dataset.renderMode = '';
     el.dataset.renderValue = '';
   }
-  renderSingleLineMarquee(el, text);
+  // Two lines: the whole name, then the numbers.
+  const parts = text.match(/^([^(|]+?)\s+((?:\(|AVG\b|ERA\b|\|).*)$/);
+  el.classList.add('is-two-line');
+  el.replaceChildren(...(parts ? [['b', parts[1]], ['small', parts[2]]] : [['b', text]]).map(([tag, value]) => Object.assign(document.createElement(tag), { textContent: value })));
+  el.dataset.renderWidth = String(width);
   el.dataset.scoreboardPitcherId = markerId;
   el.dataset.scoreboardMatchupSignature = signature;
   el.querySelectorAll('.pitcher-fire-streak, .pitcher-cold-streak, .pitcher-hr-risk, .pitcher-whip-risk').forEach((marker) => marker.remove());
   if (!markerId) return;
   const markerWrap = document.createElement('span');
   const track = el.querySelector('.marquee-track');
-  const target = track || el;
+  const target = track || el.querySelector('small') || el;
   markerWrap.innerHTML = pitcherFireMarkerHtml(markerId);
   const marker = markerWrap.firstElementChild;
   if (marker) target.appendChild(marker);
@@ -23022,7 +23037,7 @@ function lineupPitcherNameHtml(pitcher, contextGame = null, nameColor = '') {
   ].join('~');
   return `
     <span class="pitcher-identity-row" data-pitcher-identity-row="1" data-pitcher-id="${escapeHtml(String(id))}" data-pitcher-identity-fingerprint="${escapeHtml(fingerprint)}" title="Loading pitcher bio…">
-      <span class="pitcher-name-text pitcher-identity-name"${nameColor ? ` style="--pitcher-name-color:${escapeHtml(nameColor)}"` : ''}>${escapeHtml(lastName(fullName) || fullName)}</span>
+      <span class="pitcher-name-text pitcher-identity-name"${nameColor ? ` style="--pitcher-name-color:${escapeHtml(nameColor)}"` : ''}>${escapeHtml(fullPlayerName(fullName) || fullName)}</span>
       <span class="pitcher-identity-hand">${handednessHtml(hand)}</span>${gamePitches > 0 ? `<small class="pitcher-game-pitches">(P${gamePitches})</small>` : ''}${gameKs > 0 ? `<small class="pitcher-game-k">${gameKs} ${gameKs === 1 ? 'K' : 'Ks'}</small>` : ''}
       <span class="pitcher-identity-markers" aria-label="Recent home runs allowed">${homeRunCards}</span>
     </span>
@@ -25225,7 +25240,7 @@ function renderPlayerTrackerList(games = latestRenderedGames) {
   if (!tracked.length) {
     const empty = document.createElement('div');
     empty.className = 'lineup-empty';
-    empty.textContent = 'No players tracked yet.';
+    empty.textContent = '👀 Nobody tracked yet. Open a player and press Track to follow their day here.';
     fragment.appendChild(empty);
   }
   for (const row of rows) {
@@ -25268,7 +25283,7 @@ function renderPlayerTrackerList(games = latestRenderedGames) {
       <button class="player-track-drag" type="button" draggable="false" data-player-track-drag="${playerId}" aria-label="Hold and drag to reorder tracked player">||</button>
       <img class="player-track-face" draggable="false" src="${playerTrackerHeadshotUrl(playerId)}" alt="${escapeHtml(playerName)} headshot" width="46" height="46" loading="lazy" decoding="async" />
       <div class="player-track-copy">
-        <div class="player-track-compact-line"><strong>${escapeHtml(lastName(playerName))}</strong><span>${escapeHtml(todayLine)}</span></div>
+        <div class="player-track-compact-line"><strong>${escapeHtml(fullPlayerName(playerName))}</strong><span>${escapeHtml(todayLine)}</span></div>
         <div class="player-track-name-row"><strong>${escapeHtml(playerName)}</strong>${opponentPitcherHtml}</div>
         <div class="player-track-meta">
           <span>${escapeHtml([displayTeamAbbrev(teamAbbrev), position].filter(Boolean).join(' | '))}</span>
@@ -27579,7 +27594,7 @@ function renderHomeRunFeed(homeRuns, options = {}) {
         hr.distance ? `${hr.distance} ft` : '',
         hr.inningText || '',
       ].filter(Boolean).join(' · ');
-      compactEl.innerHTML = `<strong class="hr-compact-player" style="color:${escapeHtml(readableTeamColor)}">${escapeHtml(lastName(hr.batter || 'Unknown'))}</strong><span class="hr-compact-detail"> · ${escapeHtml(detail)}</span>`;
+      compactEl.innerHTML = `<strong class="hr-compact-player" style="color:${escapeHtml(readableTeamColor)}">${escapeHtml(fullPlayerName(hr.batter || 'Unknown'))}</strong><span class="hr-compact-detail"> · ${escapeHtml(detail)}</span>`;
     }
     const ratingEl = item.querySelector('.hr-rating');
     if (ratingEl) {
@@ -27675,7 +27690,8 @@ function leaderContextSummary() {
     return `MLB ${tab} | ${formatLeadersDateLabel(date)}`;
   }
   if (currentOverlayPage === 'hrLeaderboard') {
-    return `Playoff picture | ${season} | 12-team format`;
+    const formatName = typeof psFormatForSeason === 'function' ? psFormatForSeason(season).name : '12-team field';
+    return `Playoff picture | ${season} | ${formatName}`;
   }
   const positionText = selectedLeaderPosition() ? ` | ${selectedLeaderPosition()}` : '';
   if (currentLeadersOpponentMode && matchup) return `${displayTeamAbbrev(matchup.away)} vs ${displayTeamAbbrev(matchup.home)} leaders | ${rangeText}${positionText}${qualifierText}`;
@@ -28256,6 +28272,11 @@ async function getPlayoffStandings(date = dateInput.value || formatDate(new Date
           divisionLeader: Boolean(teamRecord?.divisionLeader),
           streak: teamRecord?.streak?.streakCode || '',
           lastTen: lastTenRecordText(teamRecord),
+          clinchIndicator: cleanSummary(teamRecord?.clinchIndicator || ''),
+          clinched: Boolean(teamRecord?.clinched),
+          eliminationNumber: cleanSummary(teamRecord?.eliminationNumber || ''),
+          wildCardEliminationNumber: cleanSummary(teamRecord?.wildCardEliminationNumber || ''),
+          magicNumber: cleanSummary(teamRecord?.magicNumber || ''),
           logo: getLogoPath(abbreviation),
           color: getTeamColor(abbreviation),
         };
@@ -28574,6 +28595,11 @@ function renderPlayoffPictureBoard(teams = [], options = {}) {
 function refreshHrLeaderboardView() {
   if (!hrLeaderboardPageEl || currentOverlayPage !== 'hrLeaderboard') return;
   updateLeadersContext();
+  if (typeof renderPlayoffCenter === 'function') {
+    // postseason.js: real bracket during October, era-correct projection before it.
+    renderPlayoffCenter();
+    return;
+  }
   hrLeaderboardPageEl.replaceChildren(createLeaderEmpty('Loading playoff picture...'));
   getPlayoffStandings(dateInput.value || formatDate(new Date()))
     .then((teams) => {
@@ -28590,7 +28616,11 @@ function updateDashboardSummary(games = latestRenderedGames) {
   if (!dashboardSummaryEl) return;
   const list = Array.isArray(games) ? games : [];
   const live = list.filter((game) => /top|bot|live/i.test(`${game?.inningShort || ''} ${game?.status || ''}`)).length;
-  dashboardSummaryEl.innerHTML = `<span>${live}/${list.length} Live Games</span><span class="dashboard-summary-date">${ordinalDateHtml(dateInput.value || formatDate(new Date()))}</span>`;
+  dashboardSummaryEl.innerHTML = `<span>${live ? '<i class="gc-live-dot" aria-hidden="true"></i>' : ''}${live}/${list.length} Live Games</span><span class="dashboard-summary-date">${ordinalDateHtml(dateInput.value || formatDate(new Date()))}</span>`;
+  // Browser tab shows the live count, matching the NFL Game Center.
+  if (!window.__gcBaseTitle) window.__gcBaseTitle = document.title;
+  const baseTitle = window.__gcBaseTitle;
+  document.title = live ? `\u25CF ${live} live \u00b7 ${baseTitle}` : baseTitle;
 }
 
 function refreshScoreboardPageOnReturn() {
@@ -29392,6 +29422,9 @@ function scoreboardOpponentStarterHand(game, side) {
 }
 
 function lineupTeamRecordLine(game, side) {
+  // Postseason feeds report the series W-L as the team record; label it with the round.
+  const postseasonLine = typeof postseasonRecordLine === 'function' ? postseasonRecordLine(game, side) : '';
+  if (postseasonLine) return postseasonLine;
   const base = side === 'away' ? game?.awayRecord : side === 'home' ? game?.homeRecord : '';
   return cleanSummary(base);
 }
@@ -29495,7 +29528,7 @@ function teamDetailLineupItemHtml(entry = {}) {
     <li class="${teamDetailBatterTrendClass(entry)} team-detail-rating-tone" data-player-id="${escapeHtml(String(entry.id || ''))}" role="button" tabindex="0" style="--team-color:${escapeHtml(color)};--team-text-color:${escapeHtml(getTeamTextColor(entry.teamAbbrev) || color)};${teamDetailRatingToneStyle(rating)}">
       <span class="lineup-slot">${escapeHtml(String(entry.slot || ''))}</span>
       <span class="lineup-name">
-        <span class="lineup-name-text">${escapeHtml(lastName(entry.fullName || entry.name || 'Unknown'))}</span>
+        <span class="lineup-name-text">${escapeHtml(fullPlayerName(entry.fullName || entry.name || 'Unknown'))}</span>
         ${handednessHtml(entry.bats)}
       </span>
       <span class="lineup-pos">${escapeHtml(entry.position || '')}</span>
@@ -29572,7 +29605,7 @@ function teamDetailRatingToneStyle(rating = null) {
 }
 
 function teamDetailPitcherNameHtml(arm = {}) {
-  const name = escapeHtml(lastName(arm.fullName || arm.name || 'Pitcher'));
+  const name = escapeHtml(fullPlayerName(arm.fullName || arm.name || 'Pitcher'));
   const hand = handednessCode(arm.throws || arm.pitchHand?.code || arm.pitchHand?.description || '');
   return `${name}${arm?.isTodayStarter ? ' <span class="team-detail-today-starter" title="Starting today" aria-label="Starting today">⚾</span>' : ''}${hand ? ` <span class="handedness-tag">${escapeHtml(hand)}</span>` : ''}`;
 }
@@ -30200,7 +30233,7 @@ function closeTeamDetailOverlay() {
 
 function teamDetailOpponentPitcherText(pitcher = null, gameTime = '') {
   if (!pitcher?.id && !pitcher?.name && !pitcher?.fullName) return '';
-  const name = lastName(pitcher.fullName || pitcher.name || 'Pitcher');
+  const name = fullPlayerName(pitcher.fullName || pitcher.name || 'Pitcher');
   const hand = handednessCode(pitcher.throws || pitcher.pitchHand?.code || pitcher.pitchHand?.description || '') || '?';
   const era = cleanSummary(pitcherEra(pitcher)) || '---';
   const innings = cleanSummary(pitcherInningsPitched(pitcher)) || '0.0';
@@ -35243,7 +35276,7 @@ async function getTeamRecentBullpenStats(teamAbbrev, date, gameLimit = 10, optio
     url.searchParams.set('teamId', String(teamId));
     url.searchParams.set('startDate', addDaysToDateValue(selectedDate, calendarDays ? -(calendarDays - 1) : -45));
     url.searchParams.set('endDate', selectedDate);
-    url.searchParams.set('gameTypes', 'S,E,R');
+    url.searchParams.set('gameTypes', 'S,E,R,F,D,L,W');
     const response = await getJson(url.toString());
     const eligibleGames = listify(response?.dates)
       .flatMap((day) => listify(day?.games))
@@ -40224,7 +40257,7 @@ function renderPitchingSide(sectionEl, teamCode, color, staff, game = null) {
         <div class="pitching-card-name pitcher-priority-name${currentIsTbdFallback ? ' has-tbd-fallback' : ''}" style="--pitcher-name-color:${textColor};color:${textColor}">${currentNameHtml}</div>
         <div class="pitching-card-meta pitcher-priority-meta">${currentMetaLine}</div>
       </div>
-      ${starterExited ? `<div class="pitcher-substitution-note">Starter ${escapeHtml(lastName(starter.fullName || starter.name || 'Pitcher'))} has exited</div>` : ''}
+      ${starterExited ? `<div class="pitcher-substitution-note">Starter ${escapeHtml(fullPlayerName(starter.fullName || starter.name || 'Pitcher'))} has exited</div>` : ''}
     ` : '<div class="pitching-card-empty">Awaiting pitcher</div>';
     const currentFingerprint = JSON.stringify([renderDate, current?.id || '', current?.fullName || current?.name || '', currentIsTbdFallback ? 'tbd-fallback' : '', pitcherHighVeloFingerprint(current), currentLabel, currentPitchCount, currentMetaLine, starterExited, color || '']);
     if (currentEl.dataset.renderFingerprint !== currentFingerprint) {
@@ -40540,7 +40573,7 @@ function renderLineupPitcherSummary(containerEl, color, staff, game = null) {
     return;
   }
   const detailLine = showingCurrent && hasChangedPitcher && lineupStarterExitNoticeVisible(game, staff, current)
-    ? `<span class="lineup-team-pitcher-current is-subbed-out">Starter ${escapeHtml(lastName(starter?.fullName || starter?.name || 'Pitcher'))} exited</span>`
+    ? `<span class="lineup-team-pitcher-current is-subbed-out">Starter ${escapeHtml(fullPlayerName(starter?.fullName || starter?.name || 'Pitcher'))} exited</span>`
     : '';
   const displayAsTbdFallback = Boolean(displayPitcher?.isTbdFallbackStarter || isUnconfirmedStarterFallbackProbable(displayPitcher));
   let displayPitcherForRender = displayAsTbdFallback && !displayPitcher?.isTbdFallbackStarter
@@ -40747,7 +40780,7 @@ async function getTeamBullpenHomeRunWindow(teamCode, game = null, gameLimit = li
     url.searchParams.set('teamId', String(teamId));
     url.searchParams.set('startDate', addDaysToDateValue(through, -90));
     url.searchParams.set('endDate', through);
-    url.searchParams.set('gameTypes', 'S,E,R');
+    url.searchParams.set('gameTypes', 'S,E,R,F,D,L,W');
     const response = await getJson(url.toString());
     const recentGames = listify(response?.dates)
       .flatMap((day) => listify(day?.games))
@@ -41748,6 +41781,12 @@ function isDateShortcutTypingTarget(target) {
 function initDateKeyboardShortcuts() {
   datePrevBtnEl?.addEventListener('click', () => shiftSelectedDate(-1));
   dateNextBtnEl?.addEventListener('click', () => shiftSelectedDate(1));
+  document.getElementById('dateTodayBtn')?.addEventListener('click', () => {
+    const today = formatDate(new Date());
+    if (dateInput.value === today) return;
+    dateInput.value = today;
+    dateInput.dispatchEvent(new Event('change', { bubbles: true }));
+  });
   document.addEventListener('keydown', (e) => {
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
     if (isDateShortcutTypingTarget(e.target)) return;
@@ -41834,11 +41873,34 @@ function scoreboardMiniInningText(game) {
   return 'TOP 1';
 }
 
+const CLUB_NAMES = { AZ: 'Diamondbacks', ARI: 'Diamondbacks', ATL: 'Braves', BAL: 'Orioles', BOS: 'Red Sox', CHC: 'Cubs', CHW: 'White Sox', CWS: 'White Sox', CIN: 'Reds', CLE: 'Guardians', COL: 'Rockies', DET: 'Tigers', HOU: 'Astros', KC: 'Royals', LAA: 'Angels', LAD: 'Dodgers', MIA: 'Marlins', MIL: 'Brewers', MIN: 'Twins', NYM: 'Mets', NYY: 'Yankees', ATH: 'Athletics', PHI: 'Phillies', PIT: 'Pirates', SD: 'Padres', SF: 'Giants', SEA: 'Mariners', STL: 'Cardinals', TB: 'Rays', TEX: 'Rangers', TOR: 'Blue Jays', WSH: 'Nationals' };
+
+/** A finished game in a few words. */
+function finalGameStory(game) {
+  const away = Number(game?.awayScore), home = Number(game?.homeScore);
+  if (!Number.isFinite(away) || !Number.isFinite(home)) return '';
+  if (away === home) return '🤝 Finished level';
+  const abbrev = away > home ? game.away : game.home;
+  const who = CLUB_NAMES[abbrev] || abbrev, margin = Math.abs(away - home), low = Math.min(away, home), total = away + home;
+  if (/postponed|suspended|cancel/i.test(String(game?.status || ''))) return '';
+  if (low === 0) return `🧱 ${who} throw a shutout`;
+  if (margin === 1) return `😱 ${who} win it by a run`;
+  if (margin >= 7) return `💥 ${who} win big, by ${margin}`;
+  if (total >= 16) return `🎆 ${who} win a slugfest`;
+  if (total <= 5) return `🥊 ${who} win a pitchers' duel`;
+  return `🏆 ${who} win by ${margin}`;
+}
+
 function renderScorePlaySummary(card, game) {
+  const phase = isCompletedGameCard(game) ? 'post' : shouldPreferProbablePitcher(game) ? 'pre' : 'in';
+  for (const name of ['pre', 'in', 'post']) card.classList.toggle(`state-${name}`, name === phase);
+  const awayWon = phase === 'post' && Number(game.awayScore) > Number(game.homeScore), homeWon = phase === 'post' && Number(game.homeScore) > Number(game.awayScore);
+  card.querySelector('.away-row')?.classList.toggle('is-winner', awayWon); card.querySelector('.home-row')?.classList.toggle('is-winner', homeWon);
+  card.querySelector('.away-row')?.classList.toggle('is-loser', homeWon); card.querySelector('.home-row')?.classList.toggle('is-loser', awayWon);
   const inningEl = card.querySelector('.score-mini-inning');
   const lastPlayEl = card.querySelector('.score-mini-last-play');
   const pregame = shouldPreferProbablePitcher(game);
-  const inningText = pregame ? 'PRE' : scoreboardMiniInningText(game);
+  const inningText = pregame ? 'UPCOMING' : scoreboardMiniInningText(game);
   if (inningEl && inningEl.textContent !== inningText) inningEl.textContent = inningText;
   if (inningEl) {
     if (pregame) {
@@ -41887,7 +41949,7 @@ function renderScorePlaySummary(card, game) {
     return;
   }
 
-  renderSingleLineMarquee(lastPlayEl, displayPlay);
+  renderSingleLineMarquee(lastPlayEl, (phase === 'post' && finalGameStory(game)) || displayPlay);
 }
 
 function scoreboardWidthBounds() {
@@ -43285,7 +43347,7 @@ function renderLiveLabPitcherCard(panel, game, side, color, activePlay = null) {
   const pitchTag = pitchCountTag(pitcher);
   card.innerHTML = `
     <span>${escapeHtml(label || 'Pitcher')}</span>
-    <strong>${escapeHtml(lastName(fullName) || fullName)}${pitchTag ? ` <span class="pitch-count-inline">${escapeHtml(pitchTag)}</span>` : ''}</strong>
+    <strong>${escapeHtml(fullPlayerName(fullName) || fullName)}${pitchTag ? ` <span class="pitch-count-inline">${escapeHtml(pitchTag)}</span>` : ''}</strong>
     <em>${escapeHtml(liveLabPitcherCompactMeta(pitcher))}</em>
   `;
 }
@@ -43324,7 +43386,7 @@ function renderLiveLabLineup(listEl, lineup = [], activeBatterId = null, color =
     row.style.setProperty('--live-team-color', color || '#7bd0ff');
     row.innerHTML = `
       <span class="live-lab-order">${escapeHtml(entry?.slot || index + 1)}</span>
-      <strong>${escapeHtml(lineupBatterLastName(entry))}</strong>
+      <strong>${escapeHtml(fullPlayerName(entry?.fullName || entry?.name))}</strong>
       <em>${escapeHtml(liveLabPlayerDay(entry))}</em>
       <span class="live-lab-status-badge${isCurrent ? ' is-up' : isDue ? ' is-due' : ''}">${escapeHtml(dueLabel)}</span>
     `;
@@ -43354,7 +43416,7 @@ function liveLabMobileHitterCard(entry, label, role, color) {
   return `
     <button class="live-lab-mobile-hitter is-${role}" type="button"${attrs} style="--live-team-color:${escapeHtml(color || '#7bd0ff')}">
       <span>${escapeHtml(label)}</span>
-      <strong>${escapeHtml(lineupBatterLastName(entry))}</strong>
+      <strong>${escapeHtml(fullPlayerName(entry?.fullName || entry?.name))}</strong>
       <em>${escapeHtml(liveLabPlayerDay(entry))}</em>
     </button>
   `;
@@ -43390,7 +43452,7 @@ function renderLiveLabMobileMatchups(game, awayLineup = [], homeLineup = [], act
   liveLabMobileMatchupsEl.innerHTML = `
     <button class="live-lab-mobile-pitcher live-lab-pitcher-card" type="button"${Number.isFinite(pitcherId) && pitcherId > 0 ? ` data-live-player-id="${pitcherId}"` : ' disabled'} style="--live-team-color:${escapeHtml(pitchingColor || '#ffd166')}">
       <span>Pitcher</span>
-      <strong>${escapeHtml(lastName(pitcherName) || pitcherName || 'Awaiting pitcher')}</strong>
+      <strong>${escapeHtml(fullPlayerName(pitcherName) || pitcherName || 'Awaiting pitcher')}</strong>
       <em>${escapeHtml(liveLabPitcherCompactMeta(pitcher))}</em>
     </button>
     <div class="live-lab-mobile-hitter-stack" aria-label="${escapeHtml(teamCode)} batting queue">
@@ -48893,7 +48955,7 @@ function pitcherHeatMapLineupHtml(lineup = [], signalMaps = {}) {
       <button type="button" class="pitcher-heatmap-lineup-row${active ? ' is-selected' : ''}" data-player-id="${escapeHtml(id)}">
         <span class="pitcher-heatmap-lineup-text">
           <span class="lineup-slot">${escapeHtml(entry?.slot || index + 1)}</span>
-          <span class="lineup-name-text">${escapeHtml(lineupBatterLastName(entry))}</span>
+          <span class="lineup-name-text">${escapeHtml(fullPlayerName(entry?.fullName || entry?.name))}</span>
           ${handednessHtml(entry?.bats)}
           ${emojis}
           <span class="pitcher-heatmap-lineup-recent">${escapeHtml(pitcherHeatMapRecentStatsText(entry, signalMaps.recentStatsMap))}</span>
@@ -49915,12 +49977,14 @@ async function renderPlayerOutcomeViewer(profile, game) {
 }
 
 function setPlayerStatTab(tab = 'stats') {
-  currentPlayerStatTab = tab === 'outcomes' ? 'outcomes' : tab === 'heatmap' ? 'heatmap' : tab === 'contract' ? 'contract' : 'stats';
+  currentPlayerStatTab = tab === 'outcomes' ? 'outcomes' : tab === 'heatmap' ? 'heatmap' : tab === 'contract' ? 'contract' : tab === 'postseason' ? 'postseason' : 'stats';
   const bodyEl = playerStatOverlayEl?.querySelector?.('.player-stat-body');
+  const postseasonEl = document.getElementById('playerStatPostseason');
   if (bodyEl) bodyEl.hidden = currentPlayerStatTab !== 'stats';
   if (playerStatHeatmapEl) playerStatHeatmapEl.hidden = currentPlayerStatTab !== 'heatmap';
   if (playerStatOutcomesEl) playerStatOutcomesEl.hidden = currentPlayerStatTab !== 'outcomes';
   if (playerStatContractEl) playerStatContractEl.hidden = currentPlayerStatTab !== 'contract';
+  if (postseasonEl) postseasonEl.hidden = currentPlayerStatTab !== 'postseason';
   for (const button of playerStatTabBtns) {
     const active = button.dataset.playerStatTab === currentPlayerStatTab;
     button.classList.toggle('active', active);
@@ -49934,6 +49998,9 @@ function setPlayerStatTab(tab = 'stats') {
   }
   if (currentPlayerStatTab === 'contract') {
     renderPlayerContractTab(activePlayerStatContext?.profile);
+  }
+  if (currentPlayerStatTab === 'postseason' && typeof renderPlayerPostseasonTab === 'function') {
+    renderPlayerPostseasonTab(activePlayerStatContext?.profile);
   }
 }
 
@@ -53377,7 +53444,7 @@ function renderLineupList(listEl, lineup, color, teamCode = '', hotPlayerIds = n
     const hrScoreIsSecondPick = Boolean(hrScorePayload && hrIdentityKeys.includes(String(hrSecondPickId || '')));
     const hrScoreHtml = lineupHrScoreButtonHtml(hrScorePayload, { mode: 'inline', loading: hrScoreLoading, isTopPick: hrScoreIsTopPick, isSecondPick: hrScoreIsSecondPick, teamColor: color || hrScorePayload?.teamColor });
     const emojiHtml = `${indicatorHtml}${nextUpHtml}${lastGameHrHtml}${previousGameHrHtml}${avgBurstHtml}${powerBurstHtml}${slugBurstHtml}${handedSplitHtml}${eliteMatchupHtml}${dueBadgeHtml}${hitStreakHtml}`;
-    const displayLastName = lineupBatterLastName(entry);
+    const displayLastName = fullPlayerName(entry?.fullName || entry?.name);
     const displayFullName = correctedPlayerDisplayName(entry.fullName || entry.name || '');
     const lookupFullName = cleanSummary(entry.fullName || entry.name || displayFullName || '');
     const starter = entry?.substitutionStarter || null;
@@ -53388,7 +53455,7 @@ function renderLineupList(listEl, lineup, color, teamCode = '', hotPlayerIds = n
     const subToday = normalizeLineupTodayValue(entry?.substitutionLineToday || entry.today);
     const substitutionHtml = substitutionPlayers.map((subPlayer) => `
           <span class="lineup-sub-player" data-player-id="${Number.isFinite(Number(subPlayer?.id)) ? String(subPlayer.id) : ''}" data-player-name="${escapeHtml(cleanSummary(subPlayer?.fullName || subPlayer?.name || ''))}" data-display-name="${escapeHtml(correctedPlayerDisplayName(subPlayer?.fullName || subPlayer?.name || ''))}" data-team="${escapeHtml(teamCode || '')}" role="button" tabindex="0">
-            <span class="lineup-name-text">${escapeHtml(lineupBatterLastName(subPlayer))}</span>${handednessHtml(subPlayer?.bats)}
+            <span class="lineup-name-text">${escapeHtml(fullPlayerName(subPlayer?.fullName || subPlayer?.name))}</span>${handednessHtml(subPlayer?.bats)}
             <span class="lineup-sub-today">${escapeHtml(normalizeLineupTodayValue(subPlayer?.today))}</span>
           </span>
       `).join('');
@@ -53786,6 +53853,7 @@ function upsertCard(game) {
     card._game = chooseBestGameCard(card._game || game, game);
     card.dataset.scoreboardLiveStateFingerprint = nextLiveStateFingerprint;
     hydrateScoreboardPregamePitcherRisk(card, card._game);
+    if (typeof renderPostseasonCardTag === 'function') renderPostseasonCardTag(card, card._game);
     return;
   }
   if (!card) {
@@ -53873,6 +53941,7 @@ function upsertCard(game) {
   renderScorePlaySummary(card, game);
   syncScoreboardScale(scoreboardEl);
   renderFocusedMatchupPanel(card, game);
+  if (typeof renderPostseasonCardTag === 'function') renderPostseasonCardTag(card, game);
 
   const prev = previousState.get(game.gamePk);
   const awayRuns = Number(game.awayScore);

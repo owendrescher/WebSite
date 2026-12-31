@@ -1,0 +1,1 @@
+(window.ATLAS_H||={})["Q406684"]={"s":["Khanates of the Caucasus"],"c":[["List",1747,1747,"The khanates that soon emerged after the death of Nader Shah in 1747 were the following:",[],["Nader Shah"],0]],"e":[],"k":[],"g":[],"cap":[],"pop":[]};

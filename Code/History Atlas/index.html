@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <script src="../shared/ot-load.js?v=6"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>History Atlas</title>
+  <meta name="description" content="Choose any year from 3400 BCE to today and see who held the world, with sources and both sides of disputed histories." />
+  <link rel="icon" type="image/svg+xml" href="../shared/icons/history-atlas.svg?v=587869">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="styles.css?v=91" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>History Atlas</h1>
+    <div class="search">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" /><path d="M10.5 10.5L14 14" /></svg>
+      <input id="search" type="search" placeholder="Find a country, empire or people" aria-label="Find a country, empire or people" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="search-results" />
+      <ul id="search-results" role="listbox" hidden></ul>
+    </div>
+    <button id="open-sources" class="text-button" type="button">Sources and accuracy</button>
+  </header>
+
+  <main class="layout">
+    <section class="map-wrap" id="map-wrap" aria-label="World map">
+      <canvas id="world-map" role="img" aria-label="Political map of the world for the chosen year"></canvas>
+
+      <div class="place-bar" id="place-bar">
+        <button id="place-prev" type="button" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg></button>
+        <button id="place-open" class="place-open" type="button" aria-expanded="false" aria-controls="place-menu"><span id="place-name">The whole world</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg></button>
+        <button id="place-next" type="button" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" /></svg></button>
+        <button id="place-clear" type="button" aria-label="Back to the whole world" title="Back to the whole world" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg></button>
+      </div>
+      <div class="place-menu" id="place-menu" hidden></div>
+
+      <div class="year-badge" aria-live="off">
+        <span id="year-big"></span>
+        <span id="year-sub"></span>
+      </div>
+
+      <div class="map-dock">
+        <details class="layers">
+          <summary title="Map layers" aria-label="Map layers">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2l6 3-6 3-6-3zM2 8l6 3 6-3M2 11l6 3 6-3" /></svg>
+          </summary>
+          <div class="layers-menu">
+            <label><input type="checkbox" data-layer="labels" checked /> Names</label>
+            <label><input type="checkbox" data-layer="peoples" checked /> Native peoples and their languages</label>
+            <label><input type="checkbox" data-layer="us" checked /> US states and territories</label>
+            <label><input type="checkbox" data-layer="control" checked /> Wartime and de facto control</label>
+          </div>
+        </details>
+        <div class="map-controls" aria-label="Map zoom controls">
+          <button id="zoom-in" type="button" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg></button>
+          <button id="zoom-out" type="button" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10" /></svg></button>
+          <button id="zoom-reset" type="button" aria-label="Show everything. Press twice for the whole world" title="Show everything (press twice for the whole world)"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" /><path d="M2.5 8h11M8 2.5c-2 2-2 9 0 11M8 2.5c2 2 2 9 0 11" /></svg></button>
+        </div>
+      </div>
+
+      <div id="tooltip" class="tooltip" hidden></div>
+      <div id="map-status" class="map-status" role="status"><span class="spinner" aria-hidden="true"></span><span id="map-status-text">Loading five thousand years…</span></div>
+    </section>
+
+    <button id="panel-toggle" class="panel-toggle" type="button" aria-controls="panel" aria-expanded="true" aria-label="Hide details" title="Hide details"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" /></svg></button>
+    <aside class="info-panel" id="panel" aria-label="Details"></aside>
+    <section class="story" id="story" aria-label="Story slideshow" hidden></section>
+
+    <section class="timeline" id="timeline" aria-label="Timeline">
+      <div class="transport">
+        <button id="step-back" type="button" title="Previous change (Shift + ←)" aria-label="Go to the previous change"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 3L5 8l6 5zM4 3v10" /></svg></button>
+        <button id="play" class="play" type="button" aria-label="Play"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="icon-play" d="M5 3l8 5-8 5z" /><path class="icon-pause" d="M5.5 3v10M10.5 3v10" /></svg></button>
+        <button id="step-next" type="button" title="Next change (Shift + →)" aria-label="Go to the next change"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3l6 5-6 5zM12 3v10" /></svg></button>
+        <label class="speed">Speed
+          <select id="speed"><option value="0.35">Slow</option><option value="1" selected>Normal</option><option value="2.5">Fast</option></select>
+        </label>
+      </div>
+      <div class="track" id="track" role="slider" tabindex="0" aria-label="Year" aria-valuemin="-3400" aria-valuemax="2026">
+        <canvas id="track-canvas"></canvas>
+        <div class="playhead" id="playhead"></div>
+        <div class="track-tip" id="track-tip" hidden></div>
+      </div>
+      <form class="year-form" id="year-form">
+        <input id="year-input" inputmode="numeric" aria-label="Go to year" />
+        <select id="era-input" aria-label="Era"><option value="ce">CE</option><option value="bce">BCE</option></select>
+        <select id="month-input" aria-label="Month"></select>
+      </form>
+    </section>
+  </main>
+
+  <dialog id="sources" class="sources"></dialog>
+
+  <noscript>This atlas needs JavaScript.</noscript>
+  <script src="vendor/d3.min.js?v=91" defer></script>
+  <script src="data/base.js?v=91" defer></script>
+  <script src="data/polities.js?v=91" defer></script>
+  <script src="data/colors.js?v=91" defer></script>
+  <script src="data/history-index.js?v=91" defer></script>
+  <script src="data/content.js?v=91" defer></script>
+  <script src="data/us-states.js?v=91" defer></script>
+  <script src="data/peoples.js?v=91" defer></script>
+  <script src="data/languages.js?v=91" defer></script>
+  <script src="data/economy.js?v=91" defer></script>
+  <script src="data/borders-new.js?v=91" defer></script>
+  <script src="data/borders-old.js?v=91" defer></script>
+  <script src="js/data.js?v=91" defer></script>
+  <script src="js/regions.js?v=91" defer></script>
+  <script src="js/peoples.js?v=91" defer></script>
+  <script src="js/languages.js?v=91" defer></script>
+  <script src="js/map.js?v=91" defer></script>
+  <script src="js/timeline.js?v=91" defer></script>
+  <script src="js/history.js?v=91" defer></script>
+  <script src="js/economy.js?v=91" defer></script>
+  <script src="js/panel.js?v=91" defer></script>
+  <script src="js/story.js?v=91" defer></script>
+  <script src="js/app.js?v=91" defer></script>
+<script src="../shared/ot-corner.js?v=9" defer></script>
+</body>
+</html>

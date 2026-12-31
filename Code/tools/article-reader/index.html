@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script src="../../shared/ot-load.js?v=6"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Article Reader</title>
+<link rel="icon" type="image/svg+xml" href="../../shared/icons/reader.svg?v=778c1f">
+<link href="https://fonts.googleapis.com/css2?family=Manufacturing+Consent&family=Libre+Franklin:wght@400;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..800;1,6..72,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=5">
+</head>
+<body>
+<header>
+  <nav><button type="button" id="to-home" aria-pressed="true">Front page</button><button type="button" id="to-read" aria-pressed="false" hidden>Reading</button><button type="button" id="to-study" aria-pressed="false">Words<span id="due"></span></button></nav>
+  <form id="ask"><input id="url" type="text" inputmode="url" placeholder="Paste a link to an article" aria-label="Link to an article" autocomplete="off" spellcheck="false"><button>Open</button></form>
+  <div id="sizes" hidden><button type="button" id="less" aria-label="Smaller text">A</button><button type="button" id="more" aria-label="Larger text">A</button><select id="lang" aria-label="Language of the article"></select></div>
+  <i id="bar" hidden></i>
+</header>
+<main id="front"></main>
+<main id="paper" hidden><article id="article"></article><aside id="note" aria-live="polite"></aside></main>
+<main id="study" hidden></main>
+<dialog id="big"></dialog>
+<div id="undo" role="status" hidden></div>
+<script src="app.js?v=5"></script>
+<script src="../../shared/ot-corner.js?v=9" defer></script>
+</body>
+</html>

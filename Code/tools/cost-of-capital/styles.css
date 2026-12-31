@@ -1,0 +1,53 @@
+:root { --land: #f3e3b3; --sea: #d5e6ea; --ink: #20303f; --note: #a5246b; --water: #2f7fb8; --paper: #fbfaf4; --rule: #cfd3cb; color-scheme: light; }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { display: grid; grid-template-columns: minmax(0, 1fr) 390px; font: 400 .95rem/1.45 "Libre Franklin", "Segoe UI", sans-serif; color: var(--ink); background: var(--paper); }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--note); outline-offset: 2px; }
+.chart { position: relative; min-height: 0; }
+#map { position: absolute; inset: 0; background: var(--sea); font: inherit; }
+/* the drawn edge of a nautical chart */
+.chart::after { content: ""; position: absolute; inset: 0; z-index: 900; pointer-events: none; border: 9px solid transparent; border-image: repeating-linear-gradient(90deg, #20303f 0 46px, #fbfaf4 46px 92px) 9; }
+.streets { mix-blend-mode: multiply; filter: grayscale(1) contrast(1.25) brightness(1.08); }
+.leaflet-container .leaflet-control-attribution { margin: 0 9px 9px 0; background: rgb(251 250 244 / .85); }
+.leaflet-top.leaflet-left { top: 56px; left: 14px; }
+.leaflet-touch .leaflet-bar, .leaflet-bar { border: 1px solid var(--ink); border-radius: 0; }
+.leaflet-bar a { color: var(--ink); background: var(--paper); border-radius: 0 !important; }
+.pin { border: 1.5px solid var(--note); border-radius: 50%; background: rgb(165 36 107 / .2); transition: background .15s; }
+.pin.is-on, .pin:hover { background: rgb(165 36 107 / .55); }
+.leaflet-tooltip { padding: 3px 7px; border: 1px solid var(--ink); border-radius: 0; background: var(--paper); color: var(--ink); box-shadow: none; font-weight: 600; }
+.leaflet-tooltip::before { display: none; }
+.tide { position: absolute; z-index: 950; left: 32px; bottom: 34px; width: min(450px, calc(100% - 64px)); padding: 12px 18px 13px; border: 1px solid var(--ink); background: var(--paper); display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 0 10px; }
+.tide label { font-weight: 600; }
+.tide output { justify-self: end; font: 400 1.6rem/1 "Libre Baskerville", Georgia, serif; color: var(--water); }
+.tide input { grid-column: 1 / -1; width: 100%; margin: 10px 0 6px; accent-color: var(--water); }
+.tide p { grid-column: 1 / -1; margin: 0; color: #55646f; min-height: 1.45em; }
+
+aside { padding: 54px 28px 60px; overflow-y: auto; border-left: 1px solid var(--ink); }
+h1 { margin: 0; font: 400 1.9rem/1.1 "Libre Baskerville", Georgia, serif; letter-spacing: -.02em; }
+header p { margin: 8px 0 0; font: italic 400 1rem/1.5 "Libre Baskerville", Georgia, serif; color: var(--note); }
+aside section { margin-top: 28px; }
+h2 { margin: 0; font-size: 1.02rem; font-weight: 700; }
+.aside { margin: 5px 0 10px; color: #55646f; }
+.paths { margin-top: 8px; border-top: 1px solid var(--rule); }
+.paths button { display: grid; grid-template-columns: 1fr 56px 124px; width: 100%; padding: 8px 6px; border: 0; border-bottom: 1px solid var(--rule); background: none; text-align: left; font-variant-numeric: tabular-nums; }
+.paths button span { white-space: nowrap; text-align: right; }
+.paths button:hover, #cities button:hover { background: #f1eeda; }
+.paths button[aria-pressed="true"] { background: var(--land); }
+.head { display: flex; align-items: baseline; justify-content: space-between; }
+.when button { padding: 2px 9px; border: 1px solid var(--ink); background: none; }
+.when button + button { border-left: 0; }
+.when button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+#cities { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
+#cities button { position: relative; display: grid; grid-template-columns: 1fr auto; width: 100%; padding: 6px 6px 11px; border: 0; background: none; text-align: left; }
+#cities small { margin-left: 6px; color: #6b7781; font-size: .84rem; }
+#cities b { font-weight: 600; font-variant-numeric: tabular-nums; }
+#cities i { position: absolute; left: 6px; bottom: 5px; height: 3px; background: var(--note); transition: width .45s; }
+#cities button[aria-current] { background: var(--land); }
+#total { margin: 10px 6px 0; font-weight: 600; }
+details { margin-top: 26px; padding-top: 12px; border-top: 1px solid var(--rule); color: #55646f; }
+summary { cursor: pointer; color: var(--ink); font-weight: 600; }
+details button { padding: 5px 10px; border: 1px solid var(--ink); background: none; }
+@media (max-width: 1000px) { body { grid-template-columns: minmax(0, 1fr) 320px; } aside { padding-inline: 18px; } .paths button { grid-template-columns: 1fr 50px 118px; } }
+@media (max-width: 720px) { html, body { height: auto; } body { display: block; } .chart { height: 72vh; height: 72dvh; } aside { padding-top: 24px; border: 0; } .tide { left: 20px; right: 20px; bottom: 24px; width: auto; } }

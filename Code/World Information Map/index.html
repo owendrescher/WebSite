@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <script src="../shared/ot-load.js?v=6"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>World Information Map</title>
+  <link rel="icon" type="image/svg+xml" href="../shared/icons/world-map.svg?v=5e5331">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="styles.css?v=20261223" />
+  <style>
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-text">
+      <h1>World Information Map</h1>
+      <p class="lede">Click countries to add them together and see the combined totals. Click one again to take it out.</p>
+    </div>
+    <ul class="hints" aria-label="Map controls">
+      <li><kbd>Click</kbd> add / remove</li>
+      <li><kbd>Scroll</kbd> zoom</li>
+      <li><kbd>Drag</kbd> pan</li>
+    </ul>
+  </header>
+
+  <main class="layout">
+    <section class="map-wrap" id="map-wrap" aria-label="Interactive world map">
+      <div class="map-toolbar">
+        <button id="region-back" class="region-back" type="button" hidden>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg>
+          <span>World map</span>
+          <span class="region-back-sub" id="region-back-label"></span>
+          <kbd>Esc</kbd>
+        </button>
+      </div>
+
+      <div class="map-dock">
+      <div class="map-controls color-controls" aria-label="Combo colours">
+        <label class="color-tool" title="Combo fill colour">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect class="swatch-fill" x="2.75" y="2.75" width="10.5" height="10.5" rx="2.6" /></svg>
+          <input id="combo-color" type="color" value="#8fb8c6" aria-label="Combo fill colour" />
+        </label>
+        <label class="color-tool" title="Combo border colour">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect class="swatch-border" x="3.4" y="3.4" width="9.2" height="9.2" rx="2.2" /></svg>
+          <input id="combo-border-color" type="color" value="#546c74" aria-label="Combo border colour" />
+        </label>
+      </div>
+
+      <div class="map-controls" aria-label="Map zoom controls">
+        <button id="zoom-in" type="button" aria-label="Zoom in" title="Zoom in">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>
+        </button>
+        <button id="zoom-out" type="button" aria-label="Zoom out" title="Zoom out">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10" /></svg>
+        </button>
+        <span class="control-sep" aria-hidden="true"></span>
+        <button id="zoom-fit" type="button" aria-label="Zoom to selection" title="Zoom to selection" disabled>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" /></svg>
+        </button>
+        <button id="zoom-reset" type="button" aria-label="Reset view" title="Reset view">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" /><path d="M2.5 8h11M8 2.5c-2 2-2 9 0 11M8 2.5c2 2 2 9 0 11" /></svg>
+        </button>
+      </div>
+      </div>
+
+      <svg id="world-map" viewBox="0 0 1000 560" role="img" aria-labelledby="map-title"></svg>
+      <span id="map-title" class="sr-only">Political world map</span>
+      <div id="tooltip" class="tooltip" hidden></div>
+
+      <div id="map-status" class="map-status" role="status">
+        <span class="spinner" aria-hidden="true"></span>
+        <span id="map-status-text">Loading the world…</span>
+      </div>
+    </section>
+
+    <aside class="info-panel" aria-live="polite">
+      <div class="info-panel-head">
+        <div class="info-title-block">
+          <div id="flag-display" class="flag-display" aria-hidden="true"></div>
+          <p id="selection-summary" class="selection-summary">Nothing selected</p>
+          <h2 id="country-title">Choose a country</h2>
+          <p id="country-subtitle">Its figures appear here. Choose more to add them up.</p>
+        </div>
+        <button id="clear-selection" class="secondary-action" type="button" hidden>Clear</button>
+      </div>
+
+      <ul id="selection-chips" class="chips" aria-label="Selected countries"></ul>
+      <div id="stat-grid" class="stat-grid"></div>
+      <dl id="country-details" class="details-list"></dl>
+
+      <div id="empty-state" class="empty-state">
+        <ol>
+          <li><span>1</span>Click a country to see its figures.</li>
+          <li><span>2</span>Click more to add them, neighbours or not.</li>
+          <li><span>3</span>Population, GDP and area add up as you go.</li>
+        </ol>
+      </div>
+    </aside>
+  </main>
+
+  <template id="detail-row-template">
+    <div class="row">
+      <dt></dt>
+      <dd></dd>
+    </div>
+  </template>
+
+  <script src="script.js?v=20261223" defer></script>
+<script src="../shared/ot-corner.js?v=9" defer></script>
+</body>
+</html>

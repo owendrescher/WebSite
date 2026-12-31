@@ -2,56 +2,31 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script src="shared/ot-load.js?v=6"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>owentools</title>
-    <link rel="icon" type="image/png" href="favicon.png?v=2" />
+    <link rel="icon" type="image/svg+xml" href="shared/icons/ot-games.svg?v=3612e8">
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&family=Syne:wght@500;700;800&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="styles.css?v=20260512d" />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Syne:wght@800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css?v=20261230a" />
   </head>
-  <body>
-    <div class="ambient ambient-left"></div>
-    <div class="ambient ambient-right"></div>
-    <div class="grid-noise"></div>
-
-    <main class="fullscreen-shell">
-      <section class="launcher-grid" id="launcher-grid" aria-label="owentools launcher">
-        <a class="tool-panel slot-a reveal" data-tool-index="0"></a>
-        <a class="tool-panel slot-b reveal" data-tool-index="1"></a>
-        <a class="tool-panel slot-c reveal" data-tool-index="2"></a>
-        <a class="tool-panel slot-d reveal" data-tool-index="3"></a>
-        <a class="tool-panel slot-e reveal" data-tool-index="4"></a>
-        <a class="tool-panel slot-f reveal" data-tool-index="5"></a>
-        <a class="tool-panel slot-n reveal" data-tool-index="6"></a>
-        <a class="tool-panel slot-g reveal" data-tool-index="7"></a>
-        <a class="tool-panel slot-h reveal" data-tool-index="8"></a>
-        <a class="tool-panel slot-i reveal" data-tool-index="9"></a>
-        <a class="tool-panel slot-j reveal" data-tool-index="10"></a>
-        <a class="tool-panel slot-k reveal" data-tool-index="11"></a>
-        <a class="tool-panel slot-l reveal" data-tool-index="12"></a>
-        <a class="tool-panel slot-m reveal" data-tool-index="13"></a>
-
-        <section class="tool-core" aria-label="Launcher intro">
-          <h1>owentools<a class="owentools-two-secret" href="owentools2/index.html" aria-label="Open OwenTools 2"></a></h1>
-          <p class="core-copy">Open a tool.</p>
-          <div id="core-extra-links" class="core-extra-links" hidden></div>
-        </section>
+  <body data-page="games" data-root="">
+    <main class="wheel" id="wheel">
+      <section class="core" id="core">
+        <h1><a class="owen" href="tools/portfolio/index.html" aria-label="owen: portfolio"><span>o</span><span>w</span><span>e</span><span>n</span></a>tools</h1>
+        <p id="about">Open a tool, or press owen for the portfolio.</p>
+        <nav class="pages" aria-label="owentools pages">
+          <a href="index.html" aria-current="page">Games</a>
+          <a href="languages/index.html">Languages</a>
+          <a href="library/index.html">Library</a>
+          <a href="world/index.html">World</a>
+          <a href="workshop/index.html">Workshop</a>
+        </nav>
       </section>
     </main>
-
-    <script src="shared/supabase-config.js?v=20260510f"></script>
-    <script>
-      window.OWENTOOLS_SYNC = {
-        toolId: "launcher",
-        label: "owentools",
-        loginOnly: true
-      };
-    </script>
-    <script src="shared/owentools-sync.js?v=20260721durableSession1"></script>
-    <script src="app.js?v=20260902-nfl-route"></script>
+    <script src="owen.js?v=3" defer></script>
+    <script src="app.js?v=20270105"></script>
+    <script src="shared/ot-corner.js?v=9" defer data-launcher></script>
   </body>
 </html>

@@ -350,9 +350,15 @@ function escapeHtml(value) {
 }
 
 async function getJson(url) {
-  const response = await fetch(url, { cache: 'no-store' });
-  if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
-  return response.json();
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
+  try {
+    const response = await fetch(url, { cache: 'no-store', signal: controller.signal });
+    if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+    return await response.json();
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 async function getText(url) {
@@ -523,14 +529,22 @@ function formatKickoff(value) {
 }
 
 async function fetchScoreboard() {
-  const url = new URL(`${API_BASE}/scoreboard`);
-  url.searchParams.set('dates', `${compactDate(nflWeekStart(state.selectedDate))}-${compactDate(nflWeekEnd(state.selectedDate))}`);
-  url.searchParams.set('limit', '100');
-  const data = await getJson(url.toString());
-  return {
-    raw: data,
-    games: (data.events || []).map(normalizeGame),
-  };
+  const start = nflWeekStart(state.selectedDate);
+  // This ESPN host rejects date ranges. Query each day of the NFL week.
+  const days = await Promise.all(Array.from({ length: 7 }, (_, offset) => fetchScoreboardForDate(addDays(start, offset))));
+  return { raw: null, games: uniqueScheduleGames(days.flat()) };
+}
+
+function scheduleDate(game) {
+  const date = new Date(game.date);
+  if (!Number.isFinite(date.getTime())) return '';
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(date);
+  const value = (type) => parts.find((part) => part.type === type)?.value;
+  return `${value('year')}-${value('month')}-${value('day')}`;
+}
+
+function uniqueScheduleGames(games) {
+  return [...new Map(games.map((game) => [game.id, game])).values()].sort((a, b) => new Date(a.date) - new Date(b.date));
 }
 
 async function fetchScoreboardForDate(date) {
@@ -538,24 +552,35 @@ async function fetchScoreboardForDate(date) {
   url.searchParams.set('dates', compactDate(date));
   url.searchParams.set('limit', '100');
   const data = await getJson(url.toString());
-  return (data.events || []).map(normalizeGame);
+  return (data.events || []).map(normalizeGame).filter((game) => scheduleDate(game) === date);
+}
+
+const calendarScoreboardCache = new Map();
+function fetchCalendarScoreboard(year) {
+  const cached = calendarScoreboardCache.get(year);
+  if (cached && Date.now() - cached.created < 60000) return cached.promise;
+  const promise = getJson(`${API_BASE}/scoreboard?dates=${year}&limit=1000`)
+    .then((data) => (data.events || []).map(normalizeGame))
+    .catch((error) => { calendarScoreboardCache.delete(year); throw error; });
+  calendarScoreboardCache.set(year, { created: Date.now(), promise });
+  return promise;
 }
 
 async function fetchScoreboardRange(startDate, endDate) {
-  const url = new URL(`${API_BASE}/scoreboard`);
-  url.searchParams.set('dates', `${compactDate(startDate)}-${compactDate(endDate)}`);
-  url.searchParams.set('limit', '1000');
-  const data = await getJson(url.toString());
-  return (data.events || []).map(normalizeGame);
+  const years = [];
+  for (let year = Number(startDate.slice(0, 4)); year <= Number(endDate.slice(0, 4)); year++) years.push(year);
+  const games = (await Promise.all(years.map(fetchCalendarScoreboard))).flat();
+  return uniqueScheduleGames(games.filter((game) => {
+    const date = scheduleDate(game);
+    return date >= startDate && date <= endDate;
+  }));
 }
 
 async function fetchSeasonScoreboard(season, seasonType = '2') {
-  const url = new URL(`${API_BASE}/scoreboard`);
-  url.searchParams.set('dates', String(season));
-  url.searchParams.set('seasontype', String(seasonType));
-  url.searchParams.set('limit', '1000');
-  const data = await getJson(url.toString());
-  return (data.events || []).map(normalizeGame).filter((game) => Number(game.season?.year) === Number(season) && Number(game.season?.type) === Number(seasonType));
+  // dates=YEAR means calendar year, and ESPN ignores seasontype here.
+  // Include the following January/February, then filter by event season/type.
+  const games = (await Promise.all([Number(season), Number(season) + 1].map(fetchCalendarScoreboard))).flat();
+  return uniqueScheduleGames(games.filter((game) => Number(game.season?.year) === Number(season) && Number(game.season?.type) === Number(seasonType)));
 }
 
 async function findMostRecentSlateDate(anchorDate) {
@@ -729,13 +754,8 @@ async function fetchLeaders(seasonType = '2') {
     ['sacks', 'Sacks'],
     ['interceptions', 'Interceptions'],
   ];
-  const url = new URL(`${API_BASE}/statistics/leaders`);
-  url.searchParams.set('season', String(season));
-  url.searchParams.set('seasontype', String(seasonType));
-  url.searchParams.set('limit', '8');
   try {
     const data = await getJsonFirst([
-      url.toString(),
       `${CORE_BASE}/seasons/${season}/types/${seasonType}/leaders?lang=en&region=us`,
     ]);
     const leaders = {};
@@ -747,6 +767,7 @@ async function fetchLeaders(seasonType = '2') {
         entries: (bucket.leaders || bucket.athletes || []).map(normalizeLeader).filter(Boolean).slice(0, 8),
       };
     }
+    await nameLeaders(leaders, season);
     return leaders;
   } catch {
     return leadersFromGames(state.seasonGames.length ? state.seasonGames : state.games, categories);
@@ -806,11 +827,27 @@ function inferLeaderCategory(groupName, leader) {
   return '';
 }
 
+const leaderNames = new Map();
+/** The leaders feed only links to each athlete, so look the names up once and keep them. */
+async function nameLeaders(leaders, season) {
+  const entries = Object.values(leaders).flatMap((bucket) => bucket.entries).filter((entry) => entry.name === 'Player' && entry.id);
+  await Promise.all([...new Set(entries.map((entry) => entry.id))].map(async (id) => {
+    if (leaderNames.has(id)) return;
+    try { const athlete = await getJson(`${CORE_BASE}/seasons/${season}/athletes/${id}?lang=en&region=us`); leaderNames.set(id, { name: athlete.displayName || athlete.fullName || '', position: athlete.position?.abbreviation || '' }); } catch { /* keeps the placeholder */ }
+  }));
+  for (const entry of entries) {
+    const found = leaderNames.get(entry.id); if (found?.name) { entry.name = found.name; entry.position = found.position; }
+    const team = state.teams.find((item) => String(item.id) === entry.teamId) || state.games.flatMap((game) => [game.away, game.home]).find((item) => String(item.id) === entry.teamId);
+    if (team) { entry.team = team.name || team.abbrev; entry.logo = team.logo; entry.color = teamPalette(team.abbrev).primary; }
+  }
+}
+
 function normalizeLeader(entry) {
   const athlete = entry.athlete || entry;
   if (!athlete) return null;
   return {
-    id: athlete.id || '',
+    id: String(athlete.id || String(athlete.$ref || '').match(/athletes\/(\d+)/)?.[1] || ''),
+    teamId: String(entry.team?.$ref || '').match(/teams\/(\d+)/)?.[1] || '',
     name: athlete.displayName || athlete.fullName || athlete.shortName || 'Player',
     team: entry.team?.abbreviation || athlete.team?.abbreviation || '',
     logo: teamLogo(entry.team || athlete.team || {}),
@@ -2124,7 +2161,7 @@ function playerMatchupFitHtml(player, team, contextGame, forecast, scheme) {
   else if (best?.label.includes('under center')) allowed = opponent.defense.nonShotgunSuccessRate;
   else if (best?.label.includes('run') || pos === 'RB' || pos === 'FB') allowed = opponent.defense.rushSuccessRate;
   else if (best) allowed = opponent.defense.passSuccessRate;
-  const alignment = Number.isFinite(allowed) ? (allowed >= .45 ? `${opponentTeam.abbrev} has allowed ${percent(allowed)} success in that family — favorable alignment.` : `${opponentTeam.abbrev} has held that family to ${percent(allowed)} success — resistance point.`) : 'The opponent-specific tendency does not have a qualified public sample.';
+  const alignment = Number.isFinite(allowed) ? (allowed >= .45 ? `${opponentTeam.abbrev} has allowed ${percent(allowed)} success in that family: favorable alignment.` : `${opponentTeam.abbrev} has held that family to ${percent(allowed)} success: resistance point.`) : 'The opponent-specific tendency does not have a qualified public sample.';
   return `<section class="player-matchup-fit"><header><div><span class="eyebrow">Current matchup fit</span><strong>${escapeHtml(player.name)} vs ${escapeHtml(opponentTeam.name)} scheme</strong></div><small>${forecast.sampleGames.length} opponent-adjusted games</small></header><div>${metrics.map(([label,value])=>`<div><span>${escapeHtml(label)}</span><b>${escapeHtml(value)}</b></div>`).join('')}</div><p><b>${best ? `Best prior split: ${escapeHtml(best.label)}.` : 'No qualified player split.'}</b> ${escapeHtml(alignment)}</p></section>`;
 }
 
@@ -2180,42 +2217,103 @@ function quickGameForecast(game) {
 }
 
 function compactTeamRowHtml(team, side, projected, game) {
-  const palette = teamPalette(team); const isFinal = game.status?.type?.completed; const selected=teamPickSelected(game,side); const score = isFinal || game.status?.type?.state === 'in' ? team.score : projected.toFixed(1);
-  return `<button type="button" class="compact-team ${side} ${selected?'is-selected':''}" data-side="${side}" style="--team-primary:${palette.primary};--team-secondary:${palette.secondary};--team-tertiary:${palette.tertiary};--team-on-primary:${palette.onPrimary}"><i class="compact-team-logo"><img src="${escapeHtml(team.logo)}" alt="" width="25" height="25"></i><span><strong>${escapeHtml(team.abbrev)}</strong><small>${escapeHtml(team.record || '--')}</small></span><b>${escapeHtml(score)}</b><em>${selected?'PICKED':isFinal || game.status?.type?.state === 'in' ? 'score' : 'proj'}</em></button>`;
+  const palette = teamPalette(team);
+  const started = game.status?.type?.completed || game.status?.type?.state === 'in';
+  const selected = teamPickSelected(game, side);
+  const score = started ? team.score : '\u2014';
+  const possession = game.status?.type?.state === 'in' && possessionTeam(game) === String(team.id);
+  const quarters = Math.max(4, game.away.linescores?.length || 0, game.home.linescores?.length || 0);
+  const context = started
+    ? `<span class="quarter-scores" style="--quarters:${quarters}">${Array.from({length: quarters}, (_, index) => `<span><small>${index < 4 ? index + 1 : 'OT' + (index > 4 ? index - 3 : '')}</small><b>${escapeHtml(team.linescores?.[index]?.displayValue ?? team.linescores?.[index]?.value ?? '\u2014')}</b></span>`).join('')}</span>`
+    : `<span class="team-full">${escapeHtml(team.shortName || team.name)}</span>`;
+  const rival = side === 'away' ? game.home : game.away;
+  const result = gamePhase(game) === 'post' ? (Number(team.score) > Number(rival.score) ? 'is-winner' : Number(team.score) < Number(rival.score) ? 'is-loser' : '') : '';
+  return `<div class="nfl-score-row ${side} ${result}" style="--team-primary:${palette.primary};--team-secondary:${palette.secondary};--team-tertiary:${palette.tertiary};--team-readable:${readableTeamColor(palette.primary)};--team-on-primary:${palette.onPrimary}"><button type="button" class="compact-team ${side} ${selected?'is-selected':''}" data-side="${side}" aria-label="Pick ${escapeHtml(team.abbrev)}" aria-pressed="${selected}"><i class="compact-team-logo"><img src="${escapeHtml(team.logo)}" alt="" width="34" height="34"></i><span><strong>${escapeHtml(team.abbrev)}</strong><small>${escapeHtml(team.record || '--')}</small></span></button><div class="team-game-context">${context}${possession ? '<span class="ball-possession">BALL</span>' : ''}</div><div class="nfl-score ${started ? '' : 'is-projected'}" ${started ? '' : 'title="Projected points. This game has not been played."'}><b>${started ? escapeHtml(score) : Math.round(projected)}</b><small>${selected ? 'PICKED' : started ? 'PTS' : 'PROJ'}</small></div></div>`;
+}
+
+/** pre, in or post: the one fact every card must make obvious. */
+function gamePhase(game) { const type = game.status?.type || {}; return type.completed || type.state === 'post' ? 'post' : type.state === 'in' ? 'in' : 'pre'; }
+
+function phaseHtml(game) {
+  const phase = gamePhase(game); const start = new Date(game.date); const now = new Date();
+  const dayKey = (date) => date.toLocaleDateString('en-US', { timeZone: 'America/New_York' });
+  const time = start.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' });
+  const day = start.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/New_York' });
+  if (phase === 'in') return `<span class="when is-in">LIVE</span><b>${escapeHtml(statusText(game))}</b>`;
+  if (phase === 'post') return `<span class="when is-post">${escapeHtml(/OT/.test(game.status?.type?.shortDetail || '') ? 'FINAL/OT' : 'FINAL')}</span><b>${escapeHtml(day)}</b>`;
+  const minutes = Math.round((start - now) / 60000);
+  const label = minutes > 0 && minutes < 90 ? `IN ${minutes} MIN` : dayKey(start) === dayKey(now) ? 'TODAY' : dayKey(start) === dayKey(new Date(now.getTime() + 86400000)) ? 'TOMORROW' : 'UPCOMING';
+  return `<span class="when is-pre">${label}</span><b>${escapeHtml(label === 'UPCOMING' ? day : day.split(',')[0])}, ${escapeHtml(time)}</b>`;
+}
+
+/** A finished game in a few words. */
+function finalStory(game) {
+  const away = Number(game.away.score); const home = Number(game.home.score); const margin = Math.abs(away - home); const total = away + home;
+  const winner = away > home ? game.away : home > away ? game.home : null;
+  if (!winner) return '🤝 A tie';
+  const loser = winner === game.away ? game.home : game.away;
+  const who = winner.shortName || winner.abbrev;
+  if (Number(loser.score) === 0) return `🧱 ${who} pitch a shutout`;
+  if (margin <= 3) return `😱 ${who} survive by ${margin}`;
+  if (margin >= 21) return `💥 ${who} win big, by ${margin}`;
+  if (total >= 60) return `🎆 ${who} win a ${total}-point shootout`;
+  if (total <= 27) return `🥊 ${who} grind it out by ${margin}`;
+  return `🏆 ${who} win by ${margin}`;
+}
+
+function scoreboardStateHtml(game) {
+  if (gamePhase(game) === 'post') return `<button type="button" class="score-state-strip is-final" aria-label="Open ${escapeHtml(game.shortName || game.name)}"><strong>${escapeHtml(finalStory(game))}</strong><b aria-hidden="true">\u203a</b></button>`;
+  if (gamePhase(game) === 'pre') {
+    const forecast = quickGameForecast(game); const sure = forecast.favoriteWin;
+    const mood = sure < .55 ? '🪙 Coin flip' : sure >= .72 ? '🔒 Heavy favorite' : '📈 Leaning';
+    return `<button type="button" class="score-state-strip is-pre" style="--sure:${Math.round(sure * 100)}%" aria-label="Open ${escapeHtml(game.shortName || game.name)}"><strong>${mood}: ${escapeHtml(forecast.favorite.shortName || forecast.favorite.abbrev)} ${percent(sure)}</strong><b aria-hidden="true">\u203a</b></button>`;
+  }
+  const live = game.status?.type?.state === 'in';
+  const detail = live
+    ? [game.situation?.downDistanceText, game.situation?.possessionText, game.situation?.lastPlay?.text].filter(Boolean).join(' \u00b7 ')
+    : [game.odds?.details, game.odds?.overUnder != null ? `O/U ${game.odds.overUnder}` : '', game.broadcast].filter(Boolean).join(' \u00b7 ');
+  return `<button type="button" class="score-state-strip ${live ? 'is-live' : ''}" aria-label="Open ${escapeHtml(game.shortName || game.name)} lineup"><strong>${escapeHtml(statusText(game))}</strong><span title="${escapeHtml(detail)}">${escapeHtml(detail || game.venue || 'Game details')}</span><b aria-hidden="true">\u203a</b></button>`;
 }
 
 function compactForecastHtml(game, forecast) {
-  if (game.status?.type?.completed) {
-    const winner = game.away.winner ? game.away : game.home.winner ? game.home : null;
-    return `<div class="compact-pick final"><strong>${winner ? `${escapeHtml(winner.abbrev)} WON` : 'FINAL'}</strong><span>${escapeHtml(forecast.topEdge)}</span></div>`;
-  }
-  return `<div class="compact-pick"><strong>${escapeHtml(forecast.favorite.abbrev)} ${percent(forecast.favoriteWin)}</strong><span>${escapeHtml(forecast.topEdge)}</span><i style="width:${Math.round(forecast.favoriteWin * 100)}%"></i></div>`;
+  if (gamePhase(game) === 'post') return `<div class="compact-pick final"><span>📍 ${escapeHtml(game.venue || 'Final')}</span></div>`;
+  const line = [game.broadcast ? `📺 ${game.broadcast}` : '', game.odds?.details, game.odds?.overUnder != null && game.odds?.overUnder !== '' ? `O/U ${game.odds.overUnder}` : ''].filter(Boolean).join(' \u00b7 ');
+  return `<div class="compact-pick" title="${escapeHtml(forecast.topEdge)}"><span>${escapeHtml(line || `📍 ${game.venue || 'Kickoff to come'}`)}</span></div>`;
 }
 
 function renderScoreboard() {
   els.gamesGrid.replaceChildren();
   if (!state.games.length) {
-    els.gamesGrid.innerHTML = `<div class="empty">No NFL games loaded for ${escapeHtml(longDate(state.selectedDate))}. Try a Sunday, Monday, Thursday, or playoff date.</div>`;
+    els.gamesGrid.innerHTML = `<div class="empty">No NFL games loaded for ${escapeHtml(longDate(state.selectedDate))}. Try another week with the arrows at the top.</div>`;
     return;
   }
-  for (const game of [...state.games].sort((a, b) => new Date(a.date) - new Date(b.date))) {
+  const phaseOrder = { in: 0, pre: 1, post: 2 };
+  const counts = { in: 0, pre: 0, post: 0 };
+  state.games.forEach((game) => { counts[gamePhase(game)] += 1; });
+  let tally = document.getElementById('slateTally');
+  if (!tally) { tally = document.createElement('div'); tally.id = 'slateTally'; els.gamesGrid.before(tally); }
+  tally.innerHTML = [['in', 'live now'], ['pre', 'still to play'], ['post', 'finished']].filter(([phase]) => counts[phase]).map(([phase, label]) => `<span class="when is-${phase}">${counts[phase]} ${label}</span>`).join('');
+  for (const game of [...state.games].sort((a, b) => phaseOrder[gamePhase(a)] - phaseOrder[gamePhase(b)] || new Date(a.date) - new Date(b.date))) {
     const forecast = quickGameForecast(game); const awayPalette = teamPalette(game.away); const homePalette = teamPalette(game.home);
     const node = els.gameTemplate.content.firstElementChild.cloneNode(true);
     node.dataset.gameId = game.id;
+    node.classList.add(`state-${gamePhase(game)}`);
+    node.title = `${game.shortName || game.name} · ${game.venue || 'Venue unavailable'}`;
     node.style.cssText += `;${teamPaletteVars(game.away, game.home)}`;
     node.style.setProperty('--away-color', awayPalette.primary);
     node.style.setProperty('--home-color', homePalette.primary);
     node.style.setProperty('--game-accent', homePalette.primary);
     node.style.setProperty('--ghost-logo', `url("${game.home.logo || game.away.logo}")`);
-    node.querySelector('.game-meta').innerHTML = `<span>${escapeHtml(game.dateText || statusText(game))}</span><span>${escapeHtml(game.broadcast || statusText(game))}</span>`;
-    node.querySelector('.compact-matchup').innerHTML = `${compactTeamRowHtml(game.away, 'away', forecast.awayPoints, game)}<span class="compact-at">AT</span>${compactTeamRowHtml(game.home, 'home', forecast.homePoints, game)}`;
+    node.querySelector('.game-meta').innerHTML = `<span class="meta-when">${phaseHtml(game)}</span>`;
+    node.querySelector('.compact-matchup').innerHTML = `${compactTeamRowHtml(game.away, 'away', forecast.awayPoints, game)}${compactTeamRowHtml(game.home, 'home', forecast.homePoints, game)}`;
+    node.querySelector('.game-state').innerHTML = scoreboardStateHtml(game);
     node.querySelector('.compact-forecast').innerHTML = compactForecastHtml(game, forecast);
     node.querySelectorAll('.compact-team').forEach((row) => {
       row.dataset.pickable = 'true';
       const selected = state.slip.some((item) => item.type === 'team' && item.gameId === game.id && item.side === row.dataset.side);
       row.classList.toggle('is-selected', selected);
     });
-    node.querySelector('.game-card-footer').innerHTML = `<span>${escapeHtml(game.venue || game.week?.text || '')}</span><strong>OPEN FORECAST →</strong>`;
+    node.querySelector('.game-card-footer').innerHTML = `<span>${escapeHtml(game.venue || game.week?.text || '')}</span><strong>LINEUP / MATCHUP \u2192</strong>`;
     const watchBtn = node.querySelector('.watch-btn');
     watchBtn.classList.toggle('active', state.watched.includes(game.id));
     watchBtn.textContent = state.watched.includes(game.id) ? '*' : '+';
@@ -2266,6 +2364,8 @@ function footerText(game) {
   return details.join(' | ') || 'Click card for leaders, drives, and box score';
 }
 
+const NFL_DIVISIONS = { 'AFC East': 'BUF MIA NE NYJ', 'AFC North': 'BAL CIN CLE PIT', 'AFC South': 'HOU IND JAX TEN', 'AFC West': 'DEN KC LV LAC', 'NFC East': 'DAL NYG PHI WSH', 'NFC North': 'CHI DET GB MIN', 'NFC South': 'ATL CAR NO TB', 'NFC West': 'ARI LAR SF SEA' };
+const divisionOf = (team) => Object.keys(NFL_DIVISIONS).find((name) => NFL_DIVISIONS[name].split(' ').includes(team.abbrev) || NFL_DIVISIONS[name].split(' ').includes(normalizedNflTeam(team.abbrev))) || team.division || 'NFL';
 function renderTeams() {
   if (!state.teams.length) {
     els.teamsTableWrap.innerHTML = '<div class="empty">Team information has not loaded yet.</div>';
@@ -2276,13 +2376,13 @@ function renderTeams() {
   if (state.groupDivisions) {
     const groups = new Map();
     rows.forEach((team) => {
-      const division = team.division || 'NFL';
+      const division = divisionOf(team);
       if (!groups.has(division)) groups.set(division, []);
       groups.get(division).push(team);
     });
     els.teamsTableWrap.innerHTML = [...groups.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([division, teams]) => `
-      <div class="division-title">${escapeHtml(division)}</div>
-      ${teamTableHtml(teams)}
+      <section class="division-block"><div class="division-title">${escapeHtml(division)}</div>
+      ${teamTableHtml(teams)}</section>
     `).join('');
   } else {
     els.teamsTableWrap.innerHTML = teamTableHtml(rows);
@@ -2328,8 +2428,8 @@ function teamTableHtml(teams) {
             <td>${escapeHtml(displayPct(team.winPct || numberFromRecord(team.record)))}</td>
             <td>${escapeHtml(team.pointsFor)}</td>
             <td>${escapeHtml(team.pointsAgainst)}</td>
-            <td>${escapeHtml(team.differential)}</td>
-            <td>${escapeHtml(team.streak)}</td>
+            <td class="${Number(team.differential) > 0 ? 'is-up' : Number(team.differential) < 0 ? 'is-down' : ''}">${Number(team.differential) > 0 ? '+' : ''}${escapeHtml(team.differential)}</td>
+            <td class="${/^W/.test(team.streak) ? 'is-up' : /^L/.test(team.streak) ? 'is-down' : ''}">${escapeHtml(team.streak)}</td>
           </tr>
         `).join('')}
       </tbody>
@@ -2344,19 +2444,23 @@ function displayPct(value) {
 }
 
 function renderLeaders() {
-  const buckets = Object.values(state.leaders);
+  // Grouped so each tab is one part of the game.
+  const groups = [['🎯 Passing', ['passingYards', 'passingTouchdowns', 'quarterbackRating']], ['🏃 Rushing', ['rushingYards', 'rushingTouchdowns']], ['🙌 Receiving', ['receivingYards', 'receptions', 'receivingTouchdowns']], ['🛡️ Defense', ['totalTackles', 'sacks', 'interceptions', 'passesDefended']], ['🦶 Scoring and kicking', ['totalTouchdowns', 'totalPoints', 'kickoffYards', 'puntYards']]];
+  const listed = groups.flatMap(([, keys]) => keys);
+  const groupOf = (name) => (groups.find(([, keys]) => keys.includes(name)) || ['More'])[0];
+  const buckets = Object.entries(state.leaders).sort((a, b) => ((listed.indexOf(a[0]) + 1) || 99) - ((listed.indexOf(b[0]) + 1) || 99)).map(([name, bucket]) => ({ ...bucket, group: groupOf(name) }));
   if (!buckets.length) {
     els.leadersGrid.innerHTML = '<div class="empty">Leader data is not loaded yet.</div>';
     return;
   }
   els.leadersGrid.innerHTML = buckets.map((bucket) => `
-    <section class="leader-card">
+    <section class="leader-card" data-group="${escapeHtml(bucket.group)}">
       <header><span class="eyebrow">${escapeHtml(bucket.label || 'Leaders')}</span></header>
       <div class="leader-list">
         ${(bucket.entries || []).length ? bucket.entries.map((entry, index) => `
-          <div class="leader-row">
-            <strong>${index + 1}</strong>
-            <div class="leader-main"><strong>${escapeHtml(entry.name)}</strong><span>${escapeHtml(entry.team || 'NFL')}</span></div>
+          <div class="leader-row ${index ? '' : 'is-first'}" style="--row-color:${escapeHtml(entry.color || '#2a3a4c')}">
+            <strong>${['🥇', '🥈', '🥉'][index] || index + 1}</strong>${entry.logo ? `<img src="${escapeHtml(entry.logo)}" alt="" width="26" height="26">` : ''}
+            <div class="leader-main"><strong>${escapeHtml(entry.name)}</strong><span>${escapeHtml([entry.position, entry.team || 'NFL'].filter(Boolean).join(', '))}</span></div>
             <div class="leader-value">${escapeHtml(entry.value)}</div>
           </div>
         `).join('') : '<div class="empty">Unavailable from source</div>'}
@@ -2366,6 +2470,7 @@ function renderLeaders() {
 }
 
 function renderBetSlip() {
+  if (!els.betSlip) return;
   if (!state.slip.length) {
     els.betSlip.innerHTML = '<div class="empty">No picks yet. Click a team row or use the prop builder.</div>';
     return;
@@ -2386,10 +2491,11 @@ function renderWatchList() {
       <div class="leader-main"><strong>${escapeHtml(game.shortName || game.name)}</strong><span>${escapeHtml(statusText(game))}</span></div>
       <span class="leader-value">${escapeHtml(game.away.score)}-${escapeHtml(game.home.score)}</span>
     </div>
-  `).join('') : '<div class="empty">No watched games on this slate.</div>';
+  `).join('') : '<div class="empty">👀 No games on your list this week. Press + on a game card to add one.</div>';
 }
 
 function renderSlateNotes() {
+  if (!els.slateNotes) return;
   const live = state.games.filter((game) => game.status?.type?.state === 'in').length;
   const finals = state.games.filter((game) => game.status?.type?.completed).length;
   const withOdds = state.games.filter((game) => game.odds?.details || game.odds?.overUnder).length;
@@ -2408,21 +2514,33 @@ function renderSlateNotes() {
 function renderTouchdownFeed() {
   if (!els.touchdownFeed) return;
   if (!state.touchdowns.length) {
-    els.touchdownFeed.innerHTML = '<div class="empty">No touchdowns found for this slate yet.</div>';
+    const watching = typeof liveState !== 'undefined' && liveState.timer;
+    els.touchdownFeed.innerHTML = `<div class="empty">🏈 No touchdowns yet this week.${watching ? '<br>New ones will appear here automatically.' : ''}</div>`;
     return;
   }
-  els.touchdownFeed.innerHTML = state.touchdowns.map((td) => `
-    <article class="td-item">
-      <img src="${escapeHtml(td.logo)}" alt="${escapeHtml(td.team || 'NFL')} logo" />
+  const highlightSince = Date.now() - TD_HIGHLIGHT_MS;
+  const html = dedupeTouchdowns(state.touchdowns).sort((a, b) => b.sortTime - a.sortTime).map((td) => `
+    <article class="td-item${(liveState.newTouchdownAt.get(`${td.gameId}:${td.id}`) || 0) > highlightSince ? ' is-new' : ''}" style="--td-primary:${escapeHtml(td.color || '#166c91')};--td-accent:${escapeHtml(td.accent || '#66d9ff')};--td-secondary:${escapeHtml(td.secondary || '#66d9ff')}">
+      <div class="td-portrait"><img class="td-headshot" src="${escapeHtml(td.headshot || td.logo || 'football.png')}" data-fallback="${escapeHtml(td.logo || 'football.png')}" alt="${escapeHtml(td.scorer || td.team || 'NFL')}" />${td.headshot && td.logo ? `<img class="td-team-badge" src="${escapeHtml(td.logo)}" alt="${escapeHtml(td.team)}" />` : ''}</div>
       <div class="td-main">
         <strong>${escapeHtml(td.headline)}</strong>
+        <b class="td-result">${escapeHtml(td.result || 'Touchdown')}</b>
         <span>${escapeHtml(td.detail)}</span>
+        <small>${escapeHtml(td.gameLabel)}${td.score ? ` · ${escapeHtml(td.score)}` : ''}</small>
+        <small>${escapeHtml(td.dateLabel || '')} · ${escapeHtml(td.time)}${td.eventTime ? ` · ${escapeHtml(td.eventTime)} ET` : ''}</small>
+        <details><summary>Play details</summary><p>${escapeHtml(td.raw)}</p></details>
       </div>
-      <div class="td-time">${escapeHtml(td.time)}</div>
     </article>
   `).join('');
+  if (renderTouchdownFeed.lastHtml === html && els.touchdownFeed.querySelector('.td-item')) return;
+  renderTouchdownFeed.lastHtml = html;
+  els.touchdownFeed.innerHTML = html;
+  els.touchdownFeed.querySelectorAll('.td-headshot').forEach((img) => {
+    img.onerror = () => { img.onerror = null; img.src = img.dataset.fallback; };
+  });
 }
 
+const lastScoringSummaries = new Map();
 async function fetchTouchdownsForSlate(games = state.games) {
   const summaries = await Promise.all((games || []).map((game) => (
     getJson(`${API_BASE}/summary?event=${encodeURIComponent(game.id)}`)
@@ -2430,18 +2548,54 @@ async function fetchTouchdownsForSlate(games = state.games) {
       .catch(() => ({ game, summary: null }))
   )));
   const touchdowns = [];
+  const loadedGameIds = new Set();
   for (const { game, summary } of summaries) {
+    if (summary && typeof summary === 'object') { lastScoringSummaries.set(game.id, summary); loadedGameIds.add(game.id); }
     enrichGameFromSummary(game, summary);
-    const plays = [
-      ...(summary?.scoringPlays || []),
-      ...(summary?.drives?.previous || []).flatMap((drive) => drive?.plays || []),
-    ];
+    const plays = touchdownPlays(summary);
     for (const play of plays) {
-      const td = normalizeTouchdownPlay(game, play);
+      const td = normalizeTouchdownPlay(game, play, summary);
       if (td) touchdowns.push(td);
     }
   }
-  return dedupeTouchdowns(touchdowns).sort((a, b) => a.sortTime - b.sortTime || a.gameLabel.localeCompare(b.gameLabel));
+  const result = dedupeTouchdowns(touchdowns).sort((a, b) => b.sortTime - a.sortTime || a.gameLabel.localeCompare(b.gameLabel));
+  // Callers replace TDs only for games whose summary actually arrived; a timed-out
+  // request must not wipe that game's touchdowns from the tracker.
+  result.loadedGameIds = loadedGameIds;
+  return result;
+}
+
+// Merge freshly loaded touchdowns into the tracker. Games whose summary failed keep what they
+// had; a summary that came back without any scoring data (ESPN mid-update) keeps the old list too.
+function mergeTouchdownUpdate(current, touchdowns, loadedGameIds) {
+  const replace = new Set();
+  for (const id of loadedGameIds || []) {
+    const summary = lastScoringSummaries.get(id);
+    const hadAny = (current || []).some((td) => td.gameId === id);
+    const hasNew = (touchdowns || []).some((td) => td.gameId === id);
+    const partial = !Array.isArray(summary?.scoringPlays) && !summary?.drives;
+    if (hasNew || !hadAny || !partial) replace.add(id);
+  }
+  return dedupeTouchdowns([
+    ...(current || []).filter((td) => !replace.has(td.gameId)),
+    ...(touchdowns || []).filter((td) => replace.has(td.gameId)),
+  ]).sort((a, b) => b.sortTime - a.sortTime);
+}
+
+function touchdownPlays(summary) {
+  const drives = [...(summary?.drives?.previous || []), summary?.drives?.current].filter(Boolean);
+  const detailed = drives.flatMap((drive) => drive.plays || []);
+  const scores = summary?.scoringPlays || [];
+  const matched = new Set();
+  const merged = scores.map((score) => {
+    const detail = detailed.find((play) => (score.id && String(play.id) === String(score.id))
+      || (play.scoringType?.name === 'touchdown' && score.scoringType?.name === 'touchdown'
+        && play.period?.number === score.period?.number && play.clock?.displayValue === score.clock?.displayValue
+        && play.homeScore === score.homeScore && play.awayScore === score.awayScore));
+    if (detail) matched.add(detail);
+    return { ...detail, ...score, fullText: detail?.text || score.text, wallclock: detail?.wallclock || score.wallclock };
+  });
+  return [...merged, ...detailed.filter((play) => !matched.has(play))];
 }
 
 function enrichGameFromSummary(game, summary) {
@@ -2458,28 +2612,44 @@ function enrichGameFromSummary(game, summary) {
   if (summary.leaders?.length) game.leaders = summary.leaders;
 }
 
-function normalizeTouchdownPlay(game, play) {
+function normalizeTouchdownPlay(game, play, summary) {
   const text = play?.text || play?.description || play?.displayResult || '';
   const lower = text.toLowerCase();
-  const isTouchdown = lower.includes('touchdown') || /\btd\b/i.test(text) || play?.scoringType?.name === 'touchdown';
+  if (/no play|overturned|reversed|nullified/i.test(text)) return null;
+  const isTouchdown = play?.scoringType?.name === 'touchdown' || /touchdown/i.test(play?.type?.text || '')
+    || (play?.scoringPlay !== false && (lower.includes('touchdown') || /\btd\b/i.test(text)));
   if (!isTouchdown) return null;
   const team = touchdownTeam(game, play);
   const parsed = parseTouchdownText(text);
+  const athletes = (summary?.boxscore?.players || []).flatMap((block) => (block.statistics || []).flatMap((category) => (category.athletes || []).map((row) => row.athlete)));
+  const athlete = athletes.find((entry) => entry?.displayName === parsed.scorer || entry?.shortName === parsed.scorer);
+  const scorer = athlete?.displayName || parsed.scorer || '';
+  const palette = teamPalette(team || {});
   const period = play?.period?.number || play?.period || '';
   const clock = play?.clock?.displayValue || play?.clock || play?.displayClock || '';
   const gameClock = [period ? `Q${period}` : '', clock].filter(Boolean).join(' ');
-  const headline = parsed.headline || `${team?.abbrev || 'NFL'} Touchdown`;
+  const headline = scorer || `${team?.abbrev || 'NFL'} Touchdown`;
   return {
     id: String(play?.id || `${game.id}:${text}:${gameClock}`),
     gameId: game.id,
     gameLabel: game.shortName || game.name,
     team: team?.abbrev || '',
     logo: team?.logo || '',
+    scorer,
+    headshot: athlete?.headshot?.href || (athlete?.id ? `https://a.espncdn.com/i/headshots/nfl/players/full/${encodeURIComponent(athlete.id)}.png` : ''),
+    color: palette.primary,
+    accent: readableTeamColor(palette.primary),
+    secondary: palette.secondary,
     headline,
-    detail: `${game.shortName || game.name} | ${parsed.detail || text || 'Touchdown'}`,
+    result: parsed.result,
+    detail: parsed.passer ? `Pass from ${parsed.passer}` : parsed.detail || text,
+    score: play.awayScore != null && play.homeScore != null ? `${game.away.abbrev} ${play.awayScore} – ${game.home.abbrev} ${play.homeScore}` : '',
+    dateLabel: new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' }).format(new Date(game.date)),
     time: gameClock || statusText(game),
-    sortTime: touchdownSortValue(game, period, clock),
-    raw: text,
+    period, clock,
+    eventTime: Number.isFinite(Date.parse(play.wallclock)) ? new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }).format(new Date(play.wallclock)) : '',
+    sortTime: Date.parse(play.wallclock) || touchdownSortValue(game, period, clock),
+    raw: play.fullText || text,
   };
 }
 
@@ -2560,48 +2730,35 @@ function gameStatRows(game) {
 }
 
 function touchdownTeam(game, play) {
-  const teamId = String(play?.team?.id || play?.teamId || play?.scoringTeam?.id || '');
+  const teamId = String(play?.scoringTeam?.id || play?.team?.id || play?.teamId || play?.end?.team?.id || '');
   if (teamId && String(game.away.id) === teamId) return game.away;
   if (teamId && String(game.home.id) === teamId) return game.home;
   const text = `${play?.team?.abbreviation || play?.team?.displayName || ''} ${play?.text || play?.description || ''}`.toLowerCase();
   if (text.includes(String(game.away.abbrev || '').toLowerCase())) return game.away;
   if (text.includes(String(game.home.abbrev || '').toLowerCase())) return game.home;
-  return game.home;
+  return null;
 }
 
 function parseTouchdownText(text) {
   const clean = String(text || '').replace(/\s+/g, ' ').trim();
-  let match = clean.match(/^(.+?)\s+pass(?:ed)?\s+.*?\s+to\s+(.+?)\s+for\s+.*?touchdown/i)
-    || clean.match(/^(.+?)\s+pass\s+to\s+(.+?)\s+for\s+.*?td/i);
+  const brief = clean.replace(/\s*\([^)]*\)/g, '').trim();
+  let match = brief.match(/^(.+?)\s+(\d+)\s+(?:yd|yard)s?\s+(.+)$/i);
   if (match) {
-    return {
-      headline: `${shortPlayerName(match[1])} to ${shortPlayerName(match[2])}`,
-      detail: `Passing TD | ${clean}`,
-    };
+    const [, scorer, yards, action] = match;
+    const passer = action.match(/pass from\s+(.+)/i)?.[1]?.trim();
+    const kind = passer ? 'Receiving' : /interception/i.test(action) ? 'Interception return'
+      : /fumble/i.test(action) ? (/recover/i.test(action) ? 'Fumble recovery' : 'Fumble return')
+      : /blocked/i.test(action) ? 'Blocked kick return' : /punt/i.test(action) ? 'Punt return' : /kickoff|kick return/i.test(action) ? 'Kick return'
+      : /run|rush/i.test(action) ? 'Rushing' : 'Return';
+    return { scorer: scorer.trim(), passer, result: `${yards} YD · ${kind} TD`, detail: `${yards}-yard ${action}` };
   }
-  match = clean.match(/^(.+?)\s+(?:run|rush|rushed)\s+.*?touchdown/i)
-    || clean.match(/^(.+?)\s+\d+\s+yd\s+run/i);
-  if (match) {
-    return {
-      headline: `${shortPlayerName(match[1])} rushing TD`,
-      detail: `Rushing TD | ${clean}`,
-    };
-  }
-  match = clean.match(/^(.+?)\s+(?:return|returns|returned)\s+.*?touchdown/i);
-  if (match) {
-    return {
-      headline: `${shortPlayerName(match[1])} return TD`,
-      detail: `Return TD | ${clean}`,
-    };
-  }
-  match = clean.match(/^(.+?)\s+.*?touchdown/i);
-  if (match) {
-    return {
-      headline: `${shortPlayerName(match[1])} TD`,
-      detail: clean,
-    };
-  }
-  return { headline: '', detail: clean };
+  match = brief.match(/^(.+?)\s+pass(?:ed)?\s+.*?to\s+(.+?)\s+for\s+(\d+)\s+yards?.*touchdown/i);
+  if (match) return { scorer: match[2], passer: match[1], result: `${match[3]} YD · Receiving TD`, detail: clean };
+  match = brief.match(/INTERCEPTED by\s+(.+?)(?:\.\s|\s+at\s|,)/i) || brief.match(/RECOVERED by\s+[A-Z]+-([^,]+?)(?:\s+at\s|\s+for\s|,)/i);
+  if (match) return { scorer: match[1].trim(), result: /INTERCEPTED/i.test(brief) ? 'Interception return TD' : 'Fumble recovery TD', detail: clean };
+  match = brief.match(/^([\w.'’-]+(?:\s+[\w.'’-]+){0,3}?)\s+(?:run|rush|rushed|left|right|up the middle|scrambles).*touchdown/i);
+  if (match) return { scorer: match[1], result: 'Rushing TD', detail: clean };
+  return { scorer: '', result: 'Touchdown', detail: clean };
 }
 
 function shortPlayerName(value) {
@@ -2620,19 +2777,24 @@ function touchdownSortValue(game, period, clock) {
   const quarter = Number(period) || 0;
   const match = String(clock || '').match(/(\d+):(\d+)/);
   const secondsLeft = match ? (Number(match[1]) * 60) + Number(match[2]) : 0;
-  return gameTime + (quarter * 100000) - secondsLeft;
+  return gameTime + (Math.max(0, quarter - 1) * 900 + (900 - secondsLeft)) * 1000;
 }
 
 function dedupeTouchdowns(items) {
   const map = new Map();
+  const moments = new Set();
   for (const item of items) {
-    const keyName = `${item.gameId}:${item.id}:${item.raw}`;
-    if (!map.has(keyName)) map.set(keyName, item);
+    const keyName = `${item.gameId}:${item.id}`;
+    const moment = item.period && item.clock && item.team ? `${item.gameId}:${item.period}:${item.clock}:${item.team}` : '';
+    if (map.has(keyName) || (moment && moments.has(moment))) continue;
+    map.set(keyName, item);
+    if (moment) moments.add(moment);
   }
   return [...map.values()];
 }
 
 function populatePropOptions() {
+  if (!els.propOptions) return;
   const values = new Set();
   state.games.forEach((game) => {
     values.add(game.name);
@@ -2679,25 +2841,307 @@ function toggleWatch(gameId) {
 function currentGameDialogView() { return { tab:els.gameDialog?.querySelector('.madden-dialog-tabs [data-game-detail-tab].active')?.dataset.gameDetailTab || els.gameDialog?.querySelector('[data-game-detail-panel].active')?.dataset.gameDetailPanel || '', edge:els.gameDialog?.querySelector('[data-matchup-edge-tab].active')?.dataset.matchupEdgeTab || 'qb' }; }
 function restoreGameDialogView(view) { if (!view?.tab) return; const panel=els.gameDialog.querySelector(`[data-game-detail-panel="${view.tab}"]`); if (!panel) return; els.gameDialog.querySelectorAll('.madden-dialog-tabs [data-game-detail-tab]').forEach((button)=>button.classList.toggle('active',button.dataset.gameDetailTab===view.tab)); els.gameDialog.querySelectorAll('[data-game-detail-panel]').forEach((item)=>item.classList.toggle('active',item===panel)); if (view.tab==='edges'&&view.edge) { els.gameDialog.querySelectorAll('[data-matchup-edge-tab]').forEach((button)=>button.classList.toggle('active',button.dataset.matchupEdgeTab===view.edge)); els.gameDialog.querySelectorAll('[data-matchup-edge-panel]').forEach((item)=>item.classList.toggle('active',item.dataset.matchupEdgePanel===view.edge)); } }
 
+// Rows are listed as matchup pairs: what a team produces, then what it gives up.
+// `pair` links them so each cell can be judged against the opponent's other half.
+// Touchdown rows lead each section.
+const TEAM_COMPARISON_METRICS = [
+  { key: 'passTds', label: 'Pass TDs', group: 'passing', stat: 'passingTouchdowns', pair: 'passTd', role: 'attack' },
+  { key: 'passTdsAllowed', label: 'Pass TDs allowed', group: 'passing', stat: 'passingTouchdowns', opponent: true, lower: true, pair: 'passTd', role: 'resist' },
+  { key: 'passYards', label: 'Pass yards', group: 'passing', stat: 'passingYards', pair: 'pass', role: 'attack' },
+  { key: 'passYardsAllowed', label: 'Pass yards allowed', group: 'passing', stat: 'passingYards', opponent: true, lower: true, pair: 'pass', role: 'resist' },
+  { key: 'rushTds', label: 'Rush TDs', group: 'rushing', stat: 'rushingTouchdowns', pair: 'rushTd', role: 'attack' },
+  { key: 'rushTdsAllowed', label: 'Rush TDs allowed', group: 'rushing', stat: 'rushingTouchdowns', opponent: true, lower: true, pair: 'rushTd', role: 'resist' },
+  { key: 'qbRushTds', label: 'QB rush TDs', source: 'nflverse', pair: 'qbRushTd', role: 'attack' },
+  { key: 'qbRushTdsAllowed', label: 'QB rush TDs allowed', source: 'nflverse', lower: true, pair: 'qbRushTd', role: 'resist' },
+  { key: 'rushYards', label: 'Rush yards', group: 'rushing', stat: 'rushingYards', pair: 'rush', role: 'attack' },
+  { key: 'rushYardsAllowed', label: 'Rush yards allowed', group: 'rushing', stat: 'rushingYards', opponent: true, lower: true, pair: 'rush', role: 'resist' },
+  { key: 'teTds', label: 'TE TDs', source: 'nflverse', pair: 'teTd', role: 'attack' },
+  { key: 'teTdsAllowed', label: 'TE TDs allowed', source: 'nflverse', lower: true, pair: 'teTd', role: 'resist' },
+  // Defensive and special-teams scores: INT, fumble, kick and punt return, and misc TDs.
+  { key: 'dstTds', label: 'D/ST TDs', parts: [['defensiveInterceptions', 'interceptionTouchdowns'], ['general', 'fumblesTouchdowns'], ['returning', 'kickReturnTouchdowns'], ['returning', 'puntReturnTouchdowns'], ['defensive', 'miscTouchdowns']], pair: 'dstTd', role: 'attack' },
+  { key: 'dstTdsAllowed', label: 'D/ST TDs allowed', parts: [['defensiveInterceptions', 'interceptionTouchdowns'], ['general', 'fumblesTouchdowns'], ['returning', 'kickReturnTouchdowns'], ['returning', 'puntReturnTouchdowns'], ['defensive', 'miscTouchdowns']], opponent: true, lower: true, pair: 'dstTd', role: 'resist' },
+  { key: 'sacks', label: 'Sacks', group: 'defensive', stat: 'sacks', pair: 'sack', role: 'attack' },
+  { key: 'sacksAllowed', label: 'Sacks allowed', group: 'passing', stat: 'sacks', lower: true, pair: 'sack', role: 'resist' },
+  { key: 'ints', label: 'INTs', group: 'defensiveInterceptions', stat: 'interceptions', pair: 'int', role: 'attack' },
+  { key: 'intsThrown', label: 'INTs thrown', group: 'passing', stat: 'interceptions', lower: true, pair: 'int', role: 'resist' },
+];
+// Matchup rating = opponent's rank on the other half of the pair minus this team's rank.
+// Ranks run 1-32, so ratings run -31 (worst) to +31 (best).
+
+function teamComparisonEdge(own, opponent, metric) {
+  const partner = TEAM_COMPARISON_METRICS.find((item) => item.pair === metric.pair && item.role !== metric.role);
+  const ownRank = own?.ranks?.[metric.key];
+  const oppRank = partner ? opponent?.ranks?.[partner.key] : null;
+  if (!Number.isFinite(ownRank) || !Number.isFinite(oppRank)) return null;
+  return { edge: oppRank - ownRank, ownRank, oppRank, partner };
+}
+
+// QB rushing and tight-end touchdowns come from nflverse weekly player stats, which carry
+// each player's position and opponent. ESPN team totals do not split by position.
+function positionTouchdownsFromWeekly(rows, season) {
+  const totals = new Map();
+  const entry = (team) => { if (!totals.has(team)) totals.set(team, { qbRushTds: 0, qbRushTdsAllowed: 0, teTds: 0, teTdsAllowed: 0 }); return totals.get(team); };
+  for (const row of rows || []) {
+    if (row.season && Number(row.season) !== Number(season)) continue;
+    if (row.seasontype && row.seasontype !== 'REG') continue;
+    const team = normalizedNflTeam(row.team || row.recentteam); const opponent = normalizedNflTeam(row.opponentteam);
+    if (!team) continue;
+    entry(team); if (opponent) entry(opponent);
+    const position = String(row.position || '').toUpperCase();
+    if (position === 'QB') {
+      const tds = Number(row.rushingtds) || 0;
+      entry(team).qbRushTds += tds; if (opponent) entry(opponent).qbRushTdsAllowed += tds;
+    } else if (position === 'TE') {
+      const tds = (Number(row.receivingtds) || 0) + (Number(row.rushingtds) || 0);
+      entry(team).teTds += tds; if (opponent) entry(opponent).teTdsAllowed += tds;
+    }
+  }
+  return totals;
+}
+
+const positionTouchdownCache = new Map();
+const espnRosterPositionCache = new Map();
+
+function emptyPositionTotals() { return { qbRushTds: 0, qbRushTdsAllowed: 0, teTds: 0, teTdsAllowed: 0 }; }
+
+function positionGameKey(season, week, away, home) {
+  return `${season}_${Number(week)}_${normalizedNflTeam(away)}_${normalizedNflTeam(home)}`;
+}
+
+// athlete id -> position for one team, from ESPN's roster (positions are not in box scores).
+function espnRosterPositions(team) {
+  const keyValue = String(team.id || team.abbrev);
+  if (!espnRosterPositionCache.has(keyValue)) {
+    espnRosterPositionCache.set(keyValue, fetchEspnRoster(team)
+      .then((players) => new Map(players.map((player) => [String(player.id), player.position])))
+      .catch(() => new Map()));
+  }
+  return espnRosterPositionCache.get(keyValue);
+}
+
+// Adds one completed game's QB rushing and TE touchdowns from its ESPN box score.
+function addBoxScorePositionTouchdowns(totals, summary, game, positionsByTeam) {
+  const entry = (abbr) => { if (!totals.has(abbr)) totals.set(abbr, emptyPositionTotals()); return totals.get(abbr); };
+  for (const block of summary?.boxscore?.players || []) {
+    const own = normalizedNflTeam(block.team?.abbreviation);
+    const opp = normalizedNflTeam(own === normalizedNflTeam(game.away.abbrev) ? game.home.abbrev : game.away.abbrev);
+    if (!own || !opp) continue;
+    const positions = positionsByTeam.get(own) || new Map();
+    const stat = (categoryName, keyName) => {
+      const category = (block.statistics || []).find((item) => item.name === categoryName);
+      const index = category ? (category.keys || []).indexOf(keyName) : -1;
+      return new Map((category?.athletes || []).map((row) => [String(row.athlete?.id || ''), index >= 0 ? Number(row.stats?.[index]) || 0 : 0]));
+    };
+    const passAttempts = new Map([...((block.statistics || []).find((item) => item.name === 'passing')?.athletes || [])]
+      .map((row) => [String(row.athlete?.id || ''), Number(String(row.stats?.[0] || '').split('/')[1]) || 0]));
+    const rushTds = stat('rushing', 'rushingTouchdowns');
+    const recTds = stat('receiving', 'receivingTouchdowns');
+    entry(own); entry(opp);
+    const isQb = (id) => positions.get(id) === 'QB' || (!positions.has(id) && (passAttempts.get(id) || 0) >= 5);
+    for (const [id, tds] of rushTds) {
+      if (!tds) continue;
+      if (isQb(id)) { entry(own).qbRushTds += tds; entry(opp).qbRushTdsAllowed += tds; }
+      if (positions.get(id) === 'TE') { entry(own).teTds += tds; entry(opp).teTdsAllowed += tds; }
+    }
+    for (const [id, tds] of recTds) {
+      if (!tds || positions.get(id) !== 'TE') continue;
+      entry(own).teTds += tds; entry(opp).teTdsAllowed += tds;
+    }
+  }
+}
+
+// QB rushing and TE touchdowns for a season. The bundled nflverse snapshot
+// (nfl-position-tds.js) covers most games; completed games it does not include are read
+// from ESPN box scores. A direct nflverse download is tried first for seasons with no
+// snapshot, though browsers usually block it (no CORS header on GitHub's redirect).
+function fetchPositionTouchdowns(season) {
+  const cached = positionTouchdownCache.get(season);
+  if (cached && Date.now() - cached.created < 15 * 60 * 1000) return cached.promise;
+  const promise = (async () => {
+    const snapshot = window.NFL_POSITION_TDS?.seasons?.[season] || null;
+    const totals = new Map();
+    let covered = new Set();
+    let source = '';
+    if (snapshot) {
+      for (const [abbr, values] of Object.entries(snapshot.teams || {})) totals.set(normalizedNflTeam(abbr), { ...emptyPositionTotals(), ...values });
+      covered = new Set(snapshot.games || []);
+      source = `nflverse snapshot through week ${snapshot.throughWeek}`;
+    } else {
+      const direct = await getText(`https://github.com/nflverse/nflverse-data/releases/download/stats_player/stats_player_week_${season}.csv`).catch(() => '');
+      if (direct) {
+        const rows = parseCsv(direct);
+        for (const [abbr, values] of positionTouchdownsFromWeekly(rows, season)) totals.set(abbr, values);
+        rows.forEach((row) => { const [, week, away, home] = String(row.gameid || '').split('_'); if (week && away && home) covered.add(positionGameKey(season, week, away, home)); });
+        source = 'nflverse';
+      }
+    }
+    const seasonGames = await fetchSeasonScoreboard(season, '2').catch(() => []);
+    const missing = seasonGames.filter((game) => game.status?.type?.completed && !covered.has(positionGameKey(season, game.week?.number, game.away.abbrev, game.home.abbrev)));
+    let espnGames = 0;
+    for (let offset = 0; offset < missing.length; offset += 6) {
+      await Promise.all(missing.slice(offset, offset + 6).map(async (game) => {
+        const summary = await getJson(`${API_BASE}/summary?event=${encodeURIComponent(game.id)}`).catch(() => null);
+        if (!summary?.boxscore?.players?.length) return;
+        const positionsByTeam = new Map(await Promise.all([game.away, game.home].map(async (team) => [normalizedNflTeam(team.abbrev), await espnRosterPositions(team)])));
+        addBoxScorePositionTouchdowns(totals, summary, game, positionsByTeam);
+        espnGames += 1;
+      }));
+    }
+    if (!totals.size && !espnGames) throw new Error('No position touchdown data');
+    if (espnGames) source = `${source ? `${source} + ` : ''}ESPN box scores for ${espnGames} newer game${espnGames === 1 ? '' : 's'}`;
+    return { totals, source };
+  })().catch((error) => { positionTouchdownCache.delete(season); throw error; });
+  positionTouchdownCache.set(season, { created: Date.now(), promise });
+  return promise;
+}
+
+const teamComparisonCache = new Map();
+
+function normalizeTeamComparison(data, team, season) {
+  if (Number(data?.season?.year) !== season || Number(data?.season?.type) !== 2) return null;
+  const offense = data.results?.stats?.categories || [];
+  const opponent = Array.isArray(data.results?.opponent) ? data.results.opponent : data.results?.opponent?.categories || [];
+  const values = {};
+  for (const metric of TEAM_COMPARISON_METRICS) {
+    if (metric.source === 'nflverse') continue;
+    const groups = metric.opponent ? opponent : offense;
+    const read = (groupName, statName) => {
+      const raw = groups.find((group) => group.name === groupName)?.stats?.find((stat) => stat.name === statName)?.value;
+      return raw !== null && raw !== undefined && raw !== '' && Number.isFinite(Number(raw)) ? Number(raw) : null;
+    };
+    if (metric.parts) {
+      const found = metric.parts.map(([groupName, statName]) => read(groupName, statName)).filter((value) => value !== null);
+      values[metric.key] = found.length ? found.reduce((sum, value) => sum + value, 0) : null;
+    } else values[metric.key] = read(metric.group, metric.stat);
+  }
+  return { id: String(team.id), abbr: typeof normalizedNflTeam === 'function' ? normalizedNflTeam(team.abbrev) : String(team.abbrev || '').toUpperCase(), values };
+}
+
+function rankTeamComparisons(rows) {
+  return rows.map((row) => ({ ...row, ranks: Object.fromEntries(TEAM_COMPARISON_METRICS.map((metric) => {
+    const value = row.values[metric.key];
+    const available = rows.filter((other) => Number.isFinite(other.values[metric.key]));
+    const rank = Number.isFinite(value) && available.length === 32
+      ? 1 + available.filter((other) => metric.lower ? other.values[metric.key] < value : other.values[metric.key] > value).length : null;
+    return [metric.key, rank];
+  })) }));
+}
+
+async function loadTeamComparisons(game) {
+  const season = analysisSeasonForGame(game);
+  const cached = teamComparisonCache.get(season);
+  if (cached && Date.now() - cached.created < 300000) return cached.promise;
+  const promise = (async () => {
+    const knownTeams = [...state.teams, ...teamsFromGames([...state.seasonGames, ...state.priorSeasonGames, ...state.games])];
+    // Season schedules may also contain AFC/NFC Pro Bowl entries. Rank NFL clubs only.
+    let teams = [...new Map(knownTeams.filter((team) => team.id && NFL_TEAM_COLORS[normalizedNflTeam(team.abbrev)])
+      .map((team) => [normalizedNflTeam(team.abbrev), team])).values()];
+    if (teams.length !== 32) {
+      const fetched = await fetchTeams().catch(() => []);
+      teams = [...new Map([...teams, ...fetched].filter((team) => team.id && NFL_TEAM_COLORS[normalizedNflTeam(team.abbrev)])
+        .map((team) => [normalizedNflTeam(team.abbrev), team])).values()];
+    }
+    const rows = [];
+    // Bound concurrent requests while collecting all 32 teams for honest ranks.
+    for (let offset = 0; offset < teams.length; offset += 8) {
+      const batch = await Promise.all(teams.slice(offset, offset + 8).map(async (team) => {
+        try {
+          const data = await getJson(`${API_BASE}/teams/${encodeURIComponent(team.id)}/statistics?season=${season}&seasontype=2`);
+          return normalizeTeamComparison(data, team, season);
+        } catch { return null; }
+      }));
+      rows.push(...batch.filter(Boolean));
+    }
+    const positionTds = await fetchPositionTouchdowns(season).catch(() => null);
+    for (const row of rows) {
+      // A team with no QB rushing or TE scores in the data simply has zero.
+      const totals = positionTds ? (positionTds.totals.get(row.abbr) || emptyPositionTotals()) : null;
+      for (const metric of TEAM_COMPARISON_METRICS.filter((item) => item.source === 'nflverse')) row.values[metric.key] = totals ? totals[metric.key] : null;
+    }
+    if (rows.length !== 32 || rows.some((row) => Object.values(row.values).some((value) => value === null))) teamComparisonCache.delete(season);
+    return { season, rows: rankTeamComparisons(rows), positionSource: positionTds?.source || '' };
+  })().catch((error) => { teamComparisonCache.delete(season); throw error; });
+  teamComparisonCache.set(season, { created: Date.now(), promise });
+  return promise;
+}
+
+// One row per matchup pair. Each team's cell holds its own number next to the opponent's
+// number on the other half of the pair, plus the matchup rating (opponent rank - own rank):
+// #1 rushing-TD offense vs the #32 rush-TD defense is +31, the strongest green.
+function matchupRatingStyle(rating) {
+  if (!Number.isFinite(rating) || rating === 0) return '';
+  const strength = Math.min(1, Math.abs(rating) / 31);
+  const rgb = rating > 0 ? '34, 197, 94' : '239, 68, 68';
+  return `--matchup-rgb:${rgb};--matchup-a:${(0.1 + strength * 0.55).toFixed(3)};--matchup-bar:${(0.35 + strength * 0.65).toFixed(3)}`;
+}
+
+function teamComparisonHtml(game, comparison) {
+  const season = comparison?.season || analysisSeasonForGame(game);
+  const away = comparison?.rows.find((row) => row.id === String(game.away.id));
+  const home = comparison?.rows.find((row) => row.id === String(game.home.id));
+  const pairs = TEAM_COMPARISON_METRICS.filter((metric) => metric.role === 'attack')
+    .map((attack) => ({ attack, resist: TEAM_COMPARISON_METRICS.find((metric) => metric.pair === attack.pair && metric.role === 'resist') }));
+  const number = (value) => (Number.isFinite(value) ? value.toLocaleString('en-US', { maximumFractionDigits: 1 }) : '—');
+  const defensivePair = (attack) => attack.key === 'sacks' || attack.key === 'ints' || attack.key === 'dstTds';
+  const SECTIONS = { pass: 'Passing', passTd: 'Passing', rush: 'Rushing', rushTd: 'Rushing', qbRushTd: 'Rushing', teTd: 'Tight ends', dstTd: 'Defense', sack: 'Defense', int: 'Defense' };
+  const ROW_CAPTIONS = { pass: 'gained vs allowed', passTd: 'thrown vs allowed', rush: 'gained vs allowed', rushTd: 'scored vs allowed', qbRushTd: 'QB runs: scored vs allowed', teTd: 'scored vs allowed', dstTd: 'defense & special teams scores vs given up', sack: 'made vs given up', int: 'made vs thrown' };
+  const SECTION_NOTES = { Passing: 'offense vs pass defense', Rushing: 'offense vs run defense', 'Tight ends': 'TE scoring vs TE defense', Defense: 'scores, pass rush & takeaways vs what the offense gives up' };
+  const pairLabel = (attack, resist) => (attack.key === 'sacks' ? { title: 'Sacks', ownLabel: 'Sacks', oppLabel: 'Sacks given up' }
+    : attack.key === 'dstTds' ? { title: 'D/ST TDs', ownLabel: 'D/ST TDs', oppLabel: 'D/ST TDs given up' }
+    : attack.key === 'ints' ? { title: 'INTs', ownLabel: 'Interceptions', oppLabel: 'INTs thrown' }
+    : { title: attack.label, ownLabel: attack.label, oppLabel: resist.label });
+  const cellHtml = (ownRow, oppRow, ownTeam, oppTeam, pair) => {
+    const { attack, resist } = pair;
+    const ownValue = ownRow?.values[attack.key]; const ownRank = ownRow?.ranks[attack.key];
+    const oppValue = oppRow?.values[resist.key]; const oppRank = oppRow?.ranks[resist.key];
+    const rating = Number.isFinite(ownRank) && Number.isFinite(oppRank) ? oppRank - ownRank : null;
+    const labels = pairLabel(attack, resist);
+    const ratingText = rating == null ? '—' : rating > 0 ? `+${rating}` : String(rating);
+    const verdict = rating == null ? '' : rating >= 16 ? 'Big edge' : rating >= 8 ? 'Edge' : rating <= -16 ? 'Big disadvantage' : rating <= -8 ? 'Disadvantage' : 'Even';
+    const title = rating == null ? '' : `${ownTeam.abbrev} #${ownRank} in ${labels.ownLabel} vs ${oppTeam.abbrev} #${oppRank} in ${labels.oppLabel}: ${ratingText} (${verdict})`;
+    const ownSide = attack.key === 'dstTds' ? 'D/ST' : defensivePair(attack) ? 'D' : 'O';
+    const oppSide = attack.key === 'dstTds' ? 'O/ST' : defensivePair(attack) ? 'O' : 'D';
+    return `<td class="matchup-cell${rating > 0 ? ' is-good' : rating < 0 ? ' is-bad' : ''}" style="${matchupRatingStyle(rating)}"${title ? ` title="${escapeHtml(title)}"` : ''}><div class="matchup-line"><span class="matchup-own"><small>${escapeHtml(ownTeam.abbrev)} ${ownSide}</small><b>${number(ownValue)}</b><em>#${ownRank || '—'}</em></span><i>vs</i><span class="matchup-opp"><small>${escapeHtml(oppTeam.abbrev)} ${oppSide}</small><b>${number(oppValue)}</b><em>#${oppRank || '—'}</em></span><strong class="matchup-rating">${ratingText}</strong></div></td>`;
+  };
+  let lastSection = '';
+  const rowsHtml = pairs.map((pair) => {
+    const labels = pairLabel(pair.attack, pair.resist);
+    const section = SECTIONS[pair.attack.pair] || '';
+    const sectionRow = section && section !== lastSection ? `<tr class="matchup-section"><th colspan="3" scope="colgroup"><span>${escapeHtml(section)}</span><small>${escapeHtml(SECTION_NOTES[section] || '')}</small></th></tr>` : '';
+    lastSection = section || lastSection;
+    return `${sectionRow}<tr class="matchup-row">${cellHtml(away, home, game.away, game.home, pair)}<th scope="row" title="${escapeHtml(`${labels.ownLabel} vs opponent's ${labels.oppLabel.toLowerCase()}`)}">${escapeHtml(labels.title)}<small>${escapeHtml(ROW_CAPTIONS[pair.attack.pair] || 'vs allowed')}</small></th>${cellHtml(home, away, game.home, game.away, pair)}</tr>`;
+  }).join('');
+  const incomplete = !comparison || comparison.rows.length !== 32 || comparison.rows.some((row) => Object.values(row.ranks).some((rank) => rank === null));
+  const positionNote = comparison?.positionSource ? ` · QB rush and TE TDs: ${escapeHtml(comparison.positionSource)}` : ' · QB rush and TE TDs unavailable right now';
+  return `<section class="team-comparison" style="${teamPaletteVars(game.away, game.home)}"><header><p>${season} regular-season totals${season < Number(game.season?.year || seasonForDate(game.date)) ? ' · Prior-season baseline' : ''}</p><small>Team rank vs opponent rank on the matching stat · Rating = opponent rank − team rank (+31 best) · #1 = best, fewer allowed is better</small></header><table class="matchup-table"><thead><tr><th scope="col"><span class="matchup-team-head"><img src="${escapeHtml(game.away.logo)}" alt=""><span><small>AWAY</small><strong>${escapeHtml(game.away.name || game.away.abbrev)}</strong></span></span></th><th scope="col">Matchup</th><th scope="col"><span class="matchup-team-head"><img src="${escapeHtml(game.home.logo)}" alt=""><span><small>HOME</small><strong>${escapeHtml(game.home.name || game.home.abbrev)}</strong></span></span></th></tr></thead><tbody>${rowsHtml}</tbody></table><footer>ESPN season totals${positionNote}${incomplete ? ' · Some data unavailable; league ranks require all 32 teams.' : ''}</footer></section>`;
+}
+
+let gameDialogGeneration = 0;
 async function openGameDialog(gameId, preservedView = null) {
   const game = state.games.find((item) => item.id === String(gameId));
   if (!game) return;
+  const generation = ++gameDialogGeneration;
+  const comparisonPromise = loadTeamComparisons(game).catch(() => null);
   state.openGameId = game.id;
   els.gameDialogBody.innerHTML = gameDialogLoadingHtml(game);
   if (!els.gameDialog.open) els.gameDialog.showModal();
   try {
     const summary = await getJson(`${API_BASE}/summary?event=${encodeURIComponent(game.id)}`);
     enrichGameFromSummary(game, summary);
-    const [, personnel, forecast] = await Promise.all([
+    const [, personnel, forecast, comparison] = await Promise.all([
       hydrateGamePlayerProfiles(summary?.boxscore || {}, game),
       loadMatchupPersonnel(game).catch(() => null),
       game.status?.type?.state === 'pre' ? buildForecastForGame(game, { sampleSize: 6 }).catch(() => null) : Promise.resolve(null),
+      comparisonPromise,
     ]);
-    els.gameDialogBody.innerHTML = gameDialogHtml(game, summary, personnel, forecast);
+    if (generation !== gameDialogGeneration) return;
+    els.gameDialogBody.innerHTML = gameDialogHtml(game, summary, personnel, forecast, comparison);
     restoreGameDialogView(preservedView);
     syncDialogTeamPickState(game);
   } catch {
-    els.gameDialogBody.innerHTML = gameDialogHtml(game, null);
+    const comparison = await comparisonPromise;
+    if (generation !== gameDialogGeneration) return;
+    els.gameDialogBody.innerHTML = gameDialogHtml(game, null, null, null, comparison);
     restoreGameDialogView(preservedView);
     syncDialogTeamPickState(game);
   }
@@ -2791,7 +3235,7 @@ function starterUnitPanel(team, title, rows) {
 
 function forecastStarterBoard(forecast, personnel) {
   const { game } = forecast; const starters = personnel?.starters;
-  if (!starters) return '<div class="empty">Verifying current starters…</div>';
+  if (!starters) return '<div class="empty">📋 Checking who is starting…</div>';
   return `<section class="verified-starter-board"><header><div><span class="eyebrow">Current starters</span><strong>22 vs 22</strong></div><small>${personnel.evidenceSeason} stats · current health</small></header><div>${starterUnitPanel(game.away,'Offense · 11',starters.away.offense)}${starterUnitPanel(game.away,'Defense · 11',starters.away.defense)}${starterUnitPanel(game.home,'Offense · 11',starters.home.offense)}${starterUnitPanel(game.home,'Defense · 11',starters.home.defense)}</div></section>`;
 }
 
@@ -2841,7 +3285,7 @@ function forecastDialogOverview(forecast, personnel) {
     ${forecastComparisonRow('Offensive line', away.units.offenseLine, home.units.offenseLine, (value) => Math.round(value))}
     ${forecastComparisonRow('Defensive front', away.units.defenseFront, home.units.defenseFront, (value) => Math.round(value))}
     ${forecastComparisonRow('Secondary', away.units.secondary, home.units.secondary, (value) => Math.round(value))}
-  </div></section>${matchupEquationsHtml(forecast)}${forecastStarterBoard(forecast, personnel)}<div class="dialog-signal-grid">${model.outcomes.slice(0,4).map(forecastOutcomeHtml).join('')}</div>${forecastStageFooter(null,['edges','Player edges'])}`;
+  </div></section>${matchupEquationsHtml(forecast)}${forecastStarterBoard(forecast, personnel)}<div class="dialog-signal-grid">${model.outcomes.slice(0,4).map(forecastOutcomeHtml).join('')}</div>${forecastStageFooter(['comparison','Team comparison'],['edges','Player edges'])}`;
 }
 
 function forecastPersonnelRows(personnel, side, matcher, unit, limit = 8, { includeBackups = false } = {}) {
@@ -3087,13 +3531,13 @@ function forecastDialogDefense(forecast, personnel) {
   return `${outclassedMatchupHtml(forecast)}<div class="defense-identity-grid">${defenseIdentityCard(away,personnel?.schemes?.away)}${defenseIdentityCard(home,personnel?.schemes?.home)}</div><div class="offense-scheme-grid">${offenseSchemeCard(away)}${offenseSchemeCard(home)}</div><div class="scheme-direction-head"><span>${escapeHtml(game.away.abbrev)} O vs ${escapeHtml(game.home.abbrev)} D</span><span>${escapeHtml(game.home.abbrev)} O vs ${escapeHtml(game.away.abbrev)} D</span></div><div class="scheme-signal-grid"><div>${awaySignals.map(schemeSignalHtml).join('')}</div><div>${homeSignals.map(schemeSignalHtml).join('')}</div></div><section class="dialog-layer-card coordinator-layer"><header><span class="eyebrow">DEFENSIVE CALLERS</span></header><div class="coach-grid">${coachCard(away,'defense')}${coachCard(home,'defense')}</div></section><div class="coverage-availability charted"><strong>2025 SCHEME DATA</strong><span>FTN + nflverse</span></div>${forecastStageFooter(['receiving','Receiving'],null)}`;
 }
 
-function forecastGameDialogHtml(game, summary, personnel, forecast) {
+function forecastGameDialogHtml(game, summary, personnel, forecast, comparison) {
   const gameIndex = state.games.findIndex((item) => item.id === game.id); const context = nflWeekContext(game.date || state.selectedDate);
-  return `<div class="dialog-head forecast-dialog-head" style="${teamPaletteVars(game.away,game.home)}"><button type="button" class="dialog-nav-arrow" data-game-nav="-1" ${gameIndex <= 0 ? 'disabled' : ''}>‹</button><div class="forecast-head-matchup">${dialogTeamPickButton(game,'away')}<div class="forecast-head-copy"><span class="eyebrow">${context.season} ${context.name} · ${escapeHtml(game.dateText)}</span><h2>${escapeHtml(game.away.name)} at ${escapeHtml(game.home.name)}</h2><small>${escapeHtml(context.baselineReason)} · analysis season ${analysisSeasonForGame(game)}</small></div>${dialogTeamPickButton(game,'home')}</div><button type="button" class="dialog-nav-arrow" data-game-nav="1" ${gameIndex >= state.games.length - 1 ? 'disabled' : ''}>›</button><button type="button" data-dialog-close>×</button></div><section class="forecast-dialog-shell" style="${teamPaletteVars(game.away,game.home)}"><div class="madden-dialog-tabs forecast-stage-tabs" role="tablist"><button type="button" class="active" data-game-detail-tab="overview"><span>1</span>Overall</button><button type="button" data-game-detail-tab="edges"><span>2</span>Player edges</button><button type="button" data-game-detail-tab="ranks"><span>3</span>League ranks</button><button type="button" data-game-detail-tab="run"><span>4</span>Run game</button><button type="button" data-game-detail-tab="pass"><span>5</span>Pass game</button><button type="button" data-game-detail-tab="receiving"><span>6</span>Receiving</button><button type="button" data-game-detail-tab="defense"><span>7</span>Defense & schemes</button></div><div class="game-detail-tab-panel active forecast-stage-panel" data-game-detail-panel="overview">${forecastDialogOverview(forecast,personnel)}</div><div class="game-detail-tab-panel forecast-stage-panel" data-game-detail-panel="edges">${forecastDialogEdges(forecast,personnel)}</div><div class="game-detail-tab-panel forecast-stage-panel" data-game-detail-panel="ranks">${forecastDialogRanks(forecast)}</div><div class="game-detail-tab-panel forecast-stage-panel" data-game-detail-panel="run">${forecastDialogRun(forecast,personnel)}</div><div class="game-detail-tab-panel forecast-stage-panel" data-game-detail-panel="pass">${forecastDialogPass(forecast,personnel)}</div><div class="game-detail-tab-panel forecast-stage-panel" data-game-detail-panel="receiving">${forecastDialogReceiving(forecast,summary?.boxscore || {},personnel)}</div><div class="game-detail-tab-panel forecast-stage-panel" data-game-detail-panel="defense">${forecastDialogDefense(forecast,personnel)}</div></section>`;
+  return `<div class="dialog-head forecast-dialog-head" style="${teamPaletteVars(game.away,game.home)}"><button type="button" class="dialog-nav-arrow" data-game-nav="-1" ${gameIndex <= 0 ? 'disabled' : ''}>‹</button><div class="forecast-head-matchup">${dialogTeamPickButton(game,'away')}<div class="forecast-head-copy"><span class="eyebrow">${context.season} ${context.name} · ${escapeHtml(game.dateText)}</span><h2>${escapeHtml(game.away.name)} at ${escapeHtml(game.home.name)}</h2><small>${escapeHtml(context.baselineReason)} · analysis season ${analysisSeasonForGame(game)}</small></div>${dialogTeamPickButton(game,'home')}</div><button type="button" class="dialog-nav-arrow" data-game-nav="1" ${gameIndex >= state.games.length - 1 ? 'disabled' : ''}>›</button><button type="button" data-dialog-close>×</button></div><section class="forecast-dialog-shell" style="${teamPaletteVars(game.away,game.home)}"><div class="madden-dialog-tabs forecast-stage-tabs" role="tablist"><button type="button" class="active" data-game-detail-tab="comparison"><span>1</span>Team comparison</button><button type="button" data-game-detail-tab="overview"><span>2</span>Overall</button><button type="button" data-game-detail-tab="edges"><span>3</span>Player edges</button><button type="button" data-game-detail-tab="ranks"><span>4</span>League ranks</button><button type="button" data-game-detail-tab="run"><span>5</span>Run game</button><button type="button" data-game-detail-tab="pass"><span>6</span>Pass game</button><button type="button" data-game-detail-tab="receiving"><span>7</span>Receiving</button><button type="button" data-game-detail-tab="defense"><span>8</span>Defense & schemes</button></div><div class="game-detail-tab-panel active forecast-stage-panel" data-game-detail-panel="comparison">${teamComparisonHtml(game,comparison)}</div><div class="game-detail-tab-panel forecast-stage-panel" data-game-detail-panel="overview">${forecastDialogOverview(forecast,personnel)}</div><div class="game-detail-tab-panel forecast-stage-panel" data-game-detail-panel="edges">${forecastDialogEdges(forecast,personnel)}</div><div class="game-detail-tab-panel forecast-stage-panel" data-game-detail-panel="ranks">${forecastDialogRanks(forecast)}</div><div class="game-detail-tab-panel forecast-stage-panel" data-game-detail-panel="run">${forecastDialogRun(forecast,personnel)}</div><div class="game-detail-tab-panel forecast-stage-panel" data-game-detail-panel="pass">${forecastDialogPass(forecast,personnel)}</div><div class="game-detail-tab-panel forecast-stage-panel" data-game-detail-panel="receiving">${forecastDialogReceiving(forecast,summary?.boxscore || {},personnel)}</div><div class="game-detail-tab-panel forecast-stage-panel" data-game-detail-panel="defense">${forecastDialogDefense(forecast,personnel)}</div></section>`;
 }
 
-function gameDialogHtml(game, summary, personnel = null, forecast = null) {
-  if (forecast && game?.status?.type?.state === 'pre') return forecastGameDialogHtml(game, summary, personnel, forecast);
+function gameDialogHtml(game, summary, personnel = null, forecast = null, comparison = null) {
+  if (forecast && game?.status?.type?.state === 'pre') return forecastGameDialogHtml(game, summary, personnel, forecast, comparison);
   const box = summary?.boxscore || {};
   const gameIndex = state.games.findIndex((item) => item.id === game.id);
   return `
@@ -3105,12 +3549,14 @@ function gameDialogHtml(game, summary, personnel = null, forecast = null) {
     </div>
     <section class="madden-dialog-panel">
       <div class="madden-dialog-tabs" role="tablist" aria-label="Game detail tabs">
-        <button type="button" class="active" data-game-detail-tab="depth">Depth Charts</button>
+        <button type="button" class="active" data-game-detail-tab="comparison">Team comparison</button>
+        <button type="button" data-game-detail-tab="depth">Depth Charts</button>
         <button type="button" data-game-detail-tab="coverage">WR vs Secondary</button>
         <button type="button" data-game-detail-tab="players">Player Stats</button>
         <button type="button" data-game-detail-tab="teams">Team Stats</button>
       </div>
-      <div class="game-detail-tab-panel active" data-game-detail-panel="depth">
+      <div class="game-detail-tab-panel active" data-game-detail-panel="comparison">${teamComparisonHtml(game, comparison)}</div>
+      <div class="game-detail-tab-panel" data-game-detail-panel="depth">
         ${dialogDepthChartsHtml(game, box, personnel)}
       </div>
       <div class="game-detail-tab-panel" data-game-detail-panel="coverage">
@@ -3122,8 +3568,6 @@ function gameDialogHtml(game, summary, personnel = null, forecast = null) {
       </div>
       <div class="game-detail-tab-panel" data-game-detail-panel="teams">
         ${dialogTeamStatsHtml(game)}
-      </div>
-    </section>
     <div class="detail-grid">
       <section class="detail-card">
         <span class="eyebrow">Score</span>
@@ -3139,6 +3583,8 @@ function gameDialogHtml(game, summary, personnel = null, forecast = null) {
     </div>
     <section class="detail-card"><span class="eyebrow">Line Score</span>${dialogLineScoreHtml(game)}</section>
     ${box?.teams ? `<section class="detail-card"><span class="eyebrow">Box Score</span>${dialogBoxHtml(box)}</section>` : ''}
+      </div>
+    </section>
   `;
 }
 
@@ -3545,7 +3991,10 @@ function mergeStandings(teams, standings) {
   });
 }
 
+let slateLoadGeneration = 0;
 async function loadAll({ silent = false } = {}) {
+  const generation = ++slateLoadGeneration;
+  if (typeof liveState !== 'undefined') { window.clearTimeout(liveState.timer); liveState.timer = 0; }
   state.selectedDate = nflWeekStart(state.selectedDate || todayValue());
   const weekContext = renderWeekControls();
   if (!silent) els.statusBar.textContent = `Loading ${weekContext.season} ${weekContext.name}...`;
@@ -3553,14 +4002,16 @@ async function loadAll({ silent = false } = {}) {
   localStorage.setItem(key('date'), state.selectedDate);
   try {
     let scoreboard = await fetchScoreboard();
+    if (generation !== slateLoadGeneration) return;
     if (!scoreboard.games.length) {
       const snapDate = await findMostRecentSlateDate(state.selectedDate).catch(() => state.selectedDate);
+      if (generation !== slateLoadGeneration) return;
       if (snapDate && snapDate !== state.selectedDate) {
         state.selectedDate = nflWeekStart(snapDate);
         state.snappedDate = true;
         els.dateInput.value = state.selectedDate;
         localStorage.setItem(key('date'), state.selectedDate);
-        scoreboard = { games: await fetchScoreboardRange(nflWeekStart(state.selectedDate), nflWeekEnd(state.selectedDate)), raw: null };
+        scoreboard = await fetchScoreboard();
       } else {
         state.snappedDate = false;
       }
@@ -3568,6 +4019,18 @@ async function loadAll({ silent = false } = {}) {
       state.snappedDate = false;
     }
 
+    if (generation !== slateLoadGeneration) return;
+    state.games = scoreboard.games;
+    state.gameForecastCache.clear();
+    matchupPersonnelCache.clear();
+    state.seasonGames = [];
+    state.priorSeasonGames = [];
+    state.touchdowns = [];
+    renderScoreboard();
+    renderTouchdownFeed();
+    const loadingWeek = renderWeekControls();
+    els.slateLabel.textContent = `${loadingWeek.shortPhase} · ${loadingWeek.name} · ${state.games.length} games`;
+    els.statusBar.textContent = `${state.games.length} games loaded. Updating season stats and touchdowns...`;
     const season = seasonForDate(state.selectedDate);
     const [regularGames, playoffGames, priorRegularGames, priorPlayoffGames, teamsSource, standingsSource] = await Promise.all([
       fetchSeasonScoreboard(season, '2').catch(() => []),
@@ -3577,7 +4040,7 @@ async function loadAll({ silent = false } = {}) {
       fetchTeams().catch(() => []),
       fetchStandings(season).catch(() => new Map()),
     ]);
-    state.games = scoreboard.games;
+    if (generation !== slateLoadGeneration) return;
     state.gameForecastCache.clear();
     matchupPersonnelCache.clear();
     state.seasonGames = [...regularGames, ...playoffGames];
@@ -3587,15 +4050,31 @@ async function loadAll({ silent = false } = {}) {
     const aggregateStandings = aggregateTeamStatsFromGames(state.seasonGames.length ? state.seasonGames : state.games);
     const teams = teamsSource.length ? teamsSource : teamsFromGames(state.seasonGames.length ? state.seasonGames : state.games);
     const standings = standingsSource.size ? standingsSource : aggregateStandings;
-    state.teams = mergeStandings(teams, standings);
-    state.leaders = await fetchLeaders(els.leaderSeasonType.value).catch(() => leadersFromGames(state.seasonGames.length ? state.seasonGames : state.games));
-    state.touchdowns = await fetchTouchdownsForSlate(state.games).catch(() => []);
+    state.teams = mergeStandings(teams, standings).filter((team) => team.abbrev !== 'TBD');
+    const [leaders, touchdowns] = await Promise.all([
+      fetchLeaders(els.leaderSeasonType.value).catch(() => leadersFromGames(state.seasonGames.length ? state.seasonGames : state.games)),
+      fetchTouchdownsForSlate(state.games).catch(() => []),
+    ]);
+    if (generation !== slateLoadGeneration) return;
+    state.leaders = leaders;
+    state.touchdowns = touchdowns;
+    const freshOnReload = syncTouchdownBaseline(touchdowns);
+    const freshOtherOnReload = syncOtherScoreBaseline();
     const resolvedWeek = renderWeekControls();
     els.slateLabel.textContent = `${resolvedWeek.shortPhase} · ${resolvedWeek.name} · ${state.games.length} games`;
     els.statusBar.textContent = state.snappedDate
       ? `No games in the requested NFL window. Showing ${resolvedWeek.phase} ${resolvedWeek.name}: ${nflWeekLabel(state.selectedDate)}.`
       : `${resolvedWeek.season} ${resolvedWeek.phase} · ${resolvedWeek.name} · ${state.games.length} games · ${resolvedWeek.baselineReason}.`;
     renderAll();
+    if (freshOnReload.length || freshOtherOnReload.length) {
+      const now = Date.now();
+      freshOnReload.forEach((td) => liveState.newTouchdownAt.set(`${td.gameId}:${td.id}`, now));
+      renderTouchdownFeed();
+      new Set([...freshOnReload, ...freshOtherOnReload].map((item) => item.gameId)).forEach((id) => flashGameCard(id));
+      announceScoringPlays(freshOnReload, freshOtherOnReload);
+    }
+    liveState.lastUpdated = Date.now();
+    scheduleLivePoll();
     if (state.page === 'scoreboard') void primeSlateForecasts();
     const query = new URLSearchParams(window.location.search);
     if (query.get('picker') === 'open' && !datePickerEl) openDatePicker();
@@ -3604,7 +4083,7 @@ async function loadAll({ silent = false } = {}) {
       const target = requestedGame === 'first' ? state.games.find((game) => game.status?.type?.state === 'pre') || state.games[0] : state.games.find((game) => game.id === requestedGame);
       if (target) openGameDialog(target.id).then(() => {
         const stage = query.get('stage');
-        if (['overview','run','pass','receiving','edges','defense','ranks'].includes(stage)) els.gameDialog.querySelector(`[data-game-detail-tab="${stage}"]`)?.click();
+        if (['comparison','overview','run','pass','receiving','edges','defense','ranks'].includes(stage)) els.gameDialog.querySelector(`[data-game-detail-tab="${stage}"]`)?.click();
         const edgeStage=query.get('edge'); if (['qb','wr','rb','defense'].includes(edgeStage)) els.gameDialog.querySelector(`[data-matchup-edge-tab="${edgeStage}"]`)?.click();
         const requestedPlayer = normalizeStatKey(query.get('player'));
         if (requestedPlayer) {
@@ -3615,6 +4094,7 @@ async function loadAll({ silent = false } = {}) {
     }
     if (state.page === 'forecast' && state.games.length) analyzeForecast();
   } catch (error) {
+    if (generation !== slateLoadGeneration) return;
     els.statusBar.textContent = `Could not load NFL data: ${error.message}`;
     renderAll();
   }
@@ -3688,9 +4168,13 @@ function bindEvents() {
   });
   els.refreshBtn.addEventListener('click', () => loadAll({ silent: true }));
   els.refreshTdBtn?.addEventListener('click', async () => {
-    els.touchdownFeed.innerHTML = '<div class="empty">Refreshing touchdown feed...</div>';
+    els.touchdownFeed.innerHTML = '<div class="empty">🏈 Looking for touchdowns...</div>';
     state.touchdowns = await fetchTouchdownsForSlate(state.games).catch(() => []);
+    const fresh = syncTouchdownBaseline(state.touchdowns);
+    const now = Date.now();
+    fresh.forEach((td) => liveState.newTouchdownAt.set(`${td.gameId}:${td.id}`, now));
     renderTouchdownFeed();
+    if (fresh.length) announceScoringPlays(fresh, []);
   });
   els.divisionToggle.addEventListener('click', () => {
     state.groupDivisions = !state.groupDivisions;
@@ -3743,7 +4227,7 @@ function bindEvents() {
     if (!state.coverageRows.length || !window.confirm(`Remove all ${state.coverageRows.length} imported coverage rows from this browser?`)) return;
     state.coverageRows = []; writeJson(key('coverageRows'), state.coverageRows); renderMatchups();
   });
-  els.propForm.addEventListener('submit', (event) => {
+  els.propForm?.addEventListener('submit', (event) => {
     event.preventDefault();
     const title = `${els.propSelection.value || 'NFL prop'} - ${els.propMarket.value}`;
     const subtitle = [els.propTarget.value, els.propOdds.value].filter(Boolean).join(' | ');
@@ -3754,7 +4238,7 @@ function bindEvents() {
     els.propOdds.value = '';
     renderBetSlip();
   });
-  els.betSlip.addEventListener('click', (event) => {
+  els.betSlip?.addEventListener('click', (event) => {
     const button = event.target.closest('[data-slip-remove]');
     if (!button) return;
     state.slip.splice(Number(button.dataset.slipRemove), 1);
@@ -3822,6 +4306,701 @@ function bindEvents() {
     if (event.key.toLowerCase() === 'r') loadAll({ silent: true });
   });
 }
+
+/* ------------------------------------------------------------------ */
+/* Live updates + touchdown alerts                                     */
+/* ------------------------------------------------------------------ */
+// While any game on the loaded slate is live (or about to kick off), poll ESPN's
+// scoreboard for score/clock changes and each live game's summary for scoring plays.
+// New touchdowns play a sound, flash the game card and drop into the tracker without a
+// manual refresh. The first load of a slate only seeds what has already happened.
+
+const LIVE_POLL_MS = 15000;
+const LIVE_FOLLOWUP_MS = 5000;
+const PREGAME_POLL_MS = 60000;
+const IDLE_POLL_MS = 5 * 60 * 1000;
+const TD_HIGHLIGHT_MS = 45000;
+const liveState = {
+  timer: 0,
+  inFlight: false,
+  seenWeek: '',
+  seenTouchdowns: new Set(),
+  newTouchdownAt: new Map(),
+  lastScores: new Map(),
+  lastUpdated: 0,
+  soundEnabled: readJson(key('tdSound'), true),
+  // Games whose score jumped by a touchdown before ESPN posted the play. The sound already
+  // played, so the play itself should not sound again when it shows up.
+  celebratedJumps: new Map(),
+  // Field goals and safeties already seen (keyed by game + play id).
+  seenScores: new Set(),
+  // game id -> failed summary attempts; those games are re-fetched on the next poll.
+  pendingSummaries: new Map(),
+  fastFollowUp: false,
+  voiceEnabled: readJson(key('tdVoice'), true),
+  voiceName: readJson(key('tdVoiceName'), ''),
+  audioContext: null,
+  pendingSounds: 0,
+};
+
+function touchdownSeenKeys(td) {
+  const keys = [`${td.gameId}:${td.id}`];
+  if (td.period && td.clock && td.team) keys.push(`${td.gameId}:${td.period}:${td.clock}:${td.team}`);
+  return keys;
+}
+
+function touchdownWasSeen(td) {
+  return touchdownSeenKeys(td).some((k) => liveState.seenTouchdowns.has(k));
+}
+
+function markTouchdownsSeen(list) {
+  for (const td of list || []) touchdownSeenKeys(td).forEach((k) => liveState.seenTouchdowns.add(k));
+}
+
+// Called after every full slate load. Same week: anything unseen is new. New week: seed silently.
+function syncTouchdownBaseline(touchdowns) {
+  const week = nflWeekStart(state.selectedDate);
+  if (liveState.seenWeek !== week) {
+    liveState.seenWeek = week;
+    liveState.seenTouchdowns = new Set();
+    liveState.newTouchdownAt.clear();
+    liveState.lastScores.clear();
+    liveState.celebratedJumps.clear();
+    liveState.seenScores = new Set();
+    liveState.pendingSummaries.clear();
+    markTouchdownsSeen(touchdowns);
+    rememberScores(state.games);
+    return [];
+  }
+  const fresh = (touchdowns || []).filter((td) => !touchdownWasSeen(td));
+  markTouchdownsSeen(fresh);
+  rememberScores(state.games);
+  return fresh;
+}
+
+function rememberScores(games) {
+  for (const game of games || []) liveState.lastScores.set(game.id, { away: Number(game.away.score) || 0, home: Number(game.home.score) || 0 });
+}
+
+function gameIsLive(game) {
+  return game?.status?.type?.state === 'in';
+}
+
+function gameIsUpcomingSoon(game, withinMs = 45 * 60 * 1000) {
+  if (game?.status?.type?.state !== 'pre') return false;
+  const kickoff = Date.parse(game.date || '');
+  return Number.isFinite(kickoff) && kickoff - Date.now() <= withinMs && Date.now() - kickoff < 6 * 60 * 60 * 1000;
+}
+
+function slateIncludesToday() {
+  const start = nflWeekStart(state.selectedDate);
+  const today = todayValue();
+  return today >= start && today <= addDays(start, 6);
+}
+
+function nextLivePollDelay() {
+  if (!slateIncludesToday() || !state.games.length) return 0;
+  if (state.games.some(gameIsLive)) return liveState.fastFollowUp ? LIVE_FOLLOWUP_MS : LIVE_POLL_MS;
+  if (liveState.fastFollowUp && liveState.pendingSummaries.size) return LIVE_FOLLOWUP_MS;
+  if (state.games.some((game) => gameIsUpcomingSoon(game))) return PREGAME_POLL_MS;
+  if (state.games.some((game) => game.status?.type?.state === 'pre')) return IDLE_POLL_MS;
+  return 0;
+}
+
+function scheduleLivePoll(delay = nextLivePollDelay()) {
+  window.clearTimeout(liveState.timer);
+  liveState.timer = delay ? window.setTimeout(() => { void pollLiveSlate(); }, delay) : 0;
+  renderLiveIndicator();
+  if (!state.touchdowns.length) renderTouchdownFeed();
+}
+
+async function pollLiveSlate() {
+  if (liveState.inFlight) return;
+  const generation = slateLoadGeneration;
+  liveState.inFlight = true;
+  try {
+    // Only re-query the days that matter: any day with a live game, plus today.
+    const days = new Set([todayValue()]);
+    for (const game of state.games) if (gameIsLive(game) || gameIsUpcomingSoon(game)) days.add(scheduleDate(game));
+    const weekStart = nflWeekStart(state.selectedDate);
+    const fresh = (await Promise.all([...days]
+      .filter((day) => day >= weekStart && day <= addDays(weekStart, 6))
+      .map((day) => fetchScoreboardForDate(day).catch(() => [])))).flat();
+    if (generation !== slateLoadGeneration) return;
+    const byId = new Map(fresh.map((game) => [game.id, game]));
+    const changedScores = [];
+    const finishedNow = [];
+    state.games = state.games.map((game) => {
+      const next = byId.get(game.id);
+      if (!next) return game;
+      const before = liveState.lastScores.get(game.id) || { away: Number(game.away.score) || 0, home: Number(game.home.score) || 0 };
+      const after = { away: Number(next.away.score) || 0, home: Number(next.home.score) || 0 };
+      if (after.away !== before.away || after.home !== before.home) changedScores.push({ game: next, before, after });
+      if (gameIsLive(game) && next.status?.type?.completed) finishedNow.push(next);
+      // Keep box-score enrichment from the last summary until the next one arrives.
+      if (!next.away.stats?.length && game.away.stats?.length) next.away.stats = game.away.stats;
+      if (!next.home.stats?.length && game.home.stats?.length) next.home.stats = game.home.stats;
+      if ((!next.leaders || !next.leaders.length) && game.leaders?.length) next.leaders = game.leaders;
+      return next;
+    });
+    rememberScores(state.games);
+
+    // Pull scoring plays for games that are live, just ended, or just scored.
+    const summaryIds = new Set([
+      ...state.games.filter(gameIsLive).map((game) => game.id),
+      ...finishedNow.map((game) => game.id),
+      ...changedScores.map((item) => item.game.id),
+      // Games whose last summary request failed (e.g. a TD on the final snap): keep retrying.
+      ...liveState.pendingSummaries.keys(),
+    ]);
+    const summaryGames = state.games.filter((game) => summaryIds.has(game.id));
+    let freshTouchdowns = [];
+    let loadedIds = new Set();
+    if (summaryGames.length) {
+      const touchdowns = await fetchTouchdownsForSlate(summaryGames).catch(() => null);
+      if (generation !== slateLoadGeneration) return;
+      loadedIds = touchdowns?.loadedGameIds || new Set();
+      for (const game of summaryGames) {
+        if (loadedIds.has(game.id)) liveState.pendingSummaries.delete(game.id);
+        else {
+          const tries = (liveState.pendingSummaries.get(game.id) || 0) + 1;
+          if (tries > 20) liveState.pendingSummaries.delete(game.id); else liveState.pendingSummaries.set(game.id, tries);
+        }
+      }
+      if (touchdowns && loadedIds.size) {
+        // Replace loaded games' TDs so overturned scores disappear; failed games keep theirs.
+        state.touchdowns = mergeTouchdownUpdate(state.touchdowns, touchdowns, loadedIds);
+        freshTouchdowns = touchdowns.filter((td) => loadedIds.has(td.gameId) && !touchdownWasSeen(td));
+        markTouchdownsSeen(freshTouchdowns);
+      }
+    }
+    // Show new touchdowns right away; sound, voice and FG handling come after and can't block this.
+    const now = Date.now();
+    for (const td of freshTouchdowns) liveState.newTouchdownAt.set(`${td.gameId}:${td.id}`, now);
+    liveState.lastUpdated = now;
+    renderTouchdownFeed();
+    let freshOtherScores = [];
+    try {
+      freshOtherScores = summaryGames.filter((game) => loadedIds.has(game.id))
+        .flatMap((game) => otherScoringPlays(game, lastScoringSummaries.get(game.id)))
+        .filter((play) => !liveState.seenScores.has(play.key));
+      freshOtherScores.forEach((play) => liveState.seenScores.add(play.key));
+    } catch (error) {
+      console.warn('[NFL live] field goal check failed', error);
+    }
+    // Score jumped by 6-8 but ESPN has not posted the play yet: still celebrate, the
+    // tracker entry will follow on the next poll.
+    const pendingJumps = changedScores.filter(({ game, before, after }) => {
+      const jump = Math.max(after.away - before.away, after.home - before.home);
+      return jump >= 6 && jump <= 8 && !freshTouchdowns.some((td) => td.gameId === game.id);
+    });
+    // The play-by-play lags the score (or a request failed): check again soon, not in 15s.
+    for (const { game } of pendingJumps) liveState.pendingSummaries.set(game.id, liveState.pendingSummaries.get(game.id) || 0);
+    liveState.fastFollowUp = pendingJumps.length > 0 || liveState.pendingSummaries.size > 0;
+    try { renderScoreboard(); renderSlateNotes(); } catch (error) { console.warn('[NFL live] scoreboard render failed', error); }
+    // Touchdowns already celebrated from a score jump don't sound twice.
+    const soundingTouchdowns = freshTouchdowns.filter((td) => {
+      const credits = liveState.celebratedJumps.get(td.gameId) || 0;
+      if (!credits) return true;
+      liveState.celebratedJumps.set(td.gameId, credits - 1);
+      return false;
+    });
+    for (const { game } of pendingJumps) liveState.celebratedJumps.set(game.id, (liveState.celebratedJumps.get(game.id) || 0) + 1);
+    const celebrateGames = new Set([...freshTouchdowns.map((td) => td.gameId), ...pendingJumps.map((item) => item.game.id), ...freshOtherScores.map((play) => play.gameId)]);
+    celebrateGames.forEach((id) => flashGameCard(id));
+    // Score jumped before the play was posted: fanfare now, the announcer reads it once it arrives.
+    for (const { game } of pendingJumps) enqueueScoreAlert({ kind: 'td', fanfare: true, speech: '', gameId: game.id });
+    const alreadyCelebrated = new Set(freshTouchdowns.filter((td) => !soundingTouchdowns.includes(td)));
+    try { announceScoringPlays(freshTouchdowns, freshOtherScores, alreadyCelebrated); } catch (error) { console.warn('[NFL live] announcer failed', error); }
+    els.statusBar.textContent = liveStatusText();
+  } catch (error) {
+    // Network hiccup: keep the board and try again on the next tick.
+    console.warn('[NFL live] update failed, retrying', error);
+    liveState.fastFollowUp = true;
+  } finally {
+    liveState.inFlight = false;
+    if (generation === slateLoadGeneration) scheduleLivePoll();
+  }
+}
+
+function liveStatusText() {
+  const live = state.games.filter(gameIsLive).length;
+  const time = new Date(liveState.lastUpdated || Date.now()).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+  return live
+    ? `${live} game${live === 1 ? '' : 's'} live · scores and touchdowns update automatically · last checked ${time}`
+    : `${state.games.length} games · watching for kickoff · last checked ${time}`;
+}
+
+function renderLiveIndicator() {
+  const header = document.querySelector('.touchdown-card header');
+  if (!header) return;
+  let badge = header.querySelector('.td-live-badge');
+  if (!badge) {
+    badge = document.createElement('span');
+    badge.className = 'td-live-badge';
+    header.querySelector('.eyebrow')?.after(badge);
+  }
+  const liveCount = state.games.filter(gameIsLive).length;
+  const live = liveCount > 0;
+  const watching = Boolean(liveState.timer);
+  badge.hidden = !watching;
+  badge.classList.toggle('is-live', live);
+  badge.innerHTML = live ? '<i class="gc-live-dot" aria-hidden="true"></i>LIVE' : 'AUTO';
+  // Browser tab shows the live count, matching the MLB Game Center.
+  if (!window.__gcBaseTitle) window.__gcBaseTitle = document.title;
+  document.title = live ? `\u25CF ${liveCount} live \u00b7 ${window.__gcBaseTitle}` : window.__gcBaseTitle;
+  badge.title = live ? 'Auto-updating every 15 seconds' : 'Watching for kickoff';
+  let soundBtn = header.querySelector('#tdSoundBtn');
+  if (!soundBtn) {
+    soundBtn = document.createElement('button');
+    soundBtn.type = 'button';
+    soundBtn.id = 'tdSoundBtn';
+    soundBtn.className = 'td-sound-btn';
+    soundBtn.addEventListener('click', () => {
+      liveState.soundEnabled = !liveState.soundEnabled;
+      writeJson(key('tdSound'), liveState.soundEnabled);
+      unlockTouchdownAudio();
+      if (liveState.soundEnabled) playTouchdownSound(1, { force: true });
+      renderLiveIndicator();
+    });
+    header.querySelector('#refreshTdBtn')?.before(soundBtn);
+  }
+  renderAnnouncerControls();
+  soundBtn.textContent = liveState.soundEnabled ? '\u{1F50A}' : '\u{1F507}';
+  soundBtn.setAttribute('aria-pressed', String(liveState.soundEnabled));
+  soundBtn.setAttribute('aria-label', liveState.soundEnabled ? 'Touchdown sound on' : 'Touchdown sound off');
+  soundBtn.title = liveState.soundEnabled ? 'Touchdown sound on (click to mute)' : 'Touchdown sound off (click to turn on)';
+}
+
+// Announcer on/off switch and voice menu, just under the Touchdown Tracker header.
+function renderAnnouncerControls() {
+  const card = document.querySelector('.touchdown-card');
+  const header = card?.querySelector('header');
+  if (!header) return;
+  let box = card.querySelector('.td-announcer');
+  if (!box) {
+    box = document.createElement('div');
+    box.className = 'td-announcer';
+    box.innerHTML = `<label class="td-switch" title="Reads every touchdown, field goal and safety out loud">
+        <input type="checkbox" id="tdVoiceToggle" role="switch"><span class="td-switch-track" aria-hidden="true"></span>
+        <span class="td-switch-label">Announcer <b id="tdVoiceState"></b></span></label>
+      <select id="tdVoiceSelect" aria-label="Announcer voice"></select>`;
+    header.after(box);
+    box.querySelector('#tdVoiceToggle').addEventListener('change', (event) => {
+      liveState.voiceEnabled = event.target.checked;
+      writeJson(key('tdVoice'), liveState.voiceEnabled);
+      unlockTouchdownAudio();
+      if (liveState.voiceEnabled) void speakAnnouncement('Announcer on.');
+      else { window.speechSynthesis?.cancel(); announcer.queue = announcer.queue.filter((alert) => alert.fanfare).map((alert) => ({ ...alert, speech: '' })); }
+      renderAnnouncerControls();
+    });
+    box.querySelector('#tdVoiceSelect').addEventListener('change', (event) => {
+      liveState.voiceName = event.target.value;
+      writeJson(key('tdVoiceName'), liveState.voiceName);
+      announcer.voice = pickAnnouncerVoice();
+      unlockTouchdownAudio();
+      window.speechSynthesis?.cancel();
+      if (liveState.voiceEnabled) void speakAnnouncement('Bears touchdown! 24 to 17, Bears.');
+    });
+  }
+  const toggle = box.querySelector('#tdVoiceToggle');
+  toggle.checked = liveState.voiceEnabled;
+  toggle.setAttribute('aria-checked', String(liveState.voiceEnabled));
+  box.querySelector('#tdVoiceState').textContent = liveState.voiceEnabled ? 'On' : 'Off';
+  box.classList.toggle('is-off', !liveState.voiceEnabled);
+  const select = box.querySelector('#tdVoiceSelect');
+  const voices = announcerVoices();
+  const supported = 'speechSynthesis' in window;
+  const auto = pickAnnouncerVoice();
+  const options = [`<option value="">Auto${auto && !liveState.voiceName ? ` · ${escapeHtml(shortVoiceName(auto.name))}` : ''}</option>`,
+    ...voices.map((voice) => `<option value="${escapeHtml(voice.name)}">${escapeHtml(shortVoiceName(voice.name))}</option>`)].join('');
+  if (select.dataset.options !== options) { select.innerHTML = options; select.dataset.options = options; }
+  select.value = voices.some((voice) => voice.name === liveState.voiceName) ? liveState.voiceName : '';
+  select.disabled = !liveState.voiceEnabled || !supported;
+  select.hidden = !supported;
+  if (!supported) box.title = 'This browser has no speech support';
+}
+
+function shortVoiceName(name) {
+  return String(name || '').replace(/^Microsoft\s+/i, '').replace(/\s*-\s*English \(United States\)/i, '').replace(/\s*\(Natural\)/i, '').replace(/\s+Online/i, '').trim();
+}
+
+function flashGameCard(gameId) {
+  const card = els.gamesGrid?.querySelector(`[data-game-id="${CSS.escape(String(gameId))}"]`);
+  if (!card) return;
+  card.classList.remove('td-flash');
+  void card.offsetWidth;
+  card.classList.add('td-flash');
+  window.setTimeout(() => card.classList.remove('td-flash'), 4200);
+}
+
+function announceTouchdown(td) {
+  let toast = document.getElementById('tdToast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'tdToast';
+    toast.className = 'td-toast';
+    toast.setAttribute('role', 'status');
+    document.body.appendChild(toast);
+  }
+  toast.style.setProperty('--td-primary', td.color || '#166c91');
+  toast.style.setProperty('--td-accent', td.accent || '#66d9ff');
+  toast.innerHTML = `${td.logo ? `<img src="${escapeHtml(td.logo)}" alt="">` : ''}<div><b>${escapeHtml(td.bannerLabel || 'TOUCHDOWN')} ${escapeHtml(td.team || '')}</b><strong>${escapeHtml(td.headline)}</strong><span>${escapeHtml(td.result || '')} · ${escapeHtml(td.gameLabel)}${td.score ? ` · ${escapeHtml(td.score)}` : ''}</span></div>`;
+  toast.classList.remove('is-visible');
+  void toast.offsetWidth;
+  toast.classList.add('is-visible');
+  window.clearTimeout(announceTouchdown.timer);
+  announceTouchdown.timer = window.setTimeout(() => toast.classList.remove('is-visible'), 6500);
+}
+
+function ensureTouchdownAudio() {
+  if (liveState.audioContext) return liveState.audioContext;
+  const Ctor = window.AudioContext || window.webkitAudioContext;
+  if (!Ctor) return null;
+  try { liveState.audioContext = new Ctor(); } catch { liveState.audioContext = null; }
+  return liveState.audioContext;
+}
+
+function unlockTouchdownAudio() {
+  const ctx = ensureTouchdownAudio();
+  if (typeof announcer !== 'undefined' && announcer.queue.length && !announcer.running) {
+    if (ctx?.state === 'suspended') ctx.resume().then(() => runAnnouncer()).catch(() => {}); else window.setTimeout(() => runAnnouncer(), 0);
+  }
+  if (ctx?.state === 'suspended') {
+    ctx.resume().then(() => {
+      if (liveState.pendingSounds) {
+        const count = liveState.pendingSounds;
+        liveState.pendingSounds = 0;
+        playTouchdownSound(count);
+      }
+    }).catch(() => {});
+  }
+}
+
+['pointerdown', 'keydown', 'touchstart'].forEach((name) => document.addEventListener(name, unlockTouchdownAudio, { capture: true, passive: true }));
+
+// Stadium-style "charge" fanfare: brassy rising arpeggio over a crowd swell. Synthesized,
+// so there is no audio file to ship or fail to load.
+function playTouchdownSound(times = 1, options = {}) {
+  if (!liveState.soundEnabled && !options.force) return;
+  const ctx = ensureTouchdownAudio();
+  if (!ctx) return;
+  if (ctx.state === 'suspended') {
+    // Browsers block audio until the page has been clicked once; queue it for then.
+    liveState.pendingSounds = Math.min(3, liveState.pendingSounds + times);
+    ctx.resume().catch(() => {});
+    return;
+  }
+  const repeats = Math.max(1, Math.min(3, times));
+  for (let i = 0; i < repeats; i += 1) scheduleFanfare(ctx, ctx.currentTime + 0.05 + i * 2.1);
+}
+
+function scheduleFanfare(ctx, start) {
+  const master = ctx.createGain();
+  master.gain.value = 0.6;
+  master.connect(ctx.destination);
+  const notes = [
+    [392.0, 0.00, 0.16], [523.25, 0.17, 0.16], [659.25, 0.34, 0.16],
+    [783.99, 0.51, 0.34], [659.25, 0.90, 0.13], [783.99, 1.05, 0.62],
+  ];
+  for (const [freq, at, dur] of notes) {
+    const t = start + at;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(900, t);
+    filter.frequency.linearRampToValueAtTime(3200, t + 0.06);
+    filter.Q.value = 2;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.5, t + 0.025);
+    gain.gain.setValueAtTime(0.42, t + Math.max(0.03, dur - 0.05));
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.09);
+    filter.connect(gain);
+    gain.connect(master);
+    for (const [type, detune] of [['sawtooth', -6], ['sawtooth', 6], ['square', 0]]) {
+      const osc = ctx.createOscillator();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      osc.detune.value = detune;
+      const voice = ctx.createGain();
+      voice.gain.value = type === 'square' ? 0.18 : 0.32;
+      osc.connect(voice);
+      voice.connect(filter);
+      osc.start(t);
+      osc.stop(t + dur + 0.12);
+    }
+  }
+  // Crowd roar: filtered noise swelling under the last note.
+  const length = Math.floor(ctx.sampleRate * 2.2);
+  const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < length; i += 1) data[i] = (Math.random() * 2 - 1) * 0.6;
+  const noise = ctx.createBufferSource();
+  noise.buffer = buffer;
+  const band = ctx.createBiquadFilter();
+  band.type = 'bandpass';
+  band.frequency.value = 1100;
+  band.Q.value = 0.6;
+  const crowd = ctx.createGain();
+  crowd.gain.setValueAtTime(0.0001, start + 0.4);
+  crowd.gain.exponentialRampToValueAtTime(0.22, start + 1.1);
+  crowd.gain.exponentialRampToValueAtTime(0.0001, start + 2.4);
+  noise.connect(band);
+  band.connect(crowd);
+  crowd.connect(master);
+  noise.start(start + 0.4);
+  noise.stop(start + 2.5);
+}
+
+/* ------------------------------------------------------------------ */
+/* Scoring announcer: fanfare + stadium-style voice call               */
+/* ------------------------------------------------------------------ */
+// Touchdowns: full fanfare, then "Bears! D'Andre Swift! 12-yard receiving touchdown!"
+// Field goals and safeties: a short horn, then "Bears field goal. 25 to 23, Bears."
+// Extra points and two-point tries are never announced (ESPN folds them into the TD play).
+
+function teamNicknameForGame(game, abbrevOrId) {
+  const value = String(abbrevOrId || '');
+  const side = [game?.away, game?.home].find((team) => team && (String(team.id) === value || team.abbrev === value));
+  return side ? (side.shortName || side.name || side.abbrev) : value;
+}
+
+function spokenScoreLine(game, awayScore, homeScore) {
+  const away = Number(awayScore); const home = Number(homeScore);
+  if (!Number.isFinite(away) || !Number.isFinite(home)) return '';
+  if (away === home) return `Tied at ${away}.`;
+  const leader = away > home ? game.away : game.home;
+  return `${Math.max(away, home)} to ${Math.min(away, home)}, ${leader.shortName || leader.name || leader.abbrev}.`;
+}
+
+function touchdownSpeech(td) {
+  const game = state.games.find((item) => item.id === td.gameId);
+  const nickname = teamNicknameForGame(game, td.team) || td.team || 'Touchdown';
+  const match = String(td.result || '').match(/^(\d+)\s*YD\s*·\s*(.+?)\s*TD$/i);
+  const kind = match ? match[2].toLowerCase() : String(td.result || '').replace(/\s*TD$/i, '').toLowerCase();
+  const yards = match ? Number(match[1]) : null;
+  const detail = kind && kind !== 'touchdown' ? kind : '';
+  const play = yards != null ? `${yards === 0 ? 'Zero' : yards}-yard ${detail ? `${detail} ` : ''}touchdown!`
+    : detail ? `${detail[0].toUpperCase()}${detail.slice(1)} touchdown!` : 'Touchdown!';
+  return td.scorer ? `${nickname}! ${td.scorer}! ${play}` : `${nickname}! ${play}`;
+}
+
+// Non-touchdown scores from an ESPN summary: field goals and safeties.
+function otherScoringPlays(game, summary) {
+  const output = [];
+  for (const play of summary?.scoringPlays || []) {
+    const type = `${play.scoringType?.name || ''} ${play.scoringType?.displayName || ''} ${play.type?.text || ''}`.toLowerCase();
+    if (/touchdown/.test(play.scoringType?.name || '') || /extra|conversion|point after|two.point|2pt/.test(type)) continue;
+    const kind = /field/.test(type) ? 'fg' : /safety/.test(type) ? 'safety' : '';
+    if (!kind) continue;
+    if (/no good|missed|blocked/i.test(play.text || '') && kind === 'fg') continue;
+    const teamId = String(play.team?.id || '');
+    const nickname = teamNicknameForGame(game, teamId) || play.team?.shortDisplayName || play.team?.abbreviation || '';
+    const label = kind === 'fg' ? 'field goal' : 'safety';
+    output.push({
+      key: `${game.id}:${play.id || `${play.period?.number}:${play.clock?.displayValue}:${teamId}`}`,
+      gameId: game.id, kind, nickname, teamAbbrev: game.away.id === teamId ? game.away.abbrev : game.home.id === teamId ? game.home.abbrev : '',
+      awayScore: play.awayScore, homeScore: play.homeScore, text: play.text || '',
+      period: play.period?.number || 0, clock: play.clock?.displayValue || '',
+      speech: `${nickname} ${label}. ${spokenScoreLine(game, play.awayScore, play.homeScore)}`.trim(),
+    });
+  }
+  return output;
+}
+
+function syncOtherScoreBaseline() {
+  const plays = state.games.flatMap((game) => otherScoringPlays(game, lastScoringSummaries.get(game.id)));
+  const fresh = liveState.seenScores.size ? plays.filter((play) => !liveState.seenScores.has(play.key)) : [];
+  plays.forEach((play) => liveState.seenScores.add(play.key));
+  return fresh;
+}
+
+// Game-clock order (quarter, then time elapsed) so plays are read in the order they happened.
+function gameClockOrder(period, clock) {
+  const match = String(clock || '').match(/(\d+):(\d+)/);
+  const left = match ? Number(match[1]) * 60 + Number(match[2]) : 0;
+  return (Number(period) || 0) * 1000 + (900 - left);
+}
+
+function announceScoringPlays(touchdowns = [], others = [], alreadyCelebrated = new Set()) {
+  const items = [
+    ...touchdowns.map((td) => ({ kind: 'td', fanfare: !alreadyCelebrated.has(td), speech: touchdownSpeech(td), gameId: td.gameId, td, at: gameClockOrder(td.period, td.clock) })),
+    ...others.map((play) => ({ kind: play.kind, fanfare: true, speech: play.speech, gameId: play.gameId, play, at: gameClockOrder(play.period, play.clock) })),
+  ].sort((a, b) => a.at - b.at);
+  items.forEach(enqueueScoreAlert);
+}
+
+const announcer = { queue: [], running: false, voice: null };
+// American male voices first (all of these are en-US); the browser's other US voices follow.
+const ANNOUNCER_VOICE_PREFERENCES = [
+  /\bAndrew\b.*Online/i, /\bGuy\b.*Online/i, /\bChristopher\b.*Online/i, /\bEric\b.*Online/i,
+  /\bDavis\b.*Online/i, /\bRoger\b.*Online/i, /\bSteffan\b.*Online/i, /\bBrian\b.*Online/i,
+  /Microsoft (Guy|Davis|Andrew|Christopher|Eric|Roger|Steffan|Brian)\b/i, /Microsoft Mark\b/i, /Microsoft David\b/i,
+  /^(Aaron|Evan|Nathan|Tom|Alex|Fred)\b/i, /Google US English/i,
+];
+const isUsEnglishVoice = (voice) => /^en[-_]US$/i.test(String(voice?.lang || '').trim());
+
+function announcerVoices() {
+  if (!('speechSynthesis' in window)) return [];
+  return window.speechSynthesis.getVoices().filter(isUsEnglishVoice);
+}
+
+function pickAnnouncerVoice() {
+  if (!('speechSynthesis' in window)) return null;
+  const voices = announcerVoices();
+  // The listener's own pick from the Announcer menu wins.
+  const chosen = liveState.voiceName && window.speechSynthesis.getVoices().find((voice) => voice.name === liveState.voiceName);
+  if (chosen) return chosen;
+  for (const pattern of ANNOUNCER_VOICE_PREFERENCES) {
+    const match = voices.find((voice) => pattern.test(voice.name));
+    if (match) return match;
+  }
+  // No US voice installed: let the browser pick its default with an en-US accent request.
+  return voices[0] || null;
+}
+if ('speechSynthesis' in window) {
+  window.speechSynthesis.addEventListener?.('voiceschanged', () => {
+    announcer.voice = pickAnnouncerVoice();
+    try { renderAnnouncerControls(); } catch { /* controls not on the page yet */ }
+  });
+}
+
+function speakAnnouncement(text) {
+  return new Promise((resolve) => {
+    if (!text || !liveState.voiceEnabled || !('speechSynthesis' in window)) { resolve(); return; }
+    announcer.voice = announcer.voice || pickAnnouncerVoice();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'en-US';
+    if (announcer.voice) utterance.voice = announcer.voice;
+    // A touch slower and lower than default: a steady booth voice rather than a chirpy one.
+    utterance.rate = 0.98;
+    utterance.pitch = 0.86;
+    utterance.volume = 1;
+    let done = false;
+    const finish = () => { if (!done) { done = true; resolve(); } };
+    utterance.onend = finish;
+    utterance.onerror = finish;
+    window.setTimeout(finish, 4000 + text.length * 90);
+    window.speechSynthesis.speak(utterance);
+  });
+}
+
+function announcerCanPlay() {
+  const ctx = ensureTouchdownAudio();
+  const activated = navigator.userActivation ? navigator.userActivation.hasBeenActive : true;
+  return activated && (!ctx || ctx.state !== 'suspended');
+}
+
+function enqueueScoreAlert(alert) {
+  if (!alert) return;
+  alert.queuedAt = Date.now();
+  // Audio is still locked (no click yet) or everything is muted: show the banner now instead
+  // of holding it until sound can play.
+  const audible = (liveState.soundEnabled && alert.fanfare) || (liveState.voiceEnabled && alert.speech);
+  if (!audible || !announcerCanPlay()) {
+    if (alert.td) announceTouchdown(alert.td); else if (alert.play) announceOtherScore(alert.play);
+    alert.bannerShown = true;
+    if (!audible) return;
+  }
+  announcer.queue.push(alert);
+  // Never let a backlog pile up: keep the latest few.
+  if (announcer.queue.length > 6) announcer.queue.splice(0, announcer.queue.length - 6);
+  void runAnnouncer();
+}
+
+async function runAnnouncer() {
+  if (announcer.running) return;
+  if (!announcerCanPlay()) { unlockTouchdownAudio(); return; } // resumes on the first click
+  announcer.running = true;
+  try {
+    while (announcer.queue.length) {
+      const alert = announcer.queue.shift();
+      // Held while audio was locked: a two-minute-old call is noise, skip it.
+      if (Date.now() - (alert.queuedAt || 0) > 120000) continue;
+      if (!alert.bannerShown) { if (alert.td) announceTouchdown(alert.td); else if (alert.play) announceOtherScore(alert.play); }
+      const ctx = ensureTouchdownAudio();
+      if (alert.fanfare && liveState.soundEnabled && ctx) {
+        if (alert.kind === 'td') scheduleFanfare(ctx, ctx.currentTime + 0.05); else scheduleFieldGoalHorn(ctx, ctx.currentTime + 0.05);
+        await new Promise((resolve) => window.setTimeout(resolve, alert.kind === 'td' ? 1850 : 950));
+      }
+      await speakAnnouncement(alert.speech);
+      await new Promise((resolve) => window.setTimeout(resolve, 350));
+    }
+  } finally {
+    announcer.running = false;
+  }
+}
+
+function announceOtherScore(play) {
+  const game = state.games.find((item) => item.id === play.gameId);
+  const team = game ? [game.away, game.home].find((item) => item.abbrev === play.teamAbbrev) : null;
+  const palette = team ? teamPalette(team) : null;
+  announceTouchdown({
+    team: play.teamAbbrev, logo: team?.logo || '', color: palette?.primary, accent: palette ? readableTeamColor(palette.primary) : undefined,
+    headline: play.kind === 'fg' ? 'Field goal' : 'Safety', result: (play.text || '').replace(/\s*\([^)]*\)\s*$/, ''),
+    gameLabel: game?.shortName || '', score: game ? `${game.away.abbrev} ${play.awayScore} – ${game.home.abbrev} ${play.homeScore}` : '',
+    bannerLabel: play.kind === 'fg' ? 'FIELD GOAL' : 'SAFETY',
+  });
+}
+
+// Field goal / safety: two short horn notes and a light crowd, clearly smaller than a TD.
+function scheduleFieldGoalHorn(ctx, start) {
+  const master = ctx.createGain();
+  master.gain.value = 0.42;
+  master.connect(ctx.destination);
+  for (const [freq, at, dur] of [[392.0, 0.0, 0.16], [523.25, 0.2, 0.42]]) {
+    const t = start + at;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(800, t);
+    filter.frequency.linearRampToValueAtTime(2400, t + 0.05);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.45, t + 0.02);
+    gain.gain.setValueAtTime(0.38, t + Math.max(0.03, dur - 0.05));
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.08);
+    filter.connect(gain);
+    gain.connect(master);
+    for (const [type, detune, level] of [['sawtooth', -5, 0.3], ['sawtooth', 5, 0.3], ['square', 0, 0.14]]) {
+      const osc = ctx.createOscillator();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      osc.detune.value = detune;
+      const voice = ctx.createGain();
+      voice.gain.value = level;
+      osc.connect(voice);
+      voice.connect(filter);
+      osc.start(t);
+      osc.stop(t + dur + 0.1);
+    }
+  }
+  const length = Math.floor(ctx.sampleRate * 1.0);
+  const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < length; i += 1) data[i] = (Math.random() * 2 - 1) * 0.5;
+  const noise = ctx.createBufferSource();
+  noise.buffer = buffer;
+  const band = ctx.createBiquadFilter();
+  band.type = 'bandpass';
+  band.frequency.value = 1000;
+  band.Q.value = 0.7;
+  const crowd = ctx.createGain();
+  crowd.gain.setValueAtTime(0.0001, start + 0.2);
+  crowd.gain.exponentialRampToValueAtTime(0.1, start + 0.55);
+  crowd.gain.exponentialRampToValueAtTime(0.0001, start + 1.1);
+  noise.connect(band);
+  band.connect(crowd);
+  crowd.connect(master);
+  noise.start(start + 0.2);
+  noise.stop(start + 1.15);
+}
+
+document.addEventListener('visibilitychange', () => {
+  // Timers are throttled in background tabs; catch up as soon as the tab is visible.
+  if (document.visibilityState !== 'visible') return;
+  // Also restarts a watch that went idle while the tab slept through kickoff.
+  if (liveState.timer || (slateIncludesToday() && state.games.length && !liveState.inFlight)) scheduleLivePoll(800);
+});
 
 bindEvents();
 setPage(state.page);

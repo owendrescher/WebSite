@@ -1,0 +1,1 @@
+(window.ATLAS_H||={})["Wafdadbc6"]={"s":["Xeta language"],"c":[["Vocabulary",1958,1958,"Xetá vocabulary (Fernandes 1958: 10-13): A transcription is also available online.",[],[],0]],"e":[],"k":[],"g":[],"cap":[],"pop":[]};

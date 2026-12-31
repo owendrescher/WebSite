@@ -1,0 +1,1 @@
+(window.ATLAS_H||={})["Wb1317007"]={"s":["Huave people"],"c":[["History",1550,1550,"In the 16th century, Huave settlement extended as far as the coastal region around Tonalá, Chiapas.",[],["Tonalá, Chiapas"],0]],"e":[],"k":[],"g":[],"cap":[],"pop":[]};

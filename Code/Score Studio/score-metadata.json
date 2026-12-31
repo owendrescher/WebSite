@@ -1,0 +1,14 @@
+{
+  "source": "bach-cello-suite-1.pdf",
+  "sha256": "22a2cc961d84145ebbd8ecbe275ace1440632827e24467b59f739cae1ee6e542",
+  "note": "Movement headings and metronome units visually checked against the supplied scan. Prelude pitches and rhythms manually rebuilt from pages 1–2 in corrected/bach-suite-1-prelude.musicxml. Other movements remain automated transcriptions; Sarabande has an export warning.",
+  "movements": [
+    {"name": "Prelude", "unit": "quarter", "value": 96, "reviewed_file": "bach-suite-1-prelude.musicxml"},
+    {"name": "Allemande", "unit": "quarter", "value": 72},
+    {"name": "Courante", "unit": "quarter", "value": 100},
+    {"name": "Sarabande", "unit": "eighth", "value": 88, "warning": "Audiveris reported a measure-export error in this Sarabande transcription. Compare it against the original before using the soundtrack."},
+    {"name": "Minuetto I", "unit": "quarter", "value": 104},
+    {"name": "Minuetto II", "text": "Un poco più mosso; no numeric metronome mark printed."},
+    {"name": "Gigue", "unit": "quarter", "dots": 1, "value": 104}
+  ]
+}

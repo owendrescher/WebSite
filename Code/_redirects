@@ -1,0 +1,56 @@
+# Short addresses. Netlify reads this file, and so does server.py.
+# <short address>  <where the files are>  200    (200! also wins over a file already at that address)
+# Netlify treats /mlb and /mlb/ as the same, so never add a rule that only adds a slash: it would loop.
+# shared/ot-load.js adds the missing slash instead.
+# 404.html carries the same list for hosts that ignore this file.
+
+/split  /split.html  200!
+/mlb/home-runs  /mlb/hr-projections.html  200!
+/mlb/full  /mlb/heavy_mlb.html  200!
+/portfolio/work-tasks  /tools/portfolio/Work%20Tasklist.html  200!
+/mlb/  /mlb/light_mlb.html  200!
+/nfl/  /nfl/database.html  200!
+/world-baseball/*  /World%20Baseball/:splat  200
+# World Baseball reads new Japanese results through here, because npb.jp does not let other sites read it.
+/npb-live/*  https://npb.jp/bis/eng/:splat  200
+/lexis/  /Lexis/Lexis-Speak.html  200!
+/lexis/*  /Lexis/:splat  200
+/waymark-vale/*  /Waymark%20Vale%20RPG/:splat  200
+/history-atlas/*  /History%20Atlas/:splat  200
+/score-studio/*  /Score%20Studio/:splat  200
+/tasks/*  /Daily%20Task%20List/:splat  200
+/math-quiz/*  /Math%20Quiz/:splat  200
+/hanyu/*  /Hanyu/:splat  200
+/dual-lyrics/*  /Dual%20Lyrics/app/:splat  200
+/long-gallery/*  /The%20Long%20Gallery/:splat  200
+/scripts/*  /Script%20Learning%20Studio/:splat  200
+/world-map/*  /World%20Information%20Map/:splat  200
+/pdf-reader/*  /PDF%20Reader/:splat  200
+/nutrition/*  /tools/nutrition/:splat  200
+/animation/*  /tools/animation-helper/:splat  200
+/articles/*  /tools/article-screenshotter/3.1/:splat  200
+/solar-system/*  /tools/solar-system/:splat  200
+/to-do/*  /tools/to-do-list/:splat  200
+/rally-cutter/*  /tools/rally-cutter/:splat  200
+/language-match/*  /tools/language-match/:splat  200
+/portfolio/*  /tools/portfolio/:splat  200
+/words/*  /tools/word-climb/:splat  200
+/shakespeare/*  /tools/shakespeare/:splat  200
+/reader/*  /tools/article-reader/:splat  200
+/poetry/*  /tools/poetry-archive/:splat  200
+/hits/*  /tools/hit-parade/:splat  200
+/plays/*  /tools/curtain-up/:splat  200
+/shop-talk/*  /tools/shop-talk/:splat  200
+/pingpong/*  /tools/pingpong-3d/:splat  200
+/slots/*  /tools/crazy-slots/:splat  200
+/cost-of-capital/*  /tools/cost-of-capital/:splat  200
+/idioms/*  /tools/idiom-collector/:splat  200
+/flags/*  /tools/flag-designer/:splat  200
+/sound-effects/*  /tools/sound-effect-design/:splat  200
+/music-drills/*  /tools/music-drills/:splat  200
+/power-scaling/*  /tools/power-scaling-fights/:splat  200
+/keyboard/*  /tools/keyboard-practice/:splat  200
+/time/*  /tools/time-simulator/:splat  200
+/vocab/*  /tools/vocab-exposure/:splat  200
+/flag-test/*  /tools/flag-test/:splat  200
+/roman-scripts/*  /older%20versions/Dual%20Lyrics/app/:splat  200

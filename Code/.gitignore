@@ -1,0 +1,16 @@
+# Personal data
+Lexis/lexis-data.json*
+Lexis/lexis-backup.json
+Lexis/backups/
+Lexis/*.log
+*.jsonl
+World Information Map/Claude outputs/
+
+# Local programs, caches and logs
+.server-logs/
+__pycache__/
+*.pyc
+.pytest_cache/
+.runtime/
+.venv/
+node_modules/
