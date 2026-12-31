@@ -336,17 +336,12 @@ function fxSplash(x, y) {
     if (heroAnim && !heroAnim.lock && player.moving) heroAnim = null;
     const p = heroAnimProgress();
     if (p === null || combatState) {
-      if (player.sneaking && !combatState && !player.moving) {
-        // Crouched and still: hands low and ready.
-        heroPoseOverride = { near: [0.75, 0.45], far: [0.55, 0.55], lean: 0.12 };
-      }
       baseDrawPlayer(cam);
-      heroPoseOverride = null;
       return;
     }
     const anim = heroAnim;
-    let x = player.x - cam.x;
-    let footY = player.y - cam.y + 15;
+    let x = atX(player, cam);
+    let footY = atY(player, cam) + 15;
     let pose;
     let lift = 0;
     let sink = 0;
@@ -424,7 +419,7 @@ function tendDc(npc) {
 
 const WOUND_WORDS = { arm: "a gashed forearm", head: "a split brow", leg: "a twisted, scraped knee" };
 
-function tendWounds(npc) {
+function tendVillager(npc) {
   if (!npc || npc.tendTried) return;
   const part = npcHurt(npc);
   if (!part) return;
@@ -452,7 +447,7 @@ function tendWounds(npc) {
   companionAskButtons = function companionAskButtonsWithWounds(npc, ask) {
     const part = npcHurt(npc);
     if (part && !npcTended(npc) && !npc.tendTried) {
-      ask("Tend Wounds", () => tendWounds(npc), `${WOUND_WORDS[part]}. Medicine ${modSign(skillModifier("medicine"))} · DC ${tendDc(npc)}`);
+      ask("Tend Wounds", () => tendVillager(npc), `${WOUND_WORDS[part]}. Medicine ${modSign(skillModifier("medicine"))}`);
     }
     baseAsk(npc, ask);
   };
@@ -510,8 +505,8 @@ function drawNpcWound(npc, cam, now) {
   const scale = HEIGHT_SCALE[look.height] || 1;
   const side = npc.facing === "left" ? -1 : 1;
   const profile = npc.facing === "left" || npc.facing === "right";
-  const x = npc.x - cam.x;
-  const foot = npc.y - cam.y + 14 - (npc.moving ? Math.abs(Math.sin((npc.moveProgress || 0) * TAU)) * 2 : 0);
+  const x = atX(npc, cam);
+  const foot = atY(npc, cam) + 14 - (npc.moving ? Math.abs(Math.sin((npc.moveProgress || 0) * TAU)) * 2 : 0);
   const total = personHeight(look);
   const bandage = "#f2efe6";
   if (part === "head") {

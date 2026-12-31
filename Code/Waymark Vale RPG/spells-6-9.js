@@ -1546,7 +1546,7 @@ const S69_SPELLS = [
   {
     id: "maze", name: "Maze", level: 8, school: "conjuration", classes: ["wizard"],
     range: 60, target: "creature", conc: true, duration: 100, combatOnly: true,
-    text: "You banish a creature into a labyrinthine demiplane for up to 10 minutes, no save. On each of its turns it can try a DC 20 Intelligence check to find the way out; otherwise it returns when the spell ends.",
+    text: "You banish a creature into a labyrinthine demiplane for up to 10 minutes, no save. On each of its turns it can try a hard Intelligence check to find the way out; otherwise it returns when the spell ends.",
     short: "No save: lost in a maze until it escapes.",
     fx: { color: "#b08cff", glow: "#ffffff", cast: "rune", impact: "psychic", glyph: "⌘", particle: "rune" },
     run: async (ctx) => {

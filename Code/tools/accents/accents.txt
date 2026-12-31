@@ -1,0 +1,578 @@
+# @ id | name | country | language | Wikipedia articles, separated by ;     ~ what it is     + what to do | example | word(s) the article must contain     > a line to practise
+@rp|Received Pronunciation|England|English|Received Pronunciation
+~The accent long tied to boarding schools and the BBC, with no single home region. Today's version is less clipped than old newsreels.
++Drop R unless a vowel follows it|car = cah, but "car is" keeps its R|rhotic
++Use a long, back AH in bath, grass and dance|bath = bahth|trap–bath, TRAP–BATH, bath
++Round your lips for the short O in lot and hot|hot, lips forward and jaw low|LOT, rounded
++Start the GOAT vowel in the middle of the mouth|go = guh-oo|GOAT, əʊ
+>Father parked the car on the grass and asked for hot water.
+@cockney|Cockney|England|English|Cockney
+~Working-class East London. The mouth stays loose and vowels travel a long way.
++Say TH as F or V|think = fink, brother = bruvver|fronting
++Swap T between vowels for a catch in the throat|water = wa'er|glottal
++Drop H at the start of words|house = 'ouse|H-dropping, h-dropping
++Turn L at the end of a syllable into a W or OO|milk = miwk|vocalis
++Open up AY toward EYE|face = fice|FACE, face
+>I think my brother left half a bottle of milk at home.
+@mle|Multicultural London|England|English|Multicultural London English
+~Young, mixed inner-city London, shaped by Caribbean, African and South Asian speech since the 1980s.
++Keep GOAT and FACE short and nearly level, without the Cockney slide|go, face, held steady|monophthong
++Turn TH into D or F|them = dem, three = free|fronting, stopping
++Keep your H, unlike Cockney|house, with a clear H|h-dropping, H-dropping
++Say K further back before low vowels|car, from deep in the throat|backed, uvular, [q]
+>They were waiting for the bus and the man just drove past them.
+@westcountry|West Country|England|English|West Country English
+~The south-west: Bristol, Devon, Somerset, Cornwall. The accent behind the stage pirate.
++Say every R, with the tongue curled back|farm, with a full R|rhotic
++Buzz S to Z and F to V at the start of words, for a broad older speaker|Somerset = Zummerzet|voiced, voicing
++Bristol only: add an L after a final unstressed A|idea = ideal|Bristol
+>The farmer's first car is parked over there by the barn.
+@brummie|Birmingham (Brummie)|England|English|Brummie dialect
+~The West Midlands city. Often described as falling in pitch, with heavy, sliding vowels.
++Move the vowel in price toward OY|like = loik|PRICE, ɔɪ
++Open the vowel in face toward EYE|day = dye|FACE, ʌɪ, æɪ
++Pronounce a hard G after NG|singer rhymes with finger|singer, ŋɡ, NG
++Say cup and foot with the same or nearly the same vowel|cup, close to coop said short|STRUT, FOOT
+>I'd like to go to the singing club on Friday night.
+@scouse|Liverpool (Scouse)|England|English|Scouse
+~Merseyside, shaped by Irish and Welsh arrivals. Quick, nasal and tuneful.
++Let K leak into the CH of loch|back = bach|lenition, [x], fricative
++Let T hiss at the end of a word|what = whats|lenition, [ts], affricat
++Merge fair and fur into one front vowel|hair = her|NURSE, SQUARE
++Tap R quickly against the ridge|very, with a flick|tap
+>Her brother bought a book and a bag of chicken in work.
+@yorkshire|Yorkshire|England|English|Yorkshire dialect
+~England's largest county, with real differences between Leeds, Hull and the Dales.
++Say cup with the vowel of put|cup, luck and butter with OO|STRUT, FOOT
++Use a short A in bath and grass|bath, like cat|bath, BATH
++Hold GOAT and FACE as one steady vowel|go = gor, without the R|monophthong
++Shrink "the" to a T or a catch in the throat|down the pub = down t'pub|definite article reduction
+>I'm going down the road for a cup of tea and some butter.
+@geordie|Newcastle (Geordie)|England|English|Geordie
+~Tyneside, in the north-east. Its rises and falls set it apart within a sentence or two.
++Add a catch in the throat to P, T and K between vowels|paper = pay'per|glottal
++Slide FACE and GOAT inwards for a strong accent|face = fee-uhs|ɪə, FACE
++End many words in an open A|water = watta|lettER, [ɐ], ɐ
++Say cup with the vowel of put|mother with OO|STRUT, FOOT
+>My mother makes a lovely cup of coffee on a Saturday.
+@manc|Manchester (Mancunian)|England|English|Manchester dialect
+~Greater Manchester. Flat, forward and slightly nasal.
++End words like happy and city with an E as in bed|city = ci'eh|happY, HAPPY
++End words like tenner with a short O|tenner = tennoh|lettER, [ɒ], [ʌ̈]
++Pronounce a hard G after NG|singing with G twice|ŋɡ, [ŋɡ]
+>The city was dead happy after winning the Manchester derby.
+@southwales|South Wales|Wales|English|Welsh English
+~Cardiff, Swansea and the Valleys. The tune rises and falls more than in most of England.
++Hold the consonant in the middle of a word a little longer|money = mun-ney|geminat, lengthened, long
++Keep GOAT and FACE as single vowels in the Valleys|go = goh|monophthong
++Tap or lightly roll R|very, with a flick|tap, trill
++Let the pitch climb on the syllable after the stress|lovely, up on the end|intonation
+>There's lovely it is to see everybody singing together.
+@scottish|Standard Scottish|Scotland|English|Scottish English
+~What an educated speaker from Edinburgh or Stirling might use. Clear, even vowels and a firm R.
++Say every R, tapped or lightly curled|bird, word and heard can stay three different vowels|rhotic
++Use one vowel for foot and goose|pull = pool|FOOT, GOOSE
++Keep the CH in loch|loch, not lock|loch, /x/
++Keep vowels short except before R, V, Z, TH or a word ending|need is short, kneed is long|vowel length rule, Aitken
++Breathe out before WH|which is not witch|/hw/, ʍ
+>Which girl heard the bird by the loch in the early morning?
+@glasgow|Glaswegian|Scotland|English|Glasgow dialect;Scottish English
+~Glasgow's city speech. Faster and looser than Standard Scottish, with the throat doing the work of many Ts.
++Replace T inside and at the end of words with a catch in the throat|water = wa'er|glottal
++Say TH as F among younger speakers|think = fink|fronting
++Keep the Scottish vowels underneath: foot and goose are the same|good = gid, in broad speech|FOOT, GOOSE
++Use Scots words for a broad version|do not = dinnae or don't = doan't|Scots
+>I think there's a lot of water in the bottom of that boat.
+@doric|Aberdeen (Doric)|Scotland|Scots|Doric dialect (Scotland)
+~The north-east. This is a dialect of Scots, with its own words as well as sounds.
++Turn WH into F|what = fit, who = fa|/f/, fit
++Turn "one" into een and "stone" into steen|stone = steen|steen, een
++Greet people with "Fit like?"|how are you = fit like|Fit like
+>Fit like the day? Far are ye gaun?
+@belfast|Belfast|Northern Ireland|English|Ulster English
+~Northern Ireland's capital. Tends to rise at the end of plain statements.
++Say every R, curled back|car, with a full R|rhotic
++Push OO forward in the mouth|you, boot, with lips barely rounded|[ʉ], ʉ
++Move the vowel of now toward the front|now = nigh|MOUTH, now
++Let statements finish on a rise|It's raining (up)|rising, rise
+>How are you now, and what are you doing in town?
+@dublin|Dublin|Ireland|English|Hiberno-English
+~Ireland's capital, from broad inner-city speech to a newer, more polished suburban one.
++Say every R|car, bird|rhotic
++Turn TH into T or D, made against the teeth|this = dis, think = tink|dental, stop
++Let T between vowels turn soft and breathy|butter, close to busher but lighter|fricative, slit
++Keep L light in every position|full, with the tongue tip up|[l], velar
+>I think the weather's better on the other side of the city.
+@cork|Cork|Ireland|English|Hiberno-English
+~The south-west. Its steep rise and fall is the first thing people notice.
++Jump high on the stressed syllable, then drop|I'm GOing HOME|intonation, pitch
++Merge pen and pin|pen = pin|pin, ɛ, raised
++Turn TH into T or D|that = dat|dental, stop
+>Come here to me, did you get the bread and ten pens?
+@genam|General American|United States|English|General American English
+~The unmarked accent of much US broadcasting. A base for learning the regional ones.
++Say every R, bunching the tongue|car, mother|rhotic
++Tap T and D between vowels|water = wadder|flap, tap
++Use the vowel of cat in bath and dance|bath, like cat|BATH, bath, TRAP
++Leave the lips unrounded in lot|hot = haht|LOT, unrounded
+>My mother bought a better water bottle in the city.
+@nyc|New York City|United States|English|New York accent
+~The five boroughs and beyond. The classic R-less version is now mostly older speakers.
++Drop R after a vowel, for the classic version|car = cah|rhotic
++Lift the vowel in coffee and talk, with rounded lips|coffee = cawfee|THOUGHT, coffee
++Tense the A in some words but not others|bad gets a glide, bat doesn't|short a, short-a
++Turn TH into D, for a broad version|these = dese|/ð/, stop
+>I bought a coffee and talked to my daughter on the corner.
+@boston|Boston|United States|English|Boston accent
+~Eastern Massachusetts.
++Drop R unless a vowel follows|park the car = pahk the cah|rhotic
++Bring the AH of car to the front of the mouth|yard = yaad|[a], fronted, front
++Say cot and caught with the same rounded vowel|cot = caught|cot–caught, cot
++Add an R between two vowels|idea of = idear of|linking, intrusive
+>I parked the car in the yard after the party started.
+@philly|Philadelphia|United States|English|Philadelphia English
+~South-east Pennsylvania and South Jersey.
++Keep your R, unlike New York|water keeps its R|rhotic
++Say water as wooder|water = wooder|wooder, water
++Push the start of GOAT to the front|home = heh-ohm|fronted, GOAT
++Tense the A in mad, bad and glad, but not sad|mad has a glide, sad doesn't|mad
+>I'm going home to get a bottle of water for my mad brother.
+@south|Southern US|United States|English|Southern American English;Older Southern American English
+~From Virginia to Texas, with a lot of variation inside it.
++Flatten the I in ride to a long AH|ride = rahd|monophthong, glide
++Merge pin and pen|pen = pin|pin–pen
++Break short vowels into two|bed = bay-id|drawl
++Push GOOSE and GOAT forward|do, go, near the front|fronted, fronting
+>I'd like to buy a pen and ride my bike all night.
+@appalachia|Appalachian|United States|English|Appalachian English
+~The mountains from West Virginia to north Georgia.
++Flatten I everywhere, even before voiceless sounds|night = naht|monophthong, /aɪ/
++Keep a strong R|fire = far|rhotic
++Put A- before verbs in -ing, in older speech|a-huntin'|a-prefix, a-hunting, prefix
++Say the final O in hollow as ER|hollow = holler|holler, hollow
+>There was a bright light right by the fire in the hollow.
+@chicago|Chicago and the Great Lakes|United States|English|Inland Northern American English
+~Chicago, Detroit, Cleveland, Buffalo. A chain of short vowels has shifted round.
++Raise the A in cat toward EH-uh|cat = keh-it|raised, TRAP
++Bring the O in hot forward toward cat|hot = haat|fronted, LOT
++Move the vowel of bus back|bus = baws|backed, STRUT
+>That cat sat on top of the box and got hot.
+@minnesota|Minnesota|United States|English|North-Central American English
+~The upper Midwest, with Scandinavian and German roots.
++Hold GOAT as one steady round vowel|boat = boht|monophthong
++Hold FACE steady too|day = deh|monophthong, FACE
++Raise the vowel in bag|bag = bayg|bag
+>Oh, I don't know, the boat goes slow in the snow.
+@california|California|United States|English|California English
+~Not one accent, but younger coastal speech shares a pattern.
++Say cot and caught the same|caught = cot|cot–caught, caught
++Push GOOSE and GOAT forward|dude, no, near the front|fronted, fronting
++Lower the short E toward A|bed, close to bad|lower
+>Dude, no, I'm so not going to the beach in that boat.
+@canada|Canada|Canada|English|Canadian English;Canadian raising
+~Close to General American, apart from a few giveaways.
++Start the vowel of out higher, before P, T, K, F and S|out = uh-oot, not oot|raising
++Do the same with write, but not ride|write = ruh-eet|raising
++Say cot and caught the same|caught = cot|cot–caught, caught
+>He was out and about writing a letter on the ice about the house.
+@newfoundland|Newfoundland|Canada|English|Newfoundland English
+~Settled from Ireland and the West Country, and long cut off from the mainland.
++Turn TH into T or D|that thing = dat ting|stop, /ð/, dental
++Move H around, in some outports|eggs = heggs, house = 'ouse|/h/, h-
++Merge line and loin, in some areas|line = loin|line, loin
+>What are you at, my son, with all them things on the line?
+@australia|Australia|Australia|English|Australian English phonology;Australian English
+~From cultivated to broad. Most speakers sit in the middle.
++Drop R unless a vowel follows|car = cah|rhotic
++Open FACE toward EYE|day, close to die|FACE, æɪ
++Start GOOSE further forward|food, lips loose|fronted, ʉ
++Tap T between vowels|better = bedder|tap, flap
+>No way, mate, the lake's a day away by car.
+@nz|New Zealand|New Zealand|English|New Zealand English;New Zealand English phonology
+~Close to Australian, with the short vowels moved round.
++Say the short I as a dull UH|fish = fush|KIT, fush
++Raise the short E toward I|bed = bid|DRESS, raised
++Raise the short A toward E|cat = ket|TRAP, raised
++Merge ear and air, among many younger speakers|beer = bear|NEAR, SQUARE
+>Ten fish and chips in the back of the red van, please.
+@southafrica|South Africa (white, general)|South Africa|English|White South African English phonology;South African English
+~Close to south-eastern English in origin, with Afrikaans contact.
++Use two short I vowels: tight beside K, H and G, dull elsewhere|kit is tight, sit is dull|KIT
++Say AH far back and rounded, for a broad accent|park = pork|PALM, START, back
++Leave P, T and K without a puff of air, for a broad accent|pin, close to bin|aspirat
+>He sits in the dark car park with a big bag of chips.
+@nigeria|Nigeria|Nigeria|English|Nigerian English
+~Varies with the speaker's first language, among them Yoruba, Igbo and Hausa.
++Give each syllable nearly equal weight|com-for-ta-ble, evenly|syllable-timed, syllable
++Turn TH into T or D, in the south|think = tink|/θ/, dental, [t]
++Merge ship and sheep|ship = sheep|/iː/, merge, merg
+>I think this thing is better than the other one.
+@india|India|India|English|Indian English
+~One name for many accents. Hindi, Tamil and Bengali speakers all differ.
++Curl the tongue back for T and D|today, tip of the tongue on the roof|retroflex
++Make TH a T or D against the teeth|think = t̪ink|dental
++Use one sound for V and W|vest = west|/w/, /v/, [ʋ]
++Leave P, T and K without a puff of air|pin, close to bin|aspirat
+>We will visit Delhi on Wednesday with the whole team.
+@singapore|Singapore|Singapore|English|Singlish;Singapore English
+~From a careful standard to everyday Singlish, which has its own grammar.
++Give each syllable equal time|to-ge-ther, evenly|syllable-timed, syllable
++Turn TH into T or D, and F at the end|three = tree, with = wif|/θ/, dental
++Hold FACE and GOAT steady|go = goh|monophthong
++Close with a particle|can lah|lah
+>Three of them went there together already, so how?
+@jamaica|Jamaica|Jamaica|English|Jamaican English;Jamaican Patois
+~Jamaican English shades into Patois, a full language with its own grammar.
++Turn TH into T or D|thing = ting, that = dat|/θ/, /ð/
++Slide FACE and GOAT inwards, for Patois|face = fyehs|ie, FACE
++Put a glide after K and G before A|cat = kyat|palatal, kj, /ɡj/, [kʲ]
+>That thing over there is the thing they gave the cat.
+@frenchenglish|French speaker in English|France|English|Non-native pronunciations of English;French phonology
+~How a French first language shows through. It softens a lot with fluency.
++Make R in the throat|red, with a soft gargle|uvular
++Say TH as Z or S|this = zis|/z/, /s/
++Leave out H, and sometimes add one|house = 'ouse|/h/
++Put the weight on the last syllable of a phrase|comforTABLE|stress
+>I think this hotel is rather comfortable for the holidays.
+@germanenglish|German speaker in English|Germany|English|Non-native pronunciations of English;Standard German phonology
+~A German first language underneath English.
++Say W as V|we = vee|/w/, /v/
++Harden B, D, G, V and Z at the end of words|dog = dok|devoic, voiceless
++Merge bad and bed|bad = bed|/æ/, /ɛ/
+>We have a bad dog and five very wild birds.
+@russianenglish|Russian speaker in English|Russia|English|Non-native pronunciations of English;Russian phonology
+~A Russian first language underneath English.
++Roll R|red, with a trill|trill
++Give H the rough sound of loch|hello = khello|/x/, [x]
++Merge ship and sheep|ship = sheep|/ɪ/, /iː/
++Harden the ends of words|bed = bet|devoic, voiceless
+>His friend said he had red bread and a big ship.
+@spanishenglish|Spanish speaker in English|Spain|English|Non-native pronunciations of English;Spanish phonology
+~Shared by many Spanish speakers, though each country adds its own colour.
++Put an E before S and a consonant|school = eschool|/e/, epenthe, initial
++Use one sound for B and V|very = berry|/b/, /v/
++Use five clean vowels, without slides|ship = sheep|vowel
+>I speak very good Spanish, but this street is still strange.
+@viennese|Vienna|Austria|German|Viennese German;Austrian German
+~The Austrian capital, from polite Standard with a Viennese colour to the full city dialect.
++Flatten EI to a long open Ä|weit = wäät|monophthong
++Flatten AU to a long open O|Haus = Hoos, open|monophthong
++Say K softly, close to G, before consonants|klein, close to glein|lenis, fortis, lenit
++Say -ig at the end as IK in Austrian Standard|wenig = wenik|-ig, /ɪk/, [ɪk]
+>Ich weiß nicht, ob das Haus noch frei ist.
+@austrian|Austrian Standard|Austria|German|Austrian German
+~The German of Austrian news and offices. A good base before a regional dialect.
++Say -ig as IK, not ICH|wichtig = wichtik|-ig, /ɪk/, [ɪk]
++Keep S voiceless at the start of words|Sonne with S, not Z|/z/, voiceless, [s]
++Use Austrian words|Jänner, not Januar|Jänner
+>Im Jänner ist es sehr sonnig, aber es ist eisig.
+@tyrol|Tyrol|Austria|German|Southern Bavarian
+~The Alps around Innsbruck. The roughest K in Austria.
++Rasp K into KCH|Kind = Kchind|affricate, kx, k͡x
++Say ST as SCHT inside words|bist = bischt|ʃt, scht, bischt, Tyrol
+>Kommst du morgen mit dem Kind auf die Alm?
+@bavarian|Bavaria|Germany|German|Bavarian language
+~Munich and the countryside round it. Its own dialect group, shared with most of Austria.
++Roll R at the front of the mouth|recht, with a trill|[r], trill, alveolar
++Darken A toward O|das Wasser = des Wossa|/ɑ/, /ɔ/, [ɔ]
++Say I as I|ich = i|i bi, I
+>I mog a Wasser, bitte.
+@berlin|Berlin|Germany|German|Berlin German
+~The capital's city dialect, with Low German bones.
++Turn G into J|gut = jut|jut, /j/, [j]
++Turn ICH into ICK|ich = ick|ick, ik
++Turn AU into OO|auch = ooch|ooch, /oː/
+>Ick jloobe, dit is janz jut.
+@swissgerman|Swiss Standard German|Switzerland|German|Swiss Standard German;Swiss German
+~What the German-speaking Swiss use for news and school. At home they speak Swiss German dialects, which differ far more.
++Rasp CH at the back every time|ich, with the CH of ach|/x/, [x], [χ]
++Write and say SS, without ß|Strasse|ß
++Hold double consonants longer|Mutter = Mut-ter|geminat, gemination, long
+>Ich möchte nicht noch acht Wochen auf die Strasse warten.
+@saxon|Saxony|Germany|German|Upper Saxon German
+~Leipzig, Dresden and Chemnitz.
++Soften P, T and K to B, D and G|Karte = Garde|lenis, lenition, voiced
++Say O as Ö-U|Brot, with rounded lips moved forward|centralized, central, rounded, front
+>Können wir am Montag zusammen Karten spielen?
+@quebec|Quebec|Canada|French|Quebec French phonology;Quebec French
+~Everyday Montreal and Quebec City French.
++Put a small S after T and Z after D, before I and U|tu = tsu, dire = dzire|affricat
++Loosen short I, U and OU in closed syllables|vite = vit, as in English bit|lax
++Break long vowels into two|père = pa-ère|diphthong
++Say OI as WÉ in casual speech|moi = moé|moi, moé
+>Tu dis que la petite fête est finie depuis midi?
+@marseille|Marseille and the south|France|French|Meridional French
+~Provence and Languedoc, with Occitan underneath.
++Say the final E|une petite fille, every E heard|schwa, final e, /ə/
++Add a trace of NG after nasal vowels|pain = paing|nasal
++Open O and E before a final E|rose, with an open O|open, /ɔ/
+>Demain matin, une petite brise souffle sur la côte rose.
+@belgianfrench|Belgium|Belgium|French|Belgian French
+~Brussels and Wallonia.
++Keep brun and brin apart|brun, lips rounded|/œ̃/, brun
++Keep long and short vowels apart|maître is longer than mettre|long
++Say huit as WIT|huit = wit|huit, /w/, /ɥ/
++Say septante and nonante|70 = septante|septante
+>Il y a huit maîtres et septante élèves dans le train brun.
+@rioplatense|Buenos Aires|Argentina|Spanish|Rioplatense Spanish
+~Argentina's capital, with Uruguay close behind. The tune is often compared with Neapolitan Italian.
++Say LL and Y as SH|calle = cashe, yo = sho|[ʃ], sheísmo
++Breathe S before a consonant|mosca = mohca|aspirat
++Use vos, with the stress at the end|tú tienes = vos tenés|voseo
++Draw out the stressed syllable and let it fall|qué haCÉS|intonation
+>Yo ya llegué, vos esperame en la calle.
+@andalusian|Andalusia|Spain|Spanish|Andalusian Spanish
+~Seville, Málaga, Granada and Cádiz all differ.
++Drop or breathe S at the end of syllables|los niños = loh niño|aspirat
++Drop D between vowels|cansado = cansao|/d/, intervocalic
++Merge S and Z, one way or the other|caza = casa in Seville, casa = caza in parts of Cádiz|seseo, ceceo
+>Los niños están cansados de esperar a sus padres.
+@mexicocity|Mexico City|Mexico|Spanish|Mexican Spanish
+~The centre of the country, and the sound of most dubbing in Latin America.
++Keep every S crisp|estos, with both S sounds|/s/
++Whisper vowels next to S|gracias = graci's|vowel, reduc, devoic
++Say TL as one unit|Tlaxcala, a-tle-ta|tl, Nahuatl
+>Entonces, estos atletas pues sí llegaron antes, muchas gracias.
+@cuba|Havana|Cuba|Spanish|Cuban Spanish
+~Fast Caribbean Spanish.
++Breathe or drop final S|dos = doh|aspirat, elision, debuccal
++Double the consonant that follows L or R, in the west|porque = pokke|geminat, assimilat
++Say N at the end as NG|pan = pang|velar, [ŋ]
+>¿Por qué tú no me esperas en el parque con Carmen?
+@chile|Chile|Chile|Spanish|Chilean Spanish
+~Quick, with swallowed endings and its own verb forms.
++Breathe or drop S at the end of syllables|estás = ehtái|aspirat, elision, debuccal
++Bring J and G forward before E and I|mujer = mujier|palatal, front
++Use Chilean verb endings|¿cómo estás? = ¿cómo estái?|voseo, estái
+>¿Cómo estái? ¿Cachái dónde están los otros?
+@madrid|Castilian (central Spain)|Spain|Spanish|Peninsular Spanish;Castilian Spanish;Spanish phonology
+~The standard of Spanish broadcasting.
++Say Z, and C before E and I, as the TH in think|gracias = grathias|/θ/, distinción
++Rasp J at the back of the throat|jamón, rougher than H|[x], uvular, [χ], velar
++Say S with the tip of the tongue, close to SH|casa, slightly hushed|apical, alveolar
+>Gracias, cinco cervezas y un zumo de cereza.
+@lisbon|Lisbon|Portugal|Portuguese|European Portuguese;Portuguese phonology
+~The European standard. Fewer vowels reach the ear than the eye.
++Swallow unstressed vowels|telefone = tl'fon|reduc, vowel
++Say S at the end of syllables as SH|dois = doish|/ʃ/, [ʃ]
++Make strong R in the throat|carro, a soft gargle|uvular, [ʁ]
+>Os pequenos restaurantes estão fechados às segundas.
+@carioca|Rio de Janeiro (Carioca)|Brazil|Portuguese|Carioca;Brazilian Portuguese
+~Rio's city speech.
++Say S at the end of syllables as SH|festa = feshta|[ʃ], /ʃ/
++Say T and D before I as CH and J|tia = chia, dia = jia|affricat, [tʃ], palatal, /tʃ/
++Rasp R at the start and end|Rio = Hio|[χ], guttural, [ʁ], /ʁ/, [h]
+>As meninas do Rio gostam de tomar mate todos os dias.
+@caipira|Rural São Paulo (Caipira)|Brazil|Portuguese|Caipira dialect
+~The inland south-east.
++Curl R back, much like American English|porta, with an American R|retroflex, approximant
++Turn LH into I|mulher = muié|/j/, lh, [j]
++Turn L at the end of a syllable into R|calma = carma|[ɻ], rhotac, ɹ
+>A porta do carro ficou aberta no interior.
+@florence|Florence|Italy|Italian|Tuscan gorgia;Tuscan dialect
+~Tuscany's capital. The base of standard Italian, with one feature the standard never took.
++Turn C between vowels into H|la casa = la hasa|[h], fricative
++Soften T and P between vowels|dito = ditho|[θ], fricative, /t/
++Keep the hard sound after a consonant or pause|casa alone keeps its K|vowel, vocalic
+>Una Coca-Cola con la cannuccia corta, e poi la casa.
+@naples|Naples|Italy|Italian|Neapolitan language
+~Neapolitan is a language of its own, and it colours the local Italian.
++Dull the last vowel of a word to UH|Napoli = Napulə|schwa, /ə/, [ə]
++Say S as SH before many consonants|scola = shcola|/ʃ/, [ʃ]
++Double the start of some words|a cchiù bella|geminat, doubl
+>Stasera scendo a prendere una pizza con gli amici.
+@rome|Rome|Italy|Italian|Romanesco dialect
+~The capital's dialect, close to the standard but looser.
++Turn L before a consonant into R|il cane = er cane|er, rhotac
++Use one R where the standard has two|guerra = guera|guera, /r/, single
++Cut the ends off verbs|andare = annà|annà, nn, infinitive, apocop
+>Er gatto dorme, e io devo andare a lavorare.
+@flemish|Flanders|Belgium|Dutch|Flemish dialects;Belgian Dutch;Dutch phonology
+~Belgian Dutch, softer than the Dutch of Amsterdam.
++Make G soft, near the front|goed, a light hiss|soft G, palatal, voiced, /ɣ/
++Say W with both lips|water, close to an English W|bilabial, [β̞], labi
+>Goedemorgen, hoe gaat het met de grote groene wagen?
+@skane|Skåne|Sweden|Swedish|Scanian dialect
+~The far south, once Danish.
++Make R in the throat|röd, a soft gargle|uvular
++Break long vowels into two|bra = brau|diphthong
+>Jag har aldrig sett en röd båt på Råå hamn.
+@beijing|Beijing|China|Mandarin|Beijing dialect
+~The capital's everyday speech. Standard Mandarin is based on it, without all of its habits.
++Curl R onto the ends of words|花 huā = huār|erhua, rhotac, 儿
++Run light syllables together|不知道 bù zhīdào = bùrdào|bur, 不知道, lenition, elision
+>咱们去哪儿玩儿？
+@taiwan|Taiwan|Taiwan|Mandarin|Taiwanese Mandarin
+~Lighter and more even than Beijing.
++Uncurl ZH, CH and SH, close to Z, C and S|是 shì, close to sì|retroflex
++Leave off the final R|哪裡, not 哪儿|erhua, 兒
++Give full tone to syllables Beijing makes light|朋友 péngyǒu|neutral tone
+>是不是十四個老師？
+@kansai|Osaka and Kansai|Japan|Japanese|Kansai dialect
+~The language of Japanese stand-up comedy.
++Move the pitch: many words go high where Tokyo goes low|ame and hashi swap their tunes|pitch accent, pitch
++Lengthen short words|目 me = mē|lengthen, long, monosyll
++Swap the endings|だ da = や ya, ない nai = へん hen|ya, hen
+>なんでやねん。ほんまにあかんわ。
+@busan|Busan|South Korea|Korean|Gyeongsang dialect
+~The south-east. It has kept a pitch pattern Seoul has lost.
++Give each word a set high or low tune|말 can mean horse or speech by pitch|pitch, tone
++Merge E and Ŭ sounds that Seoul keeps apart|ㅓ and ㅡ come close|/ɯ/, /ʌ/, merge, vowel
+>밥 뭇나? 어데 가노?
+@egypt|Cairo|Egypt|Arabic|Egyptian Arabic;Egyptian Arabic phonology
+~Known everywhere through film and song.
++Say the letter jīm as a hard G|جميل = gamīl|/ɡ/, ج
++Turn Q into a catch in the throat|قلب = 'alb|/ʔ/, glottal
+>القهوة جميلة قوي النهارده.
+@levant|Beirut and Damascus|Lebanon|Arabic|Levantine Arabic;Lebanese Arabic
+~The coast and cities of the eastern Mediterranean.
++Turn Q into a catch in the throat, in the cities|قلب = 'alb|/ʔ/, glottal
++Lift the final A toward E|مدرسة = madrase|imāla, imala, /e/, raised
++Say jīm as the S in measure|جبل = zhabal|/ʒ/, ʒ
+>شو بدك تشرب، قهوة ولا شاي؟
+@kenya|Kenya|Kenya|English|Kenyan English
+~East African English, clear and evenly paced, shaped by Swahili and other Bantu languages.
++Drop R at the end of a syllable|car = cah|rhotic, /r/
++Use about five or six clean vowels|bird and bad come close to bad|vowel, monophthong
+>The teacher asked the children to work together in the garden.
+@ghana|Ghana|Ghana|English|Ghanaian English
+~West African, softer and lower pitched than Nigerian English.
++Say cup with an open, forward vowel|cup = cop or cap|STRUT, vowel, /ʌ/
++Turn TH into T, D or F|three = tree|dental, /θ/, th
+>I want to come to the market before the sun gets too hot.
+@malaysia|Malaysia|Malaysia|English|Malaysian English;Manglish
+~Close to Singapore's: clipped, syllable by syllable, with particles at the end.
++Cut consonants off the ends of words|must = mus|final consonant, cluster, omitted
++Turn TH into T or D|three = tree, them = dem|fricative, stop, /θ/
++End a friendly sentence with lah|Come, eat lah|lah
+>We can just meet at the shop later, no problem.
+@philippines|Philippines|Philippines|English|Philippine English
+~Built on American English: R is said, and every syllable gets its time.
++Say every R, as a light tap|car, with a flick of R|rhotic
++Give each syllable about the same length|com-for-ta-ble|syllable-timed, syllable
++Swap F with P and V with B in a strong accent|coffee = coppee, very = bery|/f/, [p]
+>My brother is having coffee with his friends from the office.
+@pakistan|Pakistan|Pakistan|English|Pakistani English
+~Close to Indian English, with Urdu, Punjabi or Pashto underneath.
++Say R wherever it is written, or as a light tap|car, with the R|rhotic
++Turn TH into a T or D against the teeth|think = tink|dental
++Say V and W as one sound|west = vest|/w/, /v/
+>The weather was very warm when we went to the village.
+@srilanka|Sri Lanka|Sri Lanka|English|Sri Lankan English
+~A gentler, rounder South Asian accent.
++Say V and W the same way|vine = wine|/w/, /v/, ʋ
++Turn TH into a soft T or D|this = dis|dental, th
+>We went over to the village to visit my uncle.
+@hongkong|Hong Kong|Hong Kong|English|Hong Kong English
+~Cantonese rhythm under British vowels.
++Turn TH into F or D|think = fink, this = dis|/θ/
++Leave the last consonant unreleased|cap, stop with the lips shut|unreleased, final
++Let L and R or L and N slip into each other|night = light|/n/, /l/
++Give every syllable equal time|ev-ry-bo-dy|syllable-timed, syllable
+>I think the last train leaves at eleven tonight.
+@trinidad|Trinidad and Tobago|Trinidad and Tobago|English|Trinidadian and Tobagonian English;Trinidadian and Tobagonian Creole
+~Famous for its sing-song line.
++Let the pitch rise at the end of statements|I going home (up)|intonation, pitch, sing-song, rising
++Drop R after vowels|car = cah|rhotic
+>We going down by the beach to lime with some friends.
+@barbados|Barbados (Bajan)|Barbados|English|Bajan Creole;Barbadian English
+~Unlike most of the Caribbean, Barbados keeps its R.
++Say every R|car, hard|rhotic
++Swap a final T for a catch in the throat|start = star'|glottal
+>The water by the harbour is hot at that hour.
+@northernengland|Lancashire|England|English|Lancashire dialect
+~Old mill-town speech north of Manchester.
++Keep the R in a traditional accent|farm, with an R|rhotic
++Say cup with the vowel of put|bus, love with OO|STRUT, FOOT, /ʊ/
+>My mother put the butter in the cupboard under the stairs.
+@norfolk|Norfolk|England|English|Norfolk dialect;East Anglian English
+~East Anglia: unhurried, with vowels squeezed and stretched.
++Drop the Y sound before OO|beautiful = bootiful|yod-dropping, bootiful, bootiful
++Say "that" for "it"|That's raining|that
+>That was a beautiful new suit he had on Tuesday.
+@northwales|North Wales|Wales|English|Welsh English
+~Where Welsh is a daily language, and it shows.
++Turn Z into S|is = iss, busy = bissy|/z/
++Roll or tap the R|very, rolled|tap, trill
+>His cousins always visit on Tuesdays.
+@texas|Texas|United States|English|Texan English
+~Southern with a western edge, wide and relaxed.
++Flatten long I into AH|time = tahm|/aɪ/, monophthong
++Say pin and pen the same|pen = pin|pin–pen, pin-pen, pen
++Use y'all and fixin' to|Y'all fixin' to eat?|y'all, fixin
+>I might ride out there tonight if the tires hold.
+@pittsburgh|Pittsburgh|United States|English|Western Pennsylvania English
+~Steel-town speech, proud of its own words.
++Turn OW into a long AH|downtown = dahntahn|dahntahn, monophthong
++Say L like W at the end of a syllable|steel = stiw|vocaliz
++Use yinz for "you all"|Yinz going?|yinz
+>We went downtown to that house around the corner.
+@neworleans|New Orleans (Yat)|United States|English|New Orleans English
+~Closer to Brooklyn than to the rest of the South.
++Drop R after vowels|more = maw|rhotic
++Turn TH into D|this = dis|/ð/, th
+>Where are those oysters from, darling?
+@hawaii|Hawaii|United States|English|Hawaiian Pidgin
+~Island English beside a creole of its own.
++Turn TH into T or D|think = tink, that = dat|th, /θ/
++Drop R after vowels|car = cah, better = bettah|rhotic, after vowels, /r/
+>That brother over there knows the best beach.
+@colombia|Bogotá|Colombia|Spanish|Colombian Spanish
+~Often called clear and careful: the highland accent of the capital.
++Keep every S|los amigos, with both S sounds|/s/, highland
++Use usted even with friends|¿Usted viene?|usted
+>¿Usted sabe a qué hora sale el bus para el centro?
+@caracas|Caracas|Venezuela|Spanish|Venezuelan Spanish
+~Fast Caribbean Spanish.
++Breathe out S at the end of a syllable|los amigos = loh amigoh|aspirat, debuccal, /s/
++Shrink para to pa|para allá = pa'llá|pa'
+>Vamos para la playa con todos los muchachos.
+@puertorico|San Juan|Puerto Rico|Spanish|Puerto Rican Spanish
+~Caribbean Spanish with an unmistakable R.
++Turn R into L at the end of a syllable|Puerto Rico = Puelto Rico|lambdac, [l], /l/
++Scrape RR at the back of the throat, in the countryside|carro = cajo|velar, uvular, [χ], [x]
++Breathe out or drop S|estás = ehtah|aspirat, /s/
+>El carro verde está parado en la puerta.
+@peru|Lima|Peru|Spanish|Peruvian Spanish
+~A light coastal accent.
++Soften S to a breath before consonants only|fresco = frehco|aspirat, /s/
++Keep a clear, soft J|gente = hente|velar, /x/
+>Los sábados comemos pescado fresco en el mercado.
+@swissfrench|Geneva and Lausanne|Switzerland|French|Swiss French
+~Close to Paris, but slower, with its own numbers.
++Say septante and nonante|soixante-dix = septante|septante
++Hold some final vowels longer|amie, with a longer end|length, long
+>Il est arrivé à midi avec septante francs.
+@africanfrench|West Africa|Ivory Coast|French|African French
+~Many accents, sharing clear syllables.
++Roll the R with the tongue tip|rouge, rolled|[r], alveolar, rolled, trill
+>Le frère de Mariam est rentré du marché très tard.
+@nordestino|Northeast Brazil|Brazil|Portuguese|Northeastern Brazilian Portuguese;Brazilian Portuguese
+~Open vowels, musical and warm.
++Open the vowels before the stress|menino, with an open E|open, pretonic
++Keep a hard T and D before I in some states|tia = tee-ah, not chee-ah|palatal, /t/
+>O menino comeu pão com queijo de manhã.
+@angola|Luanda|Angola|Portuguese|Angolan Portuguese
+~Built on Lisbon's Portuguese, but the vowels stay open.
++Say the weak vowels in full|telefone, with every vowel|vowel
+>O menino foi à praia com a família dele.
+@sicily|Sicily|Italy|Italian|Regional Italian;Sicilian language
+~Weighty consonants and wide vowels.
++Curl the tongue back for double D|bedda, with the tongue curled|retroflex
++Double your consonants generously|subito = subbito|geminat, doubl, long
+>Subito dopo pranzo la nonna prepara il caffè.
+@milan|Milan|Italy|Italian|Regional Italian
+~Northern Italian, brisk and clipped.
++Buzz S to Z between vowels|casa = caza|[z], /z/
++Use fewer doubled consonants|palla, with a shorter L|geminat, doubl
+>La casa di Susanna è in centro.
+@hamburg|Hamburg|Germany|German|Low German;German phonology;Northern Low Saxon
+~The north coast: flat, dry and a little nasal.
++Greet people with Moin|Guten Tag = Moin|Moin, moin
++Turn final G into CH|Tag = Tach|[x], /x/, ch
+>Moin, der Zug nach Bremen fährt am Nachmittag.
+@morocco|Morocco|Morocco|Arabic|Moroccan Arabic
+~The far west, where short vowels all but vanish.
++Drop short vowels and let consonants pile up|kitāb = ktab|short vowel, vowels
++Keep Q or turn it into G|qāl = gal|/q/, /ɡ/, [ɡ]
+>كيفاش داير اليوم؟

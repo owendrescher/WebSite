@@ -176,6 +176,12 @@
 
   // ---------- lyrics search ----------
 
+  /** Some uploads carry their own translation: a second line at the same time as each first one. */
+  function isDoubled(lrc) {
+    const times = String(lrc || "").match(/^\[\d+:[^\]]+\](?=\s*\S)/gm) || [];
+    return times.length > 8 && new Set(times).size < times.length * 0.75;
+  }
+
   function scoreCandidate(item, variants, artist, durationSec) {
     if (!item || typeof item !== "object" || item.instrumental) return null;
     let synced = String(item.syncedLyrics || "");
@@ -195,7 +201,7 @@
     // A very different length is a different cut: its timing would be wrong, so use the words only.
     if (d < 0 && synced.trim()) synced = "";
     const hasSynced = Boolean(synced.trim());
-    const score = (t * 40) + (a * 30) + (d * 30) + (hasSynced ? 10 : 0) - (d < 0 ? 10 : 0);
+    const score = (t * 40) + (a * 30) + (d * 30) + (hasSynced ? 10 : 0) - (d < 0 ? 10 : 0) - (isDoubled(synced) ? 25 : 0);
     return { score, hasSynced, item: { ...item, syncedLyrics: synced } };
   }
 
@@ -454,6 +460,6 @@
     findLyrics,
     translateLines,
     findArtwork,
-    _internal: { parseLrc, scoreCandidate, titleVariants, looseKey, artistScore, titleScore, parseGoogle, makeBatches, latinHint }
+    _internal: { isDoubled, parseLrc, scoreCandidate, titleVariants, looseKey, artistScore, titleScore, parseGoogle, makeBatches, latinHint }
   };
 })(typeof window !== "undefined" ? window : globalThis);

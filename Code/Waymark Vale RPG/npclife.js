@@ -301,7 +301,9 @@ function furnishVillage(parts, spec, seed) {
     return band === "water" || band === "shallow";
   };
   const nearDoor = (tx, ty) => doors.some((b) => Math.abs(tx - b.entryTx) + Math.abs(ty - b.entryTy) <= 1);
-  const inBuilding = (tx, ty) => rects.some((r) => inLifeRect(tx, ty, r));
+  const walled = new Set();
+  for (const r of rects) for (let ty = r.ty; ty < r.ty + r.h; ty += 1) for (let tx = r.tx; tx < r.tx + r.w; tx += 1) walled.add(tileKey(tx, ty));
+  const inBuilding = (tx, ty) => walled.has(tileKey(tx, ty));
   const freeForProp = (tx, ty) => {
     const key = tileKey(tx, ty);
     if (used.has(key) || reserved.has(key)) return false;
@@ -862,6 +864,11 @@ function lifeTileCost(tx, ty) {
 
 // A* over tiles, preferring streets. Returns tile centres to walk, or null.
 function findLifePath(fromX, fromY, toX, toY, limit = 3200) {
+  return runSteps(lifePathSteps(fromX, fromY, toX, toY, limit));
+}
+
+// A long way round takes thousands of squares to work out, so it can be done a bit at a time.
+function* lifePathSteps(fromX, fromY, toX, toY, limit = 3200) {
   const sx = Math.floor(fromX / TILE);
   const sy = Math.floor(fromY / TILE);
   const gx = Math.floor(toX / TILE);
@@ -921,6 +928,7 @@ function findLifePath(fromX, fromY, toX, toY, limit = 3200) {
       return path.reverse();
     }
     expanded += 1;
+    if (expanded % 24 === 0) yield;
     const base = g.get(nk);
     for (const [ox, oy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       const x = node.x + ox;
@@ -944,7 +952,9 @@ function findLifePath(fromX, fromY, toX, toY, limit = 3200) {
 
 const townLive = new Map();
 let townCensusTimer = 0;
+// Milliseconds a frame for finding the way, and the searches still going.
 let townPathBudget = 0;
+const lifeSearches = new WeakMap();
 
 function lifeChunkAt(x, y) {
   return chunks.get(chunkKey(worldToChunk(x), worldToChunk(y))) || null;
@@ -1136,8 +1146,20 @@ function tickOutdoor(npc, delta, near) {
       return;
     }
     if (townPathBudget <= 0) return;
-    townPathBudget -= 1;
-    npc.path = findLifePath(npc.x, npc.y, goal.x, goal.y);
+    const wanted = `${npc.x},${npc.y}>${goal.x},${goal.y}`;
+    let search = lifeSearches.get(npc);
+    if (search?.wanted !== wanted) {
+      search = { wanted, steps: lifePathSteps(npc.x, npc.y, goal.x, goal.y) };
+      lifeSearches.set(npc, search);
+    }
+    const began = performance.now();
+    let step;
+    do step = search.steps.next();
+    while (!step.done && performance.now() - began < townPathBudget);
+    townPathBudget -= performance.now() - began;
+    if (!step.done) return;
+    lifeSearches.delete(npc);
+    npc.path = step.value;
     if (!npc.path) {
       npc.pathFails = (npc.pathFails || 0) + 1;
       npc.pathWait = 2.5;
@@ -1180,7 +1202,7 @@ function companionOnTile(x, y) {
 }
 
 function updateTownLife(delta) {
-  townPathBudget = 3;
+  townPathBudget = 2;
   townCensusTimer -= delta;
   if (townCensusTimer <= 0) {
     townCensusTimer = 2;
@@ -1188,8 +1210,10 @@ function updateTownLife(delta) {
   }
   const pcx = worldToChunk(gameMode === "world" ? player.x : (worldReturnPosition?.x ?? player.x));
   const pcy = worldToChunk(gameMode === "world" ? player.y : (worldReturnPosition?.y ?? player.y));
+  const townView = gameMode === "world" ? camera() : null;
   for (const chunk of [...chunks.values()]) {
-    const near = gameMode === "world" && Math.abs(chunk.cx - pcx) <= 2 && Math.abs(chunk.cy - pcy) <= 2;
+    // Anyone you could be looking at walks: nobody blinks from place to place.
+    const near = gameMode === "world" && ((Math.abs(chunk.cx - pcx) <= 2 && Math.abs(chunk.cy - pcy) <= 2) || chunkNearView(chunk, townView, TILE * 4));
     if (chunk.indoors?.length) for (const npc of [...chunk.indoors]) tickIndoor(npc, delta, near);
     if (!chunk.lifeful) continue;
     for (const npc of [...chunk.npcs]) {
@@ -1465,13 +1489,13 @@ function joinLine(npc, success) {
 }
 
 function freeTavernSpots(random) {
-  const taken = [tavernkeeper, ...tavernPatrons].map((a) => tileKeyFromWorld(a.x, a.y));
+  const taken = roomPeople().map((a) => tileKeyFromWorld(a.x, a.y));
   const spots = [];
-  for (let ty = 3; ty <= 9; ty += 1) {
-    for (let tx = 2; tx <= 14; tx += 1) {
+  for (let ty = room ? 2 : 3; ty <= tavernSize.h - 3; ty += 1) {
+    for (let tx = room ? 1 : 2; tx <= tavernSize.w - 2; tx += 1) {
       const x = tx * TILE + TILE / 2;
       const y = ty * TILE + TILE / 2;
-      if (isTavernBlocked(x, y) || taken.includes(tileKeyFromWorld(x, y)) || (tx === 8 && ty >= 9)) continue;
+      if (isTavernBlocked(x, y) || taken.includes(tileKeyFromWorld(x, y)) || (tx === tavernSize.w / 2 && ty >= tavernSize.h - 3)) continue;
       spots.push({ x, y, r: random() });
     }
   }
@@ -1527,8 +1551,8 @@ function propWood(shadeAmount = 0) {
 }
 
 function drawLifeProp(prop, cam, now, detail = 2) {
-  const x = prop.x - cam.x;
-  const y = prop.y - cam.y;
+  const x = atX(prop, cam);
+  const y = atY(prop, cam);
   const b = y + 14; // ground line
   const s = prop.seed || 0;
   if (detail === 0) {
@@ -1930,8 +1954,8 @@ function drawLifeProp(prop, cam, now, detail = 2) {
 
 // Post-and-rail round a field, with a gap for the gate.
 function drawFieldFence(fence, cam, detail = 2) {
-  const x = fence.x - cam.x;
-  const y = fence.y - cam.y;
+  const x = atX(fence, cam);
+  const y = atY(fence, cam);
   const w = fence.w;
   const h = fence.h;
   const rail = "#8d6c43";
@@ -1973,8 +1997,9 @@ function drawFieldCrops(fence, cam, now) {
   const ripe = 0.2 + (day % 5) * 0.2;
   for (const key of fence.tiles) {
     const [tx, ty] = key.split(",").map(Number);
-    const x = tx * TILE + TILE / 2 - cam.x;
-    const y = ty * TILE + TILE / 2 - cam.y;
+    const [left, top] = tileRect(tx, ty, cam);
+    const x = left + TILE / 2;
+    const y = top + TILE / 2;
     if (x < -TILE || y < -TILE || x > visibleWidth() + TILE || y > visibleHeight() + TILE) continue;
     const sway = prefersReducedMotion ? 0 : Math.sin(now / 700 + tx * 0.7) * 1.2;
     for (let i = -1; i <= 1; i += 1) {
@@ -1990,8 +2015,8 @@ function drawFieldCrops(fence, cam, now) {
 function drawNpcActivity(npc, cam, now) {
   const act = npc.act;
   const side = npc.facing === "left" ? -1 : 1;
-  const x = npc.x - cam.x;
-  const foot = npc.y - cam.y + 14;
+  const x = atX(npc, cam);
+  const foot = atY(npc, cam) + 14;
   const hx = x + side * 11;
   const hy = foot - 24;
   const t = prefersReducedMotion ? 0.5 : now / 1000 + (npc.hashCache || 0) * 0.001;
@@ -2003,7 +2028,7 @@ function drawNpcActivity(npc, cam, now) {
     return { ex, ey };
   };
   const ember = (px, py, color = "#ffb65a") => {
-    if (!prefersReducedMotion && Math.random() < 0.08) addParticle({ type: "ember", color, x: px + cam.x, y: py + cam.y, vx: (Math.random() - 0.5) * 50, vy: -30 - Math.random() * 30, life: 0.5, size: 1.2 });
+    if (!prefersReducedMotion && Math.random() < 0.08) addParticle({ type: "ember", color, x: npc.x + px - atX(npc, cam), y: npc.y + py - atY(npc, cam), pin: { x: npc.x, y: npc.y }, vx: (Math.random() - 0.5) * 50, vy: -30 - Math.random() * 30, life: 0.5, size: 1.2 });
   };
   switch (act) {
     case "hammer": case "spar": {
@@ -2017,7 +2042,7 @@ function drawNpcActivity(npc, cam, now) {
     case "saw": {
       const p = swing(6) * 8 - 4;
       strokeLine(hx + p * side - 6, hy + 6, hx + p * side + 10, hy + 6, "#b9bec4", 3);
-      if (Math.random() < 0.05) addParticle({ type: "ember", color: "#e0c08a", x: npc.x + side * 14 + cam.x - cam.x, y: npc.y + 8, vx: 0, vy: 20, life: 0.5, size: 1 });
+      if (Math.random() < 0.05) addParticle({ type: "ember", color: "#e0c08a", pin: { x: npc.x, y: npc.y }, x: npc.x + side * 14, y: npc.y + 8, vx: 0, vy: 20, life: 0.5, size: 1 });
       break;
     }
     case "hoe": case "fork": case "shovel": case "sweep": {
@@ -2126,8 +2151,8 @@ function drawNpcActivity(npc, cam, now) {
 // Someone out after dark carries a light.
 function drawNpcLantern(npc, cam, now) {
   const side = npc.facing === "left" ? -1 : 1;
-  const x = npc.x - cam.x - side * 12;
-  const y = npc.y - cam.y - 6;
+  const x = atX(npc, cam) - side * 12;
+  const y = atY(npc, cam) - 6;
   strokeLine(x, y - 6, x, y - 2, "#3a3128", 1.4);
   ctx.fillStyle = "#3a3128";
   ctx.fillRect(x - 3.5, y - 2, 7, 8);

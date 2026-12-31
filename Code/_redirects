@@ -53,4 +53,11 @@
 /time/*  /tools/time-simulator/:splat  200
 /vocab/*  /tools/vocab-exposure/:splat  200
 /flag-test/*  /tools/flag-test/:splat  200
+/leader-test/*  /tools/leader-test/:splat  200
+/accents/*  /tools/accents/:splat  200
+/universe/*  /tools/universe/:splat  200
+/video-editor/*  /tools/video-editor/:splat  200
+/video-finder/*  /tools/video-finder/:splat  200
+/caption-helper/*  /tools/caption-helper/:splat  200
+/journal/*  /tools/journal/:splat  200
 /roman-scripts/*  /older%20versions/Dual%20Lyrics/app/:splat  200

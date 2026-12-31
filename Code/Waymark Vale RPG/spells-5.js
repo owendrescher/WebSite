@@ -621,7 +621,7 @@ defineSpells([
   {
     id: "contact_other_plane", name: "Contact Other Plane", level: 5, school: "divination", classes: ["warlock", "wizard"],
     range: "self", target: "none", ritual: true, noCombat: true,
-    text: "You open your mind to a being of another plane. Make a DC 15 Intelligence save: on a failure you take 6d6 psychic damage and your mind is shattered until you finish a long rest. On a success you may ask five questions and get short, true answers.",
+    text: "You open your mind to a being of another plane. Make an Intelligence save: on a failure you take 6d6 psychic damage and your mind is shattered until you finish a long rest. On a success you may ask five questions and get short, true answers.",
     short: "Five answers from beyond, if your mind holds.",
     fx: { color: "#a86bff", glow: "#e2cbff", cast: "mind", particle: "rune", glyph: "◉" },
     outside: async (ctx) => {

@@ -79,7 +79,7 @@ Object.assign(CLASS_EXTRAS, {
     [5, "Fast Movement", "+10 ft of speed out of heavy armor.", { speed: () => (getEquippedItem("armor")?.armorType === "heavy" ? 0 : 10) }],
     [7, "Feral Instinct", "Advantage on initiative.", { d20: (r) => { if (r.label === "Initiative") r.adv.push("Feral Instinct"); } }],
     [9, "Brutal Critical", "Critical hits in melee roll one more weapon die (two at 13th, three at 17th).", { hit: { name: "Brutal Critical", if: (b) => b.crit && !b.ranged, raw: true, dice: (b) => [1 + H.tier(13, 17), weaponDice(b.weapon)[1]] } }],
-    [11, "Relentless Rage", "Raging and about to fall: a Constitution save (DC 10, and 5 more each time) keeps you at 1 HP.", { survive: { name: "Relentless Rage", hp: () => 1, color: "#e2553b", if: () => { if (!H.c?.raging) return false; H.c.relentDc = (H.c.relentDc ?? 5) + 5; return heroSavingThrow("con", H.c.relentDc, "Relentless Rage").success; } } }],
+    [11, "Relentless Rage", "Raging and about to fall: a Constitution save (harder each time) keeps you at 1 HP.", { survive: { name: "Relentless Rage", hp: () => 1, color: "#e2553b", if: () => { if (!H.c?.raging) return false; H.c.relentDc = (H.c.relentDc ?? 5) + 5; return heroSavingThrow("con", H.c.relentDc, "Relentless Rage").success; } } }],
   ],
   bard: [
     [1, "Bardic Inspiration", "Bonus action: a friend within 60 ft adds a d6 to their next attack (d8 at 5th, d10 at 10th, d12 at 15th). As many times as your Charisma modifier per long rest; per short rest from 5th.", {

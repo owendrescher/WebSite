@@ -378,19 +378,21 @@ function srdOf(foe) {
     const foe = f.ent;
     const fight = combatState;
     const m = srdOf(foe);
-    if (!m || options.opportunity) return baseAttack(f, options);
-    if (m.breath && foe.breathReady !== false && Math.random() < 0.5) {
-      await srdBreath(f, m.breath);
-      return;
-    }
-    const count = Math.max(1, m.multi || 1);
+    if (!m || options.opportunity || options.single) return baseAttack(f, options);
+    const count = Math.max(1, foe.heads || m.multi || 1);
+    const friendly = options.target && !options.target.hero ? options.target : null;
+    const wasDown = !!fight?.dying;
     for (let i = 0; i < count; i += 1) {
-      if (!combatState || combatState !== fight || (foe.hp !== undefined && foe.hp <= 0) || player.hp <= 0) return;
+      if (!combatState || combatState !== fight || (foe.hp !== undefined && foe.hp <= 0)) return;
+      // Nobody hacks away at someone who has dropped; one blow at the fallen is enough.
+      if (friendly ? !fighterAlive(friendly) : player.hp <= 0 && (!wasDown || i > 0)) return;
       const atk = m.attacks[i % m.attacks.length];
       foe.srdAttack = atk;
       foe.attackBonus = atk.bonus;
       foe.damage = atk.dice;
       const before = options.target ? options.target.ent.hp : player.hp;
+      await callStrike(f, atk, options.target || fight.heroF);
+      if (!fightLive(fight)) return;
       await baseAttack(f, options);
       const victim = options.target ? options.target.ent : player;
       // The blow may have ended the fight; nothing more lands after that.
@@ -422,43 +424,7 @@ async function srdExtraDamage(foe, victim, atk) {
   }
 }
 
-// A breath weapon: everyone in front of it saves for half. It recharges on a 5 or 6.
-async function srdBreath(f, breath) {
-  const foe = f.ent;
-  foe.breathReady = false;
-  appendCombatLog(`${foe.kind} uses ${breath.name}!`);
-  let total = 0;
-  for (let i = 0; i < breath.dice[0]; i += 1) total += 1 + Math.floor(Math.random() * breath.dice[1]);
-  const saved = heroSavingThrow(breath.save, breath.dc, `${foe.kind}: ${breath.name}`).success;
-  const dealt = saved ? Math.floor(total / 2) : total;
-  const taken = heroTakesHit(dealt, breath.type);
-  appendCombatLog(`${breath.name} ${saved ? "singes" : "engulfs"} you: ${taken.damage} ${breath.type} damage${taken.note}.`);
-  updateHud();
-  if (player.hp <= 0) await heroFalls();
-}
-
-// TODO (not reached in the timebox): Rampage, Martial Advantage, Aggressive, Surprise
-// Attack, Legendary Resistance, Frightful Presence, Magic Resistance, Reflective
-// Carapace, the hydra's heads growing back, mummy rot, lycanthropy, the scorpion's
-// grapple, flying, the mummy's glare as its own action, Large-and-up creatures filling
-// more than one grid square, and these monsters in dungeons (DUNGEON_KINDS pools go
-// through scaleFoe, which would bend their stat blocks). Hero weapon hits carry no
-// damage type yet, so "nonmagical" immunity (werewolf) and resistance (mummy) only
-// catch typed damage.
-
-// Breath weapons recharge on a 5 or 6 at the start of the monster's turn.
-{
-  const srdAttack = foeAttack;
-  foeAttack = async function foeAttackRecharge(f, options = {}) {
-    const foe = f.ent;
-    const m = srdOf(foe);
-    if (m?.breath && foe.breathReady === false && !options.opportunity && 1 + Math.floor(Math.random() * 6) >= m.breath.recharge) {
-      foe.breathReady = true;
-      appendCombatLog(`${foe.kind} draws a deep breath.`);
-    }
-    return srdAttack(f, options);
-  };
-}
+// Breath weapons, thrown weapons, webs, glares and the rest are in kits.js.
 
 // ------------------------------------------------------------------------- Looks
 
@@ -697,7 +663,7 @@ function drawSrdTarrasque(srd, x, y, side, stride, now) {
     const dice = ([n, d, b]) => `${n}d${d}${b ? `+${b}` : ""}`;
     const attacks = m.attacks.slice(0, Math.max(1, m.multi || 1)).map((a) => `${a.name} +${a.bonus} ${dice(a.dice)} ${a.type}${a.plus ? ` + ${a.plus[0]}d${a.plus[1]} ${a.plus[2]}` : ""}`);
     const parts = [`CR ${m.cr < 1 ? `1/${Math.round(1 / m.cr)}` : m.cr}`, `${m.multi > 1 ? "Multiattack: " : ""}${attacks.join(", ")}`];
-    if (m.breath) parts.push(`${m.breath.name} ${m.breath.dice[0]}d${m.breath.dice[1]} (DC ${m.breath.dc} ${m.breath.save.toUpperCase()}, recharge 5–6)`);
+    if (m.breath) parts.push(`${m.breath.name} ${m.breath.dice[0]}d${m.breath.dice[1]} (${m.breath.save.toUpperCase()} save, recharge 5–6)`);
     return `${line} · ${parts.join(" · ")}`;
   };
 }
@@ -729,7 +695,7 @@ function drawSrdTarrasque(srd, x, y, side, stride, now) {
       const roll = 1 + Math.floor(Math.random() * 20);
       const dc = 5 + amount;
       if (roll + m.saves.con >= dc) {
-        appendCombatLog(`${target.kind} should fall, but keeps coming (Undead Fortitude ${roll}+${m.saves.con} vs DC ${dc}).`);
+        appendCombatLog(`${target.kind} should fall, but keeps coming (Undead Fortitude ${roll}+${m.saves.con}).`);
         amount = target.hp - 1;
         if (amount <= 0) return;
       }

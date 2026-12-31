@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script src="../../shared/ot-load.js?v=6"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="../../shared/icons/accents.svg?v=0974e9">
+    <title>Accent Helper</title>
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..125,500..800&family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=2">
+</head>
+<body>
+<section id="world">
+  <header><h1>Speak <select id="target" aria-label="Language you want to speak"></select> like someone from <span id="place">Germany</span></h1>
+  <div class="find"><input id="q" type="search" placeholder="Find a country, city or language" aria-label="Find a country, city or language" autocomplete="off"><div id="hits" hidden></div></div></header>
+  <div id="stage"><svg id="map" viewBox="0 0 1000 500" role="group" aria-label="World map"><g id="land"></g></svg><div id="tip" hidden></div>
+  <div class="zoom"><button type="button" id="in" aria-label="Zoom in">+</button><button type="button" id="out" aria-label="Zoom out">−</button><button type="button" id="fit">Whole world</button></div></div>
+  <p class="key"><span><i class="k1"></i>Speaks it natively</span><span><i class="k2"></i>Local accents to learn</span><span><i class="k3"></i>Foreign accent</span><span><i class="k4"></i>No guide yet</span></p>
+</section>
+<main id="sheet" tabindex="-1"></main>
+<script src="data.js?v=2"></script><script src="origins.js?v=1"></script><script src="map.js?v=1"></script><script src="rules.js?v=1"></script>
+<script src="app.js?v=2"></script>
+<script src="../../shared/ot-corner.js?v=9" defer></script>
+</body>
+</html>

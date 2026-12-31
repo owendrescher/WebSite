@@ -501,11 +501,11 @@ function tickStories(delta) {
           spot = sceneSpot(tale, entry.scene);
         }
       }
-      if (!spot || Math.hypot(spot.x - player.x, spot.y - player.y) > TILE * 46) continue;
+      if (!spot || Math.hypot(spot.x - player.x, spot.y - player.y) > storySightRange()) continue;
       if (settleSpot(spot)) near.push(storySite(entry, spot));
     }
   }
-  stories.near = near;
+  stories.near = keepStoryFolk(near);
 
   const clues = [];
   if (land) {
@@ -557,8 +557,10 @@ function storyPerson(tale, scene, spot) {
     person = { id: `story:${tale.id}:${name}`, name, ancestry, gender, role, facing: "down", moving: false, moveProgress: 0, speech: "", speechTimer: 0, wait: 0 };
     storyPeople.set(key, person);
   }
-  person.x = spot.x;
-  person.y = spot.y;
+  // Anyone already standing about in view walks to where they're wanted next.
+  if (person.x === undefined || !storyInView(person)) Object.assign(person, { x: spot.x, y: spot.y, path: null, moving: false });
+  person.goalX = spot.x;
+  person.goalY = spot.y;
   return person;
 }
 
@@ -581,7 +583,8 @@ function storyPerson(tale, scene, spot) {
 
   const baseOpen = openSkillSite;
   openSkillSite = function openSkillSiteOrStory(site) {
-    if (site?.kind === "story" && site.entry) openScene(site.entry);
+    if (site?.kind === "story" && site.idle) openIdleStory(site);
+    else if (site?.kind === "story" && site.entry) openScene(site.entry);
     else if (site?.kind === "clue" && site.clue) readClue(site.clue, site.id);
     else baseOpen(site);
   };
@@ -676,7 +679,7 @@ function openScene(entry) {
     const locked = state.l[lockKey(entry, index)] === epoch;
     const poor = choice.pay && player.gold < choice.pay;
     const detail = [];
-    if (choice.s) detail.push(`${SKILLS[choice.s].name} ${modSign(skillModifier(choice.s))} · DC ${choice.dc}`);
+    if (choice.s) detail.push(`${SKILLS[choice.s].name} ${modSign(skillModifier(choice.s))}`);
     if (choice.pay) detail.push(`Costs ${choice.pay} gold`);
     if (choice.fight) detail.push(`Fight: ${parseStoryFoes(choice.fight).map((foe) => foe.name).join(", ")}`);
     if (locked) detail.push("Try again after a rest");
@@ -815,6 +818,7 @@ function storyFoe(spec, id, companions) {
   const { name, looks } = spec;
   if (name !== looks) {
     FOE_LOOKS[name] ||= FOE_LOOKS[looks];
+    if (kitFor(looks)) KITS[name] ||= kitFor(looks);
     if (FOE_STATS[looks]) FOE_STATS[name] ||= FOE_STATS[looks];
     if (FOE_SPEEDS[looks]) FOE_SPEEDS[name] ||= FOE_SPEEDS[looks];
   }
@@ -887,7 +891,7 @@ function storyDrawables(cam) {
   const list = [];
   const fighting = stories.fight?.entry;
   for (const site of stories.near) {
-    if (fighting && site.entry.tale === fighting.tale && combatState) continue;
+    if (fighting && combatState && site.person && stories.fight.foes.some((foe) => sameStoryFolk(foe.name, site.person.name))) continue;
     if (actorOnScreen(site, cam, TILE * 4)) list.push({ kind: "story", y: site.y + (site.mark ? 4 : 0), item: site });
   }
   for (const site of stories.nearClues) if (actorOnScreen(site, cam, TILE * 2)) list.push({ kind: "story", y: site.y, item: site });
@@ -895,8 +899,8 @@ function storyDrawables(cam) {
 }
 
 function drawStory(site, cam, now) {
-  const x = site.x - cam.x;
-  const y = site.y - cam.y;
+  const x = atX(site, cam);
+  const y = atY(site, cam);
   if (site.clue) {
     CLUE_PAINTERS[site.clue.form]?.(x, y);
     const glint = prefersReducedMotion ? 0.7 : 0.45 + Math.sin(now / 380 + site.x) * 0.35;
@@ -914,7 +918,7 @@ function drawStory(site, cam, now) {
     const painter = MARK_PAINTERS[site.mark];
     if (painter) lift = painter(x, y, now, site, cam) || lift;
   }
-  if (combatState) return;
+  if (combatState || site.idle) return;
   const { tale, scene } = site.entry;
   drawStoryMarker(x, y - lift + (prefersReducedMotion ? 0 : Math.sin(now / 420 + site.x) * 2), tale.main, scene.night && !storyIsDark());
 }
@@ -1454,7 +1458,9 @@ function taleWhere(entry) {
 // Stories you're following, the ones close by first.
 function followedTales() {
   const here = storyLandHere();
-  const from = storyPlayerSpot();
+  // Measured in strides of eight squares, so two stories a step apart don't keep swapping places.
+  const at = storyPlayerSpot();
+  const from = { x: Math.round(at.x / (TILE * 8)) * TILE * 8, y: Math.round(at.y / (TILE * 8)) * TILE * 8 };
   const rows = [];
   for (const tale of TALES) {
     const state = taleState(tale);
@@ -1472,13 +1478,10 @@ function followedTales() {
 }
 
 {
-  const baseTracker = updateQuestTracker;
-  updateQuestTracker = function updateQuestTrackerWithStories() {
-    baseTracker();
+  const baseRows = questTrackerRows;
+  questTrackerRows = function questTrackerRowsWithStories() {
     const rows = followedTales().slice(0, 4).map(({ tale, entry }) => `<span class="quest-pin story-pin${tale.main ? " main" : ""}">!</span><div>${escapeHtml(entry.scene.goal)}<small>${escapeHtml(tale.title)} · ${escapeHtml(taleWhere(entry))}</small></div>`);
-    if (!rows.length) return;
-    const quests = activeQuests.some((quest) => !quest.completed) ? [...ui.questTracker.children].map((row) => row.dataset.content) : [];
-    syncListRows(ui.questTracker, [...quests, ...rows]);
+    return [...baseRows(), ...rows];
   };
 
   const basePlaces = mapNamedPlaces;

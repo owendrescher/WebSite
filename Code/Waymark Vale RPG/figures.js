@@ -472,6 +472,45 @@ function drawPersonLegs(plan, look, profile, stride, metal) {
   }
 }
 
+// Knees bent: each leg is a thigh and a shin, folded so the foot stays where it's put.
+function drawCrouchedLegs(plan, look, profile, stride, metal, k) {
+  const swing = stride * plan.leg * 0.3;
+  const hipY = -plan.leg + 1 + plan.leg * 0.46 * k;
+  const pants = typeof metal === "string" ? metal : metal ? "#7c8791" : look.pants;
+  const booted = metal || ["tall", "cuffed", "furboots"].includes(look.boots);
+  const bare = look.boots === "bare" || look.boots === "sandals";
+  const limb = plan.leg * 0.54;
+  const leg = (hipX, footX, footY, bend, color) => {
+    const dx = footX - hipX;
+    const dy = footY - 2 - hipY;
+    const d = Math.min(limb * 1.98, Math.hypot(dx, dy) || 1);
+    const out = Math.sqrt(Math.max(0, limb * limb - (d / 2) ** 2));
+    const kneeX = (hipX + footX) / 2 + (dy / d) * out * bend;
+    const kneeY = (hipY + footY - 2) / 2 - (dx / d) * out * bend;
+    ctx.lineCap = "round";
+    strokeLine(kneeX, kneeY, footX, footY - 2, booted ? (metal ? "#aab3bb" : bootColor(look)) : bare ? look.skin : shade(color, -0.06), plan.legW + (booted ? 0.4 : -0.2));
+    strokeLine(hipX, hipY, kneeX, kneeY, color, plan.legW + 0.3);
+    ctx.lineCap = "butt";
+  };
+  if (profile) {
+    const hip = -plan.leg * 0.2 * k;
+    const lift = (s) => -Math.max(0, s) * 1.4;
+    leg(hip, -swing - 3 * k, lift(-stride), 1, shade(pants, -0.16));
+    drawPersonFoot(plan, look, -swing - 3 * k, lift(-stride), true, 0);
+    leg(hip + 1, swing + 3.4 * k, lift(stride), 1, pants);
+    drawPersonFoot(plan, look, swing + 3.4 * k, lift(stride), true, 0);
+  } else {
+    const gap = Math.max(plan.legW * 0.62, plan.waist * 0.46);
+    const wide = gap + 2.6 * k;
+    const liftA = Math.max(0, stride) * 2;
+    const liftB = Math.max(0, -stride) * 2;
+    leg(-gap, -wide, -liftA, 0.62, pants);
+    leg(gap, wide, -liftB, -0.62, shade(pants, -0.06));
+    drawPersonFoot(plan, look, -wide, -liftA, false, -0.8);
+    drawPersonFoot(plan, look, wide, -liftB, false, 0.8);
+  }
+}
+
 function torsoPath(g) {
   const { sh, wa, top, bottom, slope, barrel } = g;
   ctx.beginPath();
@@ -1330,7 +1369,11 @@ function rxShift(h) {
   return h.rx * 0.36;
 }
 
+// While someone's talking to you: how open their mouth is, whether they're blinking, and how pleased they are.
+let portraitFace = null;
+
 function drawFace(plan, look, h, facing, profile, fine) {
+  const alive = portraitFace;
   const { headY, rx, ry } = h;
   const eyeY = headY - ry * 0.1;
   const spread = rx * 0.46;
@@ -1358,10 +1401,15 @@ function drawFace(plan, look, h, facing, profile, fine) {
       ctx.moveTo(rx * 0.4, headY + ry * 0.54);
       ctx.lineTo(rx * 0.88, headY + ry * 0.5);
     } else {
-      ctx.moveTo(-2.2, headY + ry * 0.54);
-      ctx.quadraticCurveTo(0, headY + ry * 0.66, 2.2, headY + ry * 0.54);
+      const curl = alive ? alive.smile * 0.07 : 0.12;
+      ctx.moveTo(-2.4, headY + ry * (0.6 - curl / 2));
+      ctx.quadraticCurveTo(0, headY + ry * (0.6 + curl), 2.4, headY + ry * (0.6 - curl / 2));
     }
     ctx.stroke();
+    if (alive?.open > 0.12 && !profile) {
+      fillEllipse(0, headY + ry * 0.6, 2, 0.4 + alive.open * 1.5, "#4a1c18");
+      fillEllipse(0, headY + ry * 0.6 + alive.open * 0.8, 1.2, 0.3 + alive.open * 0.5, "#a8534a");
+    }
     if (plan.cheeks && fine && !profile) {
       fillCircle(-rx * 0.6, headY + ry * 0.3, 1.8, "rgba(220,110,90,0.32)");
       fillCircle(rx * 0.6, headY + ry * 0.3, 1.8, "rgba(220,110,90,0.32)");
@@ -1370,6 +1418,10 @@ function drawFace(plan, look, h, facing, profile, fine) {
 
   // Eyes
   for (const ex of eyeXs) {
+    if (alive?.blink) {
+      strokeLine(ex - 1.8, eyeY + 0.3, ex + 1.8, eyeY + 0.3, shade(look.skin, -0.42), 0.8);
+      continue;
+    }
     if (plan.solidEyes) {
       fillEllipse(ex, eyeY, profile ? 1.5 : 1.9, 1.5, look.eyes);
       if (plan.snout) {
@@ -1956,7 +2008,23 @@ function drawPerson(x, y, facing, stride, look, options = {}) {
   // The weapon stays in one hand and the shield in the other.
   const armed = lookSide(look.hand || "right", facing);
   const reach = Math.max(0, options.attack || 0);
-  const guard = options.guard ? 1 : 0;
+  // Down low: knees bent, back over, hands up and ready.
+  const crouch = clamp(options.crouch || 0, 0, 1);
+  // Meeting a blow: the shield comes up and across, or the blade is turned to catch it.
+  const block = clamp(options.block || 0, 0, 1);
+  const parry = clamp(options.parry || 0, 0, 1);
+  const guard = options.guard ? 1 : crouch * 0.9;
+  const standing = crouch ? ctx.getTransform() : null;
+  if (crouch) {
+    ctx.beginPath();
+    ctx.rect(-70, -150, 140, 151);
+    ctx.clip();
+    ctx.translate(profile ? -plan.leg * 0.2 * crouch : 0, plan.leg * 0.46 * crouch);
+    ctx.translate(0, geo.bottom);
+    if (profile) ctx.rotate(0.46 * crouch);
+    else ctx.scale(1 + 0.05 * crouch, 1 - 0.13 * crouch);
+    ctx.translate(0, -geo.bottom);
+  }
   const holdWeapon = (hx, hy, angle, flip) => {
     ctx.save();
     ctx.translate(hx, hy);
@@ -2023,7 +2091,12 @@ function drawPerson(x, y, facing, stride, look, options = {}) {
     ctx.restore();
   }
 
-  drawPersonLegs(plan, look, profile, stride, metalLegs);
+  if (crouch) {
+    ctx.save();
+    ctx.setTransform(standing);
+    drawCrouchedLegs(plan, look, profile, stride, metalLegs, crouch);
+    ctx.restore();
+  } else drawPersonLegs(plan, look, profile, stride, metalLegs);
 
   // Where posed hands go: in profile, forward is +x; face-on, hands spread out to the sides.
   const A = plan.arm;
@@ -2044,12 +2117,12 @@ function drawPerson(x, y, facing, stride, look, options = {}) {
     if (pose.farTool) pose.farTool(poseFar, poseNear, poseInfo);
   } else if (profile && !armed && !pose) {
     const handX = 2 + plan.arm * 0.36 + reach * 8 - swing * 0.4;
-    const handY = shoulderY + plan.arm * 0.8 - reach * 8 - guard * 4;
-    drawPersonWeapon(handX, handY, 0.62 + reach * 1.05 - guard * 0.3, look.weapon);
+    const handY = shoulderY + plan.arm * 0.8 - reach * 8 - guard * 4 - parry * 9;
+    drawPersonWeapon(handX, handY, 0.62 + reach * 1.05 - guard * 0.3 - parry * 1.15, look.weapon);
     drawPersonArm(armPlan, look, -1, shoulderY, handX, handY, shade(sleeve, -0.16), glove);
   } else if (profile) {
     drawPersonArm(armPlan, look, -1, shoulderY, -2 - swing * 0.5, shoulderY + plan.arm - 1, shade(sleeve, -0.16), glove);
-    if (look.shield) drawPersonShield(-5, shoulderY + plan.arm * 0.6 - swing * 0.2, look.shield);
+    if (look.shield && block < 0.1) drawPersonShield(-5, shoulderY + plan.arm * 0.6 - swing * 0.2, look.shield);
     if (look.offhand) drawPersonWeapon(-2 - swing * 0.5, shoulderY + plan.arm - 1, 0.5, look.offhand);
   } else if (back && pose) {
     const nearHand = poseNear || { x: g.sh + handOut, y: shoulderY + plan.arm };
@@ -2216,27 +2289,28 @@ function drawPerson(x, y, facing, stride, look, options = {}) {
     // Seen from behind, the work in their hands still shows past them.
     if (pose.tool) pose.tool(poseNear || { x: g.sh + handOut, y: shoulderY + plan.arm }, poseFar, poseInfo);
   } else if (profile && !armed) {
-    const handX = 1 + swing * 0.5 + (look.shield ? 2 : 0);
-    const handY = shoulderY + plan.arm - 1 - (look.shield ? plan.arm * 0.2 + guard * 4 : 0);
+    const handX = 1 + swing * 0.5 + (look.shield ? 2 + block * 9 : 0);
+    const handY = shoulderY + plan.arm - 1 - (look.shield ? plan.arm * 0.2 + guard * 4 + block * 9 : 0);
     drawPersonArm(armPlan, look, 0, shoulderY, handX, handY, sleeve, glove);
     if (look.shield) drawPersonShield(handX, handY - 1, look.shield);
     if (look.offhand) drawPersonWeapon(handX, handY, 0.62, look.offhand);
   } else if (profile) {
-    const handX = 3 + plan.arm * 0.3 + reach * 8 + swing * 0.4;
-    const handY = shoulderY + plan.arm * 0.84 - reach * 8 - guard * 4;
-    drawPersonWeapon(handX, handY, 0.62 + reach * 1.05 - guard * 0.3, look.weapon);
+    const handX = 3 + plan.arm * 0.3 + reach * 8 + swing * 0.4 + parry * 3;
+    const handY = shoulderY + plan.arm * 0.84 - reach * 8 - guard * 4 - parry * 9;
+    drawPersonWeapon(handX, handY, 0.62 + reach * 1.05 - guard * 0.3 - parry * 1.15, look.weapon);
     drawPersonArm(armPlan, look, 0, shoulderY, handX, handY, sleeve, glove);
+    if (look.shield && block >= 0.1) drawPersonShield(4 + block * 9, shoulderY + plan.arm * 0.6 - block * 9, look.shield);
   } else if (!back) {
     const leftY = shoulderY + plan.arm - swing * 0.5;
     const rightY = shoulderY + plan.arm + swing * 0.5;
     drawPersonArm(armPlan, look, -g.sh + 0.5, shoulderY, -g.sh - handOut, leftY, sleeve, glove);
-    if (armed > 0) holdWeapon(g.sh + handOut + 0.4, rightY - 1, 0.22, 1);
+    if (armed > 0) holdWeapon((g.sh + handOut + 0.4) * (1 - parry * 0.4), rightY - 1 - parry * 9, 0.22 - parry * 0.9, 1);
     drawPersonArm(armPlan, look, g.sh - 0.5, shoulderY, g.sh + handOut, rightY, sleeve, glove);
     if (armed < 0) {
       holdWeapon(-g.sh - handOut - 0.4, leftY - 1, 0.22, -1);
       fillCircle(-g.sh - handOut, leftY, plan.hand, glove || look.skin);
     }
-    if (look.shield) drawPersonShield(-armed * (g.sh + handOut), (armed > 0 ? leftY : rightY) + 1, look.shield);
+    if (look.shield) drawPersonShield(-armed * (g.sh + handOut) * (1 - block * 0.8), (armed > 0 ? leftY : rightY) + 1 - block * 9, look.shield);
     if (look.offhand) drawOffhand(-armed * (g.sh + handOut), (armed > 0 ? leftY : rightY) - 1, -armed, look);
   }
   ctx.lineCap = "butt";
@@ -2310,11 +2384,11 @@ function personLookForNpc(npc) {
 }
 
 function drawNpc(npc, cam, now = performance.now(), detail = actorDetailLevel()) {
-  const x = npc.x - cam.x;
+  const x = atX(npc, cam);
   const hash = npc.hashCache ?? (npc.hashCache = hashString(npc.id));
   const stride = actorStride(npc);
   const hop = npc.moving ? Math.abs(Math.sin((npc.moveProgress || 0) * TAU)) * 2 : 0;
-  const footY = npc.y - cam.y + 14;
+  const footY = atY(npc, cam) + 14;
   if (!npc.appearance) npc.appearance = makeAppearance(mulberry32(hash), npc.ancestry, npc.gender, npc.role);
   const look = personLookForNpc(npc);
   const plan = PERSON_PLANS[look.raceId];

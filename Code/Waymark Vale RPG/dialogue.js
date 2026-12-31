@@ -171,8 +171,8 @@ function say(npc, line) {
 }
 
 function shiftAttitude(npc, amount) {
-  const before = npc.attitude;
-  npc.attitude = clamp(npc.attitude + amount, 0, 4);
+  const before = npc.attitude ?? 2;
+  npc.attitude = clamp(before + amount, 0, 4);
   if (npc.attitude !== before) {
     logEvent("Attitude", `${npc.name} is now ${ATTITUDES[npc.attitude]} toward you.`);
   }
@@ -234,7 +234,7 @@ function renderConversation() {
     const button = document.createElement("button");
     button.type = "button";
     button.className = `tone tone-${toneId}`;
-    const detail = tone.skill ? `${SKILLS[tone.skill].name} ${modSign(skillModifier(tone.skill))} · DC ${toneDc(npc, toneId)}` : "No roll";
+    const detail = tone.skill ? `${SKILLS[tone.skill].name} ${modSign(skillModifier(tone.skill))}` : "No roll";
     button.innerHTML = `<strong>${tone.label}</strong><small>${detail}</small>`;
     button.title = tone.hint;
     if (npc.spent[toneId]) {
@@ -254,7 +254,7 @@ function renderConversation() {
     asks.append(button);
   };
   if (npc.attitude === 0) {
-    ask("Apologize", apologize, `Persuasion, DC ${npc.dc + 3}`);
+    ask("Apologize", apologize, "Persuasion");
     ask("Draw Steel", startBrawl, "Attack them");
   } else {
     if (npc === tavernkeeper) ask("Ask About Work", openQuestPanel);
@@ -291,7 +291,7 @@ function useTone(toneId) {
   const okLines = buckets[`ok${nature.outgoing ? "E" : "I"}`] || buckets.ok;
   const line = result.success ? okLines && pickLine(okLines, npc) : pickLine(buckets.fail, npc);
   if (line) say(npc, line);
-  logEvent(tone.label, `${SKILLS[tone.skill].name} ${result.total} vs DC ${dc}: ${result.success ? "success" : "failure"}.`);
+  logEvent(tone.label, `${SKILLS[tone.skill].name}: ${result.success ? "success" : "failure"}.`);
   const outcome = TONE_OUTCOMES[toneId];
   outcome?.(npc, result.success, nature);
   updateHud();
@@ -342,6 +342,7 @@ const TONE_OUTCOMES = {
   threaten(npc, ok) {
     if (ok) {
       const coin = 2 + Math.floor(Math.random() * 6);
+      commitCrime("threat", npc);
       player.gold += coin;
       ui.npcText.textContent += ` You take ${coin} gold.`;
       player.reputation -= 1;
@@ -350,6 +351,7 @@ const TONE_OUTCOMES = {
       logEvent("Attitude", `${npc.name} is now ${ATTITUDES[npc.attitude]} toward you.`);
       return;
     }
+    commitCrime("threat", npc);
     shiftAttitude(npc, -2);
     checkBreakingPoint(npc);
   },
@@ -377,8 +379,10 @@ const TONE_OUTCOMES = {
       const coin = 3 + Math.floor(Math.random() * 7);
       player.gold += coin;
       ui.npcText.textContent += ` You palm ${coin} gold.`;
+      commitCrime("pickpocket", npc, { unaware: true });
       firstTimeXp(npc, "lift", 8, `Picking ${npc.name}'s pocket`);
     } else {
+      commitCrime("pickpocket", npc);
       player.reputation -= 1;
       npc.attitude = 0;
       logEvent("Attitude", `${npc.name} is now Hostile toward you.`);
@@ -412,7 +416,7 @@ function toneBusiness(npc) {
 function checkBreakingPoint(npc, caught = false) {
   if (npc.attitude > 0) return;
   player.reputation -= 1;
-  if (gameMode === "tavern") {
+  if (gameMode === "tavern" && !room) {
     const keeper = tavernkeeper.name;
     closeNpc();
     leaveTavern();
@@ -432,7 +436,7 @@ function startBrawl() {
   const npc = activeNpc;
   if (!npc) return;
   closeNpc();
-  if (gameMode === "tavern") {
+  if (gameMode === "tavern" && !room) {
     leaveTavern();
     showPrompt("No blades in the tavern. You are shown the door.");
     return;

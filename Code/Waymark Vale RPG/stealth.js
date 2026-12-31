@@ -125,7 +125,7 @@ function playerTileKey() {
 }
 
 function stealthBlockedByUi() {
-  return !!(combatState || activeNpc || activeSite || lootState || worldMapOpen || characterUiOpen || inventoryVisible || minigame || gameMode === "tavern");
+  return !!(combatState || activeNpc || activeSite || lootState || worldMapOpen || characterUiOpen || inventoryVisible || minigame || (gameMode === "tavern" && !room));
 }
 
 // Runs every frame outside a fight.
@@ -155,7 +155,7 @@ function updateStealth(delta, now = performance.now()) {
   const dc = Math.max(...seeing.map(watcherPerception));
   if (!player.stealth || player.stealth.tile !== tile) {
     const result = rollD20("dex", dc, "Stealth (sneaking)", { skill: "stealth" });
-    player.stealth = { tile, total: result.total };
+    player.stealth = { tile, total: partyStealth(result.total, dc) };
   }
   const spotter = seeing.find((h) => player.stealth.total < watcherPerception(h));
   if (spotter) spotHero(spotter);
@@ -212,7 +212,7 @@ function updateSneakBadge(seeing) {
     document.body.append(badge);
   }
   if (!player.sneaking || combatState) {
-    badge.classList.add("hidden");
+    if (!badge.classList.contains("hidden")) badge.classList.add("hidden");
     return;
   }
   const watched = seeing.length > 0;
@@ -249,6 +249,13 @@ function engageHostile(h) {
   }
   const reach = heroRangedReachFeet();
   const feet = feetToTarget(h);
+  // With a blade in hand you go and use it. The bow comes out if you chose it, or if they're a long way off.
+  if (!getEquippedItem("ranged") || (heroStance() === "melee" && !veryFar(feet / GRID_FEET))) {
+    const near = feet <= 60 && clearSight(player.x, player.y - 10, h.x, h.y - 10, h);
+    if (near) startCombat(h, surprise ? { surprise: true } : {});
+    else showPrompt(`${h.kind} is ${feet} ft away. Get closer first${getEquippedItem("ranged") ? "" : ", or equip something that shoots"}.`);
+    return near;
+  }
   if (feet > reach) {
     const weapon = heroRangedWeapon();
     showPrompt(`Out of range: ${feet} ft away, and ${weapon.improvised ? "you can throw a stone" : `your ${weapon.name} reaches`} ${reach} ft at most.`);
@@ -328,8 +335,8 @@ function drawVisionCones(cam, now) {
   if (combatState || gameMode === "tavern") return;
   const seeing = player.seenBy || [];
   for (const h of watchers()) {
-    const x = h.x - cam.x;
-    const y = h.y - cam.y;
+    const x = atX(h, cam);
+    const y = atY(h, cam);
     if (x < -400 || y < -400 || x > visibleWidth() + 400 || y > visibleHeight() + 400) continue;
     const points = visionPolygon(h);
     const inView = seeing.includes(h);
@@ -344,7 +351,10 @@ function drawVisionCones(cam, now) {
     ctx.fillStyle = grad;
     ctx.beginPath();
     ctx.moveTo(x, y - 10);
-    for (const [px, py] of points) ctx.lineTo(x + px, y - 10 + py);
+    for (const [px, py] of points) {
+      const at = toView(px, py);
+      ctx.lineTo(x + at.x, y - 10 + at.y);
+    }
     ctx.closePath();
     ctx.fill();
     ctx.strokeStyle = `rgba(${r},${g},${b},${inView ? 0.85 : 0.55})`;
@@ -366,8 +376,8 @@ function drawWaryMarks(cam) {
   const pool = gameMode === "dungeon" && dungeonState ? dungeonState.hostiles : [...visibleChunkKeys].flatMap((key) => chunks.get(key)?.hostiles || []);
   for (const h of pool) {
     if (h.defeated || h.inCombat || !hostileIsWary(h)) continue;
-    const x = h.x - cam.x;
-    const y = h.y - cam.y + 12;
+    const x = atX(h, cam);
+    const y = atY(h, cam) + 12;
     if (x < -40 || y < -40 || x > visibleWidth() + 40 || y > visibleHeight() + 40) continue;
     ctx.strokeStyle = "rgba(230,220,170,0.55)";
     ctx.lineWidth = 1.2;

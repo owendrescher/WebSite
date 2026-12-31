@@ -210,7 +210,7 @@ function moveCompanion(comp, life, delta) {
 // Where each likes to walk: squares ahead of you (or behind), and out to the side.
 function companionPlace(comp, index) {
   const side = index % 2 ? -1 : 1;
-  if (comp.order === "near") return { ahead: index === 2 ? -1.3 : -0.4, side: index === 2 ? 0 : side * 1.2 };
+  if (comp.order === "near") return { ahead: index === 2 ? -1.3 : -0.4, side: index === 2 ? 0 : side * (index > 2 ? 2.2 : 1.2) };
   if (comp.order === "scout") return { ahead: 6, side: side * 0.8 };
   if (comp.ctype === "animal") {
     if (comp.animalType === "dog") return { ahead: 2.4, side: side * 2 };
@@ -219,8 +219,8 @@ function companionPlace(comp, index) {
   }
   const place = { reckless: { ahead: 2.1, side: 1.4 }, protective: { ahead: 0.4, side: 1.4 }, cautious: { ahead: -2.2, side: 1.3 }, steady: { ahead: -0.6, side: 1.8 } }[comp.temper || "steady"];
   const wide = ["ranger", "rogue"].includes(comp.classId) ? 1 : 0;
-  // A third walks further back on the first one's side.
-  return { ahead: place.ahead - (index > 1 ? 1.6 : 0), side: side * (place.side + wide) };
+  // Later ones walk further back, on alternate sides.
+  return { ahead: place.ahead - Math.floor(index / 2) * 1.6, side: side * (place.side + wide) };
 }
 
 function followHero(comp, life, index) {

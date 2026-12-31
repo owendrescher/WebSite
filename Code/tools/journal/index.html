@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script src="../../shared/ot-load.js?v=6"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="../../shared/icons/journal.svg?v=a86822">
+    <title>Journal</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Literata:opsz,wght@7..72,400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=2">
+</head>
+<body>
+<header><button id="past" type="button" aria-expanded="false">Entries</button><button id="new" type="button">New page</button><button id="goal" type="button"></button><span class="gap"></span><button id="pen" type="button" title="Switch between handwriting and print">Change pen</button><select id="lang" aria-label="Language you are writing in"></select></header>
+<nav id="shelf" hidden aria-label="Your entries"></nav>
+<main id="book">
+  <div id="ribbon" aria-hidden="true"></div>
+  <article id="sheet">
+    <p id="date"></p>
+    <div id="page"><div id="under" aria-hidden="true"></div><div id="over" aria-hidden="true"></div><textarea id="text" aria-label="Your entry. Press space twice for word ideas, or Tab to finish a word." spellcheck="false" autocomplete="off" autofocus></textarea><div id="menu" hidden aria-label="Words to choose from"></div></div>
+    <div id="fix" hidden role="dialog" aria-label="Correction"></div>
+    <div id="stamp" hidden>Goal met</div>
+    <section id="help" hidden aria-label="Ideas"></section>
+  </article>
+</main>
+<footer><button id="stuck" type="button">I'm stuck</button><button id="check" type="button">Check my grammar</button><label><input id="auto" type="checkbox"> Check as I write</label><span id="note" role="status"></span><span id="keys"><kbd>Space</kbd> twice for three words, or a letter then <kbd>Tab</kbd></span></footer>
+<dialog id="ask" aria-label="Your goal"></dialog>
+<script src="app.js?v=7"></script>
+<script src="../../shared/ot-corner.js?v=9" defer></script>
+</body>
+</html>

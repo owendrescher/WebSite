@@ -15,6 +15,7 @@ const els = {
   jumpButton: document.getElementById("jump-button"),
   fullscreenButton: document.getElementById("fullscreen-button"),
   languageSelect: document.getElementById("language-select"),
+  spotifyLink: document.getElementById("spotify-link"),
   albumCover: document.getElementById("album-cover"),
   albumFallback: document.getElementById("album-fallback"),
   panelLanguageFlag: document.getElementById("panel-language-flag"),
@@ -1044,7 +1045,8 @@ function startClientLookup(track) {
       refreshFromClient();
     });
 
-  if (!track.artworkUrl && !client.artwork.has(key)) {
+  // Beside a song from Spotify only its own artwork may be shown.
+  if (!track.artworkUrl && !track.url && !client.artwork.has(key)) {
     client.artwork.set(key, "");
     pipeline.findArtwork(track).then((url) => {
       if (!url) return;
@@ -2039,6 +2041,7 @@ function updateHeader(payload) {
       return;
     }
 
+    showSpotifyLink(null);
     if (browserSource) {
       const following = browserSource.mode === "spotify";
       els.statusLabel.textContent = following ? "Waiting for Spotify" : "No song yet";
@@ -2077,7 +2080,19 @@ function updateHeader(payload) {
   els.progressBar.style.width = `${progress}%`;
   els.elapsed.textContent = formatMillis(positionMs);
   els.duration.textContent = formatMillis(track.endTimeMs || 0);
+  showSpotifyLink(track);
   updateAlbumArt(track);
+}
+
+/** Spotify's design rules: link to the song there, show names in full, leave its artwork as it is. */
+function showSpotifyLink(track) {
+  const url = browserSource?.mode === "spotify" ? track?.url || "" : "";
+  document.body.classList.toggle("from-spotify", Boolean(url));
+  els.spotifyLink.hidden = !url;
+  if (!url) return;
+  if (els.spotifyLink.href !== url) els.spotifyLink.href = url;
+  els.titleText.title = track.title;
+  els.artist.title = [track.artist, track.album].filter(Boolean).join(" - ");
 }
 
 function renderLanguageChoices(config) {

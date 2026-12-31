@@ -456,6 +456,10 @@ const villageBuildingTemplates = [
 ];
 
 const tavernSize = { w: 16, h: 12 };
+// The room you're standing in, when it isn't an inn. The size above follows it.
+let room = null;
+const roomDoor = () => ({ x: (tavernSize.w / 2 + 0.5) * TILE, y: (tavernSize.h - 1.5) * TILE });
+const roomPeople = () => (room ? tavernPatrons : [tavernkeeper, ...tavernPatrons]);
 const tavernkeeper = {
   id: "tavernkeep",
   name: "Mara Hearth",
@@ -639,8 +643,6 @@ const ui = {
   modWis: document.getElementById("modWis"),
   modCha: document.getElementById("modCha"),
   dicePanel: document.getElementById("dicePanel"),
-  diceType: document.getElementById("diceType"),
-  diceRollValue: document.getElementById("diceRollValue"),
   diceReason: document.getElementById("diceReason"),
   diceOutcome: document.getElementById("diceOutcome"),
   diceBreakdown: document.getElementById("diceBreakdown"),
@@ -988,26 +990,72 @@ function advanceWorldTime(minutes) {
   tickWorldMagic(minutes);
 }
 
+// ---------------------------------------------------------------- What the dice look like
+
+// Each die drawn as the solid it is: [points, light] per face, brightest last. `at` is where the number goes.
+const DIE_MODELS = {
+  2: { at: [50, 50], round: true },
+  4: { at: [40, 62], faces: [["50,5 66,94 95,72", -0.3], ["50,5 6,80 66,94", 0.12]] },
+  6: { at: [42, 58], faces: [["74,26 90,10 90,74 74,90", -0.32], ["10,26 26,10 90,10 74,26", 0.26], ["10,26 74,26 74,90 10,90", 0.06]] },
+  8: { at: [50, 49], faces: [["9,70 91,70 50,97", -0.34], ["50,3 9,28 9,70", -0.1], ["50,3 91,28 91,70", -0.2], ["50,3 91,70 9,70", 0.14]] },
+  10: { at: [50, 47], faces: [["5,42 5,58 50,97 50,72 22,56", -0.22], ["95,42 95,58 50,97 50,72 78,56", -0.36], ["50,3 5,42 22,56", 0.02], ["50,3 95,42 78,56", -0.12], ["50,3 78,56 50,72 22,56", 0.16]] },
+  12: { at: [50, 51], faces: [["50,3 77.6,12 94.7,35.5 76.6,41.3 50,22", 0.04], ["94.7,35.5 94.7,64.5 77.6,88 66.5,72.7 76.6,41.3", -0.24], ["77.6,88 50,97 22.4,88 33.5,72.7 66.5,72.7", -0.38], ["22.4,88 5.3,64.5 5.3,35.5 23.4,41.3 33.5,72.7", -0.18], ["5.3,35.5 22.4,12 50,3 50,22 23.4,41.3", 0.1], ["50,22 76.6,41.3 66.5,72.7 33.5,72.7 23.4,41.3", 0.16]] },
+  20: { at: [50, 53], faces: [["50,3 91,26 74,64 50,24", -0.04], ["50,3 9,26 26,64 50,24", 0.08], ["91,26 91,74 74,64", -0.24], ["9,26 9,74 26,64", -0.12], ["91,74 50,97 74,64", -0.34], ["9,74 50,97 26,64", -0.26], ["50,97 74,64 26,64", -0.18], ["50,24 74,64 26,64", 0.2]] },
+};
+// A d3 is a six-sider read in halves; percentile dice are a pair of ten-siders.
+const dieModelFor = (sides) => DIE_MODELS[sides] || (sides === 100 ? DIE_MODELS[10] : sides === 3 ? DIE_MODELS[6] : DIE_MODELS[Object.keys(DIE_MODELS).map(Number).find((n) => n >= sides) || 20]);
+
+function dieFaces(sides) {
+  const model = dieModelFor(sides);
+  if (model.round) return '<circle class="face" cx="50" cy="50" r="45"/><circle class="edge" cx="50" cy="50" r="37"/>';
+  return model.faces.map(([points, light]) => `<polygon class="face" points="${points}"/><polygon points="${points}" fill="${light < 0 ? "#000" : "#fff"}" fill-opacity="${Math.abs(light)}"/>`).join("");
+}
+
+function dieSvg(sides) {
+  if (sides !== 100) return `<svg viewBox="0 0 100 100" aria-hidden="true">${dieFaces(sides)}</svg>`;
+  return `<svg viewBox="0 0 150 100" aria-hidden="true"><g transform="translate(-4 4) scale(.92)">${dieFaces(10)}</g><g transform="translate(62 4) scale(.92)">${dieFaces(10)}</g></svg>`;
+}
+
+// One die with its number on it. Percentile dice show the tens on one and the ones on the other.
+function dieMarkup(sides, value = "?", extra = "") {
+  const [x, y] = dieModelFor(sides).at;
+  return `<div class="die-model d${sides} ${extra}" data-sides="${sides}" style="--nx:${x}%;--ny:${y}%">${dieSvg(sides)}<b>${value}</b><small>d${sides}</small></div>`;
+}
+
 function showDiceRoll(result, options = {}) {
-  const outcome = result.success === undefined ? "Roll" : result.success ? "Success" : "Failure";
+  const outcome = result.success === undefined ? "" : result.success ? "Success" : "Failure";
+  const sides = Number((options.die || "d20").slice(1)) || 20;
+  // `values`: every die that was thrown. `kept`: the one that counts, with advantage or disadvantage.
+  const values = (options.values?.length ? options.values : [result.roll]).slice(0, 6);
   diceQueue.push({
     hold: options.duration || 1.05,
     rollTime: prefersReducedMotion ? 0 : 0.42,
     elapsed: 0,
     scrambleAt: 0,
     settled: false,
-    type: options.die || "d20",
-    sides: Number((options.die || "d20").slice(1)) || 20,
+    sides,
+    values,
+    kept: options.kept,
+    more: Math.max(0, (options.values?.length || 0) - 6),
     value: result.roll,
     total: result.total,
-    reason: options.reason || result.label || "Check",
-    outcome,
-    breakdown: options.breakdown || `${result.roll}${modText(result.bonus)} = ${result.total}${result.dc ? ` vs DC ${result.dc}` : ""}`,
+    reason: withoutDc(options.reason || result.label || "Check"),
+    outcome: outcome || `${result.total}`,
+    // An attack hits or misses, whoever is swinging. Red still means bad for you.
+    word: outcome && / vs AC /.test(options.breakdown || "") ? ((options.hit ?? result.success) ? "Hit" : "Miss") : "",
+    breakdown: withoutDc(options.breakdown || `${result.roll}${modText(result.bonus)} = ${result.total}`),
   });
   // Rolls can arrive in a burst (to-hit then damage), so never let the tray fall behind.
   if (diceQueue.length > 3) diceQueue.splice(0, diceQueue.length - 3);
   if (!diceOverlay) startNextDice();
 }
+
+// You're told what's being tested and how it went, never the number to beat.
+function withoutDc(text) {
+  return String(text).replace(/\s*(?:\bvs\.?|\bagainst|·|,|:)?\s*\(?DC \d+\)?(?=$|[\s.,;:)·!—-])/g, "").replace(/\(\s*\)/g, "").replace(/\s{2,}/g, " ").trim();
+}
+
+const diceFaceEl = document.getElementById("diceFace");
 
 function startNextDice() {
   diceOverlay = diceQueue.shift() || null;
@@ -1015,7 +1063,9 @@ function startNextDice() {
     ui.dicePanel.classList.add("hidden");
     return;
   }
-  ui.diceType.textContent = diceOverlay.type;
+  const { sides, values } = diceOverlay;
+  diceFaceEl.innerHTML = values.map(() => dieMarkup(sides)).join("");
+  diceFaceEl.dataset.count = String(values.length);
   ui.diceReason.textContent = diceOverlay.reason;
   ui.diceOutcome.textContent = "";
   ui.diceBreakdown.textContent = "";
@@ -1029,9 +1079,16 @@ function startNextDice() {
 function settleDice() {
   const die = diceOverlay;
   die.settled = true;
-  ui.diceRollValue.textContent = String(die.value);
-  ui.diceOutcome.textContent = die.outcome;
-  ui.diceBreakdown.textContent = die.breakdown;
+  let kept = false;
+  [...diceFaceEl.children].forEach((el, index) => {
+    const value = die.values[index];
+    el.querySelector("b").textContent = value > 0 ? String(value) : "–";
+    if (die.kept === undefined) return;
+    if (value === die.kept && !kept) kept = true;
+    else el.classList.add("dropped");
+  });
+  ui.diceOutcome.textContent = die.word || die.outcome;
+  ui.diceBreakdown.textContent = `${die.breakdown}${die.more ? ` (${die.more} more dice)` : ""}`;
   ui.dicePanel.classList.remove("is-rolling");
   ui.dicePanel.classList.add("is-settled");
   if (die.outcome === "Success") ui.dicePanel.classList.add("is-success");
@@ -1048,7 +1105,7 @@ function updateDiceOverlay(delta) {
       settleDice();
     } else if (diceOverlay.elapsed >= diceOverlay.scrambleAt) {
       diceOverlay.scrambleAt = diceOverlay.elapsed + 0.055;
-      ui.diceRollValue.textContent = String(1 + Math.floor(Math.random() * diceOverlay.sides));
+      for (const face of diceFaceEl.querySelectorAll("b")) face.textContent = String(1 + Math.floor(Math.random() * diceOverlay.sides));
     }
     return;
   }
@@ -1098,18 +1155,20 @@ function rollD20(abilityKey, dc, label = "Check", options = {}) {
     if (hasAdv !== hasDis) note = `${hasAdv ? "Advantage" : "Disadvantage"} (${(hasAdv ? edges.adv : edges.dis)[0]}) ${first}/${second}: `;
     if (boost) note = `${note}${boost.label} ${modText(boost.value)}; `;
     else if (hasAdv) note = "Advantage and disadvantage cancel: ";
-    const versus = dc === undefined || dc === null ? "" : options.attack ? ` vs AC ${dc}` : ` vs DC ${dc}`;
-    showDiceRoll(result, { reason: label, breakdown: `${note}${roll}${modText(bonus)} = ${total}${versus}` });
+    const versus = options.attack && dc ? ` vs AC ${dc}` : "";
+    const pair = hasAdv !== hasDis ? { values: [first, second], kept: roll } : {};
+    showDiceRoll(result, { reason: label, breakdown: `${note}${roll}${modText(bonus)} = ${total}${versus}`, ...pair });
   }
   return result;
 }
 
 function rollDamage(count, sides, bonus = 0, label = "Damage") {
-  let roll = 0;
-  for (let i = 0; i < count; i += 1) roll += Math.floor(Math.random() * sides) + 1;
+  const values = Array.from({ length: count }, () => Math.floor(Math.random() * sides) + 1);
+  const roll = values.reduce((sum, value) => sum + value, 0);
   const total = Math.max(1, roll + bonus);
   showDiceRoll({ roll, bonus, total, success: undefined, label }, {
     die: `d${sides}`,
+    values,
     reason: label,
     breakdown: `${count}d${sides}${modText(bonus)} = ${total}`,
     duration: 1.1,
@@ -1505,29 +1564,28 @@ function makeAppearance(random, ancestry, gender, role) {
 function buildTradeInventory(role, random) {
   const stock = {
     Tavernkeep: [
-      { name: "Hot Meal", price: 3, text: "Recover 2 HP and steady yourself." },
-      { name: "Room for the Night", price: 6, text: "A long rest: full HP and all abilities restored." },
-      { name: "Healing Potion", price: 8, text: "A stoppered red draft.", itemId: "healing_potion" },
+      { name: "Hot Meal", price: 3, text: "Stew, bread and a mug of something. Fills you up and steadies you.", serve: "meal" },
+      { name: "Mug of Ale", price: 1, text: "Takes the dust out of your throat.", serve: "ale" },
+      { name: "Room for the Night", price: 6, text: "Eight hours in a bed, with breakfast. A long rest.", serve: "room" },
     ],
     Innkeeper: [
-      { name: "Hot Meal", price: 3, text: "Recover 2 HP and steady yourself." },
-      { name: "Room for the Night", price: 6, text: "A long rest: full HP and all abilities restored." },
+      { name: "Hot Meal", price: 3, text: "Stew, bread and a mug of something. Fills you up and steadies you.", serve: "meal" },
+      { name: "Mug of Ale", price: 1, text: "Takes the dust out of your throat.", serve: "ale" },
+      { name: "Room for the Night", price: 6, text: "Eight hours in a bed, with breakfast. A long rest.", serve: "room" },
     ],
     Baker: [
-      { name: "Travel Bread", price: 2, text: "A simple meal for the road." },
-      { name: "Sweet Roll", price: 1, text: "A small comfort that lifts morale." },
+      { name: "Country Loaf", price: 2, text: "Baked this morning.", itemId: "country_loaf" },
+      { name: "Sweet Roll", price: 1, text: "Still warm.", itemId: "sweet_roll" },
     ],
     Smith: [
-      { name: "Whetstone", price: 5, text: "Gain +1 damage on your next strike." },
+      { name: "Whetstone", price: 1, text: "Puts an edge on a blade for a day's fighting.", itemId: "whetstone" },
       { name: "Wooden Shield", price: 8, text: "A sturdy village shield.", itemId: "wooden_shield" },
     ],
     Herbalist: [
       { name: "Minor Potion", price: 8, text: "Restore 6 HP.", itemId: "healing_potion" },
       { name: "Greater Healing Potion", price: 42, text: "Deep crimson. Restores far more.", itemId: "greater_healing" },
-      { name: "Calming Draught", price: 6, text: "Gain +2 on your next Wisdom check." },
     ],
     Merchant: [
-      { name: "Torch Bundle", price: 3, text: "Useful for later delves." },
       { name: "Traveler's Cloak", price: 6, text: "Weathered wool and a good clasp.", itemId: "traveler_cloak" },
       { name: "Fire Flask", price: 18, text: "Throw it in a fight: burns every foe for 1d6.", itemId: "fire_flask" },
     ],
@@ -1544,9 +1602,7 @@ function buildTradeInventory(role, random) {
     ],
   }[role];
   if (stock) return stock.map((item) => ({ ...item }));
-  if (random() > 0.55) {
-    return [{ name: "Field Kit", price: 4, text: "A practical bundle of odds and ends." }];
-  }
+  random();
   return [];
 }
 
@@ -2260,23 +2316,35 @@ function makeHostile(random, cx, cy, index, areaProfile, chunk) {
 
 // Terrain is generated separately from a chunk's buildings and creatures: the
 // renderer needs its neighbours' tiles to blend edges, not their inhabitants.
-function generateChunkTerrain(cx, cy) {
-  const key = chunkKey(cx, cy);
-  const existing = chunkTerrain.get(key);
-  if (existing) return existing;
+// Land is worked out a row at a time, so that it can be spread over several frames.
+const growingTerrain = new Map();
+
+function startChunkTerrain(cx, cy) {
   const areaProfile = getAreaProfile(cx, cy);
   const random = mulberry32(hashString(`${worldSeed}:waymark:${cx}:${cy}`));
   const grainSeed = noiseKey("tile-grain");
   const detailSeed = noiseKey("tile-detail");
-  const tiles = [];
-  const grains = [];
   // Open ocean far from any shore needs no working out at all.
   const left = cx * CHUNK_SIZE;
   const top = cy * CHUNK_SIZE;
   const deepSea = landHeightAt(left, top) < -0.04 && landHeightAt(left + CHUNK_SIZE, top) < -0.04
     && landHeightAt(left, top + CHUNK_SIZE) < -0.04 && landHeightAt(left + CHUNK_SIZE, top + CHUNK_SIZE) < -0.04;
-  let landTiles = 0;
-  for (let ty = 0; ty < CHUNK_TILES; ty += 1) {
+  return { cx, cy, tiles: [], grains: [], random, areaProfile, landTiles: 0, seed: worldSeed, grainSeed, detailSeed, deepSea };
+}
+
+// Works until the time given. True once the land is ready.
+function growChunkTerrain(cx, cy, until = Infinity) {
+  const key = chunkKey(cx, cy);
+  if (chunkTerrain.has(key)) return true;
+  let part = growingTerrain.get(key);
+  if (!part || part.seed !== worldSeed) {
+    if (growingTerrain.size > 40) growingTerrain.clear();
+    part = startChunkTerrain(cx, cy);
+    growingTerrain.set(key, part);
+  }
+  const { tiles, grains, grainSeed, detailSeed, deepSea } = part;
+  for (let ty = tiles.length; ty < CHUNK_TILES; ty += 1) {
+    if (until !== Infinity && performance.now() >= until) return false;
     const row = [];
     const grainRow = [];
     for (let tx = 0; tx < CHUNK_TILES; tx += 1) {
@@ -2290,7 +2358,7 @@ function generateChunkTerrain(cx, cy) {
         // A value per tile, never one shared by a grid of another size: two grids that
         // nearly line up beat against each other and draw bands across the ground.
         const terrain = baseTerrain(wx, wy, latticeHash(gridX, gridY, detailSeed) / 4294967295);
-        if (terrain !== "water") landTiles += 1;
+        if (terrain !== "water") part.landTiles += 1;
         row.push(terrain);
       }
       grainRow.push(latticeHash(gridX, gridY, grainSeed));
@@ -2298,9 +2366,14 @@ function generateChunkTerrain(cx, cy) {
     tiles.push(row);
     grains.push(grainRow);
   }
-  const record = { cx, cy, tiles, grains, random, areaProfile, landTiles };
-  chunkTerrain.set(key, record);
-  return record;
+  growingTerrain.delete(key);
+  chunkTerrain.set(key, { cx, cy, tiles, grains, random: part.random, areaProfile: part.areaProfile, landTiles: part.landTiles });
+  return true;
+}
+
+function generateChunkTerrain(cx, cy) {
+  growChunkTerrain(cx, cy);
+  return chunkTerrain.get(chunkKey(cx, cy));
 }
 
 // Roads belong to travellers: nothing is built across one.
@@ -2462,10 +2535,23 @@ function preloadChunks() {
 }
 
 // Fills in the rest of the view a few milliseconds per frame, nearest chunks first.
+// How long that took this frame, so that painting the ground can take less.
+let landWorkMs = 0;
+
 function pumpChunkQueue(budgetMs) {
   const start = performance.now();
+  try {
+    buildQueuedChunks(start, budgetMs);
+  } finally {
+    landWorkMs = performance.now() - start;
+  }
+}
+
+function buildQueuedChunks(start, budgetMs) {
   while (chunkQueue.length > 0 && performance.now() - start < budgetMs) {
-    const next = chunkQueue.pop();
+    const next = chunkQueue[chunkQueue.length - 1];
+    if (!isTestChunk(next.cx, next.cy) && !growChunkTerrain(next.cx, next.cy, start + budgetMs)) return;
+    chunkQueue.pop();
     generateChunk(next.cx, next.cy);
   }
 }
@@ -2545,7 +2631,7 @@ function isTavernBlocked(x, y, options = {}) {
   const tx = Math.floor(x / TILE);
   const ty = Math.floor(y / TILE);
   if (tx < 1 || ty < 1 || tx >= tavernSize.w - 1 || ty >= tavernSize.h - 1) return true;
-  const furniture = [
+  const furniture = room ? room.solids : [
     { x: 1, y: 1, w: 14, h: 1 },
     { x: 6, y: 3, w: 5, h: 1 },
     { x: 3, y: 5, w: 2, h: 2 },
@@ -2555,7 +2641,7 @@ function isTavernBlocked(x, y, options = {}) {
   for (const item of furniture) {
     if (tx >= item.x && tx < item.x + item.w && ty >= item.y && ty < item.y + item.h) return true;
   }
-  if (options.ignore !== tavernkeeper && Math.hypot(tavernkeeper.x - x, tavernkeeper.y - y) < PLAYER_RADIUS * 1.55) return true;
+  if (!room && options.ignore !== tavernkeeper && Math.hypot(tavernkeeper.x - x, tavernkeeper.y - y) < PLAYER_RADIUS * 1.55) return true;
   for (const patron of tavernPatrons) {
     if (options.ignore === patron) continue;
     if (Math.hypot(patron.x - x, patron.y - y) < PLAYER_RADIUS * 1.55) return true;
@@ -2652,18 +2738,22 @@ function squeezePast(vector, delta) {
 // Takes the next square. Two directions make a diagonal, and if that's blocked you slide
 // along whatever is in the way.
 function takeNextStep(delta) {
-  const upright = wantedOf("up", "down");
-  const sideways = wantedOf("left", "right");
+  // Up is always up the screen, whichever way you're looking.
+  const spin = (id) => (id && turnNow() ? spinFacing(id, -turnNow()) : id);
+  const newestKey = queuedDirection;
+  const keyUp = wantedOf("up", "down");
+  const upright = spin(keyUp);
+  const sideways = spin(wantedOf("left", "right"));
   tappedDirections.clear();
   if (!upright && !sideways) {
     leaning = 0;
     return typeof takeWalkStep === "function" && takeWalkStep();
   }
   if (typeof cancelWalk === "function") cancelWalk();
-  const newest = upright && queuedDirection === upright ? upright : sideways || upright;
+  const newest = upright && newestKey === keyUp ? upright : sideways || upright;
   if (upright && sideways) {
-    const dx = directionVectors[sideways].x;
-    const dy = directionVectors[upright].y;
+    const dx = directionVectors[sideways].x + directionVectors[upright].x;
+    const dy = directionVectors[sideways].y + directionVectors[upright].y;
     if (stepIsClear(dx, dy)) return beginStep(dx, dy);
     const open = [newest, newest === upright ? sideways : upright].find((id) => stepIsClear(directionVectors[id].x, directionVectors[id].y));
     if (open) return beginStep(directionVectors[open].x, directionVectors[open].y);
@@ -2718,6 +2808,60 @@ function easedCamera(x, y) {
   };
 }
 
+// The world can be looked at from any of four sides. Everything is kept in world
+// coordinates; these turn a spot into where it lies on the turned view, and back.
+let viewTurn = 0;
+const turnNow = () => (gameMode === "world" ? viewTurn : 0);
+
+function toView(x, y, turn = turnNow()) {
+  return turn === 0 ? { x, y } : turn === 1 ? { x: -y, y: x } : turn === 2 ? { x: -x, y: -y } : { x: y, y: -x };
+}
+const fromView = (x, y, turn = turnNow()) => toView(x, y, (4 - turn) % 4);
+
+const TURN_ORDER = ["up", "right", "down", "left"];
+const spinFacing = (facing, turn) => TURN_ORDER[(TURN_ORDER.indexOf(facing) + turn + 4) % 4] || facing;
+
+// Where a thing is on screen. Heights are always straight up, so anything whose spot has a
+// lift worked into it carries a pin: the point on the ground it belongs to.
+function atX(thing, cam) {
+  if (!turnNow()) return thing.x - cam.x;
+  const { pin } = thing;
+  return pin ? toView(pin.x, pin.y).x + thing.x - pin.x - cam.x : toView(thing.x, thing.y).x - cam.x;
+}
+function atY(thing, cam) {
+  if (!turnNow()) return thing.y - cam.y;
+  const { pin } = thing;
+  return pin ? toView(pin.x, pin.y).y + thing.y - pin.y - cam.y : toView(thing.x, thing.y).y - cam.y;
+}
+
+// Effects are given a spot over somebody ("on their chest"): find whose, and pin it there.
+function pinFor(x, y) {
+  if (!turnNow()) return null;
+  let best = null;
+  let bestGap = 40;
+  const people = combatState ? combatState.fighters.map((fighter) => fighter.ent) : [player, ...(typeof party === "function" ? party() : [])];
+  for (const ent of people) {
+    const dx = x - ent.x;
+    const dy = y - ent.y;
+    if (Math.abs(dx) > 24 || dy > 22 || dy < -74) continue;
+    const gap = Math.abs(dx) + Math.max(0, dy);
+    if (gap < bestGap) [best, bestGap] = [ent, gap];
+  }
+  return best ? { x: best.x, y: best.y } : { x, y };
+}
+
+// The spot in the world under the pointer.
+function pointerSpot(event, cam = camera()) {
+  return fromView(event.clientX / cameraZoom + cam.x, event.clientY / cameraZoom + cam.y);
+}
+
+// The part of the world that's on screen.
+function worldInView(cam, margin = 0) {
+  const a = fromView(cam.x - margin, cam.y - margin);
+  const b = fromView(cam.x + visibleWidth() + margin, cam.y + visibleHeight() + margin);
+  return { x0: Math.min(a.x, b.x), y0: Math.min(a.y, b.y), x1: Math.max(a.x, b.x), y1: Math.max(a.y, b.y) };
+}
+
 function camera() {
   if (gameMode === "tavern") {
     return easedCamera((tavernSize.w * TILE - visibleWidth()) / 2, (tavernSize.h * TILE - visibleHeight()) / 2);
@@ -2729,19 +2873,18 @@ function camera() {
   }
   // Snap to device pixels so the baked terrain stays crisp while panning.
   const snap = cameraZoom * pixelScale();
+  const middle = toView(cameraFollow.x, cameraFollow.y);
   return {
-    x: Math.round((cameraFollow.x - visibleWidth() / 2) * snap) / snap,
-    y: Math.round((cameraFollow.y - visibleHeight() / 2) * snap) / snap,
+    x: Math.round((middle.x - visibleWidth() / 2) * snap) / snap,
+    y: Math.round((middle.y - visibleHeight() / 2) * snap) / snap,
   };
 }
 
 function chunkIsVisible(chunk, cam) {
   const left = chunk.cx * CHUNK_SIZE;
   const top = chunk.cy * CHUNK_SIZE;
-  return left < cam.x + visibleWidth() + TILE
-    && left + CHUNK_SIZE > cam.x - TILE
-    && top < cam.y + visibleHeight() + TILE
-    && top + CHUNK_SIZE > cam.y - TILE;
+  const seen = worldInView(cam, TILE);
+  return left < seen.x1 && left + CHUNK_SIZE > seen.x0 && top < seen.y1 && top + CHUNK_SIZE > seen.y0;
 }
 
 function getAreaName(cx, cy) {
@@ -2780,7 +2923,8 @@ function isNearTavernDoor() {
 
 function isNearTavernExit() {
   if (gameMode !== "tavern") return false;
-  return Math.hypot(player.x - 8.5 * TILE, player.y - 10.5 * TILE) < TILE * 1.1;
+  const door = roomDoor();
+  return Math.hypot(player.x - door.x, player.y - door.y) < TILE * 1.1;
 }
 
 function isNearDungeonEntrance() {
@@ -2916,7 +3060,7 @@ function nearestQuestObjective() {
 function nearestTavernActor() {
   let closest = null;
   let distance = TILE * 1.35;
-  for (const actor of [tavernkeeper, ...tavernPatrons]) {
+  for (const actor of roomPeople()) {
     const nextDistance = Math.hypot(actor.x - player.x, actor.y - player.y);
     if (nextDistance < distance) {
       distance = nextDistance;
@@ -2986,7 +3130,7 @@ function updateNearestNpc() {
     } else if (nearestNpc && !activeNpc) {
       showPrompt(`Space: talk to ${nearestNpc.name}`);
     } else if (isNearTavernExit()) {
-      showPrompt("Space: leave tavern");
+      showPrompt(room ? "Space: go outside" : "Space: leave tavern");
     } else if (!activeNpc) {
       hidePrompt();
     }
@@ -3148,7 +3292,7 @@ function hidePrompt() {
 
 function logEvent(label, text) {
   const item = document.createElement("li");
-  item.innerHTML = `<span>${label}</span> ${text}`;
+  item.innerHTML = `<span>${label}</span> ${withoutDc(text)}`;
   ui.eventLog.prepend(item);
   while (ui.eventLog.children.length > 80) {
     ui.eventLog.lastChild.remove();
@@ -3427,6 +3571,8 @@ function directionToQuest(objective) {
 // walking around doesn't rebuild (and re-animate) the whole panel.
 function syncListRows(list, rows, asHtml = true) {
   if (!list) return;
+  // Once shown, a list only ever has its words changed: nothing slides in again.
+  if (list.children.length) list.classList.add("settled");
   while (list.children.length > rows.length) list.lastChild.remove();
   rows.forEach((content, index) => {
     let item = list.children[index];
@@ -3441,18 +3587,19 @@ function syncListRows(list, rows, asHtml = true) {
   });
 }
 
+// Rows for the work you've taken on; the stories add theirs to the end.
+function questTrackerRows() {
+  return activeQuests.filter((quest) => !quest.completed).map((quest) => {
+    const area = getAreaProfile(worldToChunk(quest.x), worldToChunk(quest.y)).name;
+    return `<span class="quest-pin">Q${quest.marker}</span><div>${quest.template.title}<small>${area}, ${directionToQuest(quest)}</small></div>`;
+  });
+}
+
 function updateQuestTracker() {
   questTrackerDirty = false;
   lastQuestTrackerTile = `${Math.floor(player.x / TILE)},${Math.floor(player.y / TILE)},${gameMode}`;
-  const visible = activeQuests.filter((quest) => !quest.completed);
-  if (visible.length < 1) {
-    syncListRows(ui.questTracker, [`<span class="quest-pin">-</span><div>No active quests<small>Ask a tavernkeeper for work.</small></div>`]);
-    return;
-  }
-  syncListRows(ui.questTracker, visible.map((quest) => {
-    const area = getAreaProfile(worldToChunk(quest.x), worldToChunk(quest.y)).name;
-    return `<span class="quest-pin">Q${quest.marker}</span><div>${quest.template.title}<small>${area}, ${directionToQuest(quest)}</small></div>`;
-  }));
+  const rows = questTrackerRows();
+  syncListRows(ui.questTracker, rows.length ? rows : [`<span class="quest-pin">-</span><div>No active quests<small>Ask a tavernkeeper for work.</small></div>`]);
 }
 
 function markQuestTrackerDirty() {
@@ -3462,8 +3609,11 @@ function markQuestTrackerDirty() {
 function updateQuestTrackerIfNeeded() {
   const tileKey = `${Math.floor(player.x / TILE)},${Math.floor(player.y / TILE)},${gameMode}`;
   const dungeonNearby = dungeonSite && gameMode === "world" && Math.hypot(dungeonSite.x - player.x, dungeonSite.y - player.y) < TILE * 6;
-  ui.timeOfDay.textContent = worldTimeLabel();
-  ui.localThreat.textContent = nearbyThreat ? nearbyThreat.kind : gameMode === "dungeon" ? "Delve" : dungeonNearby ? "Watching" : dangerLabel();
+  // Setting text to what it already says still makes the browser lay the page out again.
+  const hour = worldTimeLabel();
+  const threat = nearbyThreat ? nearbyThreat.kind : gameMode === "dungeon" ? "Delve" : dungeonNearby ? "Watching" : dangerLabel();
+  if (ui.timeOfDay.textContent !== hour) ui.timeOfDay.textContent = hour;
+  if (ui.localThreat.textContent !== threat) ui.localThreat.textContent = threat;
   if (questTrackerDirty || tileKey !== lastQuestTrackerTile) {
     updateQuestTracker();
     updateNearbyList();
@@ -3506,12 +3656,8 @@ function buyNpcItem(npc, item) {
   if (item.itemId) {
     const gained = addItemToInventory(item.itemId);
     ui.npcText.textContent = `${npc.name} hands over ${gained?.name.toLowerCase() || item.name.toLowerCase()}. ${item.text}`;
-  } else if (item.name.includes("Meal")) {
-    player.hp = clamp(player.hp + 2, 1, player.maxHp);
-    ui.npcText.textContent = `${npc.name} sets a hot plate in front of you. ${item.text}`;
-  } else if (item.name.includes("Room")) {
-    restoreOnLongRest();
-    ui.npcText.textContent = `${npc.name} clears a room upstairs. ${item.text}`;
+  } else if (item.serve) {
+    serveHero(npc, item);
   } else {
     ui.npcText.textContent = `${npc.name} wraps it up for you. ${item.text}`;
   }
@@ -3702,14 +3848,12 @@ function pickQuestTemplates() {
   const pool = questTemplates
     .filter((template) => !completedQuestIds.has(`${currentBoardKey}:${template.id}`))
     .filter((template) => !activeQuests.some((quest) => quest.boardKey === currentBoardKey && quest.template.id === template.id));
-  const random = mulberry32(hashString(`${worldSeed}:quest-board:${currentBoardKey}:${completedQuestIds.size}:${activeQuests.length}`));
-  const picks = [...pool];
-  availableQuests = [];
-  const count = Math.min(pool.length, 1 + Math.floor(random() * 4));
-  while (availableQuests.length < count && picks.length > 0) {
-    const index = Math.floor(random() * picks.length);
-    availableQuests.push(picks.splice(index, 1)[0]);
-  }
+  // What's pinned up at an inn stays pinned up until you take it. Finished work makes room for more.
+  const random = mulberry32(hashString(`${worldSeed}:quest-board:${currentBoardKey}`));
+  const count = 2 + Math.floor(random() * 3);
+  const order = questTemplates.map((template) => [random(), template]).sort((a, b) => a[0] - b[0]).map(([, template]) => template);
+  const taken = activeQuests.filter((quest) => quest.boardKey === currentBoardKey && !quest.completed).length;
+  availableQuests = order.filter((template) => pool.includes(template)).slice(0, Math.max(0, count - taken));
 }
 
 function renderQuestPanel() {
@@ -4382,6 +4526,18 @@ function recoverFromFault(error) {
   }
 }
 
+// Each part of the world moves on its own: if one can't this frame, the rest still do.
+function frameStep(run) {
+  try {
+    run();
+  } catch (error) {
+    const message = String(error?.message || error);
+    if (loopFaults.seen.has(message)) return;
+    loopFaults.seen.add(message);
+    console.error("Frame step error", error);
+  }
+}
+
 function gameFrame(now) {
   const delta = Math.min(0.05, Math.max(0, now - lastTime) / 1000);
   lastTime = now;
@@ -4389,27 +4545,27 @@ function gameFrame(now) {
   // The world holds still while you study the map, and needn't be redrawn behind it.
   if (worldMapOpen) return;
 
-  movePlayer(delta);
-  tickWorldClock(delta);
-  updateCameraMotion(delta);
+  frameStep(() => movePlayer(delta));
+  frameStep(() => tickWorldClock(delta));
+  frameStep(() => updateCameraMotion(delta));
   if (gameMode === "world") {
-    preloadChunks();
-    pumpChunkQueue(4);
-    checkArea();
+    frameStep(preloadChunks);
+    frameStep(() => pumpChunkQueue(4));
+    frameStep(checkArea);
   }
-  if (skillSitesDirty) refreshSkillSites();
-  updateAutosave(delta);
-  updateNearestNpc();
-  tickDiscoveries(delta);
-  tickWaypoint(delta);
-  if (typeof tickStories === "function") tickStories(delta);
-  updateQuestTrackerIfNeeded();
-  updateNpcSpeech(delta);
-  if (!combatState) updateWorldMovement(delta);
-  if (!combatState) updateStealth(delta, now);
-  if (typeof updateCompanions === "function") updateCompanions(delta);
-  updateMinigame(delta);
-  updateDiceOverlay(delta);
+  if (skillSitesDirty) frameStep(refreshSkillSites);
+  frameStep(() => updateAutosave(delta));
+  frameStep(() => updateNearestNpc());
+  frameStep(() => tickDiscoveries(delta));
+  frameStep(() => tickWaypoint(delta));
+  frameStep(() => tickStories(delta));
+  frameStep(() => updateQuestTrackerIfNeeded());
+  frameStep(() => updateNpcSpeech(delta));
+  if (!combatState) frameStep(() => updateWorldMovement(delta));
+  if (!combatState) frameStep(() => updateStealth(delta, now));
+  frameStep(() => updateCompanions(delta));
+  frameStep(() => updateMinigame(delta));
+  frameStep(() => updateDiceOverlay(delta));
   updateCombat(delta);
   render(now, delta * combatTimeScale());
 
@@ -4569,6 +4725,11 @@ canvas.addEventListener("wheel", (event) => {
 document.querySelectorAll("[data-collapse]").forEach((button) => {
   const panel = button.closest(".hud");
   if (window.innerWidth <= 760) panel.classList.add("collapsed");
+  // Pulled down to a narrow window, it folds away rather than cover the world.
+  window.matchMedia("(max-width: 760px)").addEventListener("change", (event) => {
+    panel.classList.toggle("collapsed", event.matches);
+    button.setAttribute("aria-expanded", String(!event.matches));
+  });
   button.setAttribute("aria-expanded", String(!panel.classList.contains("collapsed")));
   button.addEventListener("click", () => {
     const collapsed = panel.classList.toggle("collapsed");
@@ -4589,8 +4750,7 @@ canvas.addEventListener("pointerdown", (event) => {
     return;
   }
   const cam = camera();
-  const wx = event.clientX / cameraZoom + cam.x;
-  const wy = event.clientY / cameraZoom + cam.y;
+  const { x: wx, y: wy } = pointerSpot(event, cam);
   if (gameMode === "dungeon") {
     const chest = nearestDungeonChest();
     if (chest && Math.hypot(chest.x - wx, chest.y - wy) < 28) {
@@ -4696,26 +4856,20 @@ function bootGame() {
   initCharacter();
   if (save) worldMemory = { ...freshWorldMemory(), ...(save.memory || {}) };
   prepareTavernFor(worldModel.buildings.find((building) => building.kind === "Tavern"), { fresh: true });
-  if (save) applySave(save);
-  pickQuestTemplates();
-  refreshCurrentSettlement();
-  preloadChunks();
-  updateHud();
-  toggleInventoryPanel(false);
-  updateQuestTracker();
-  checkArea();
+  if (save) loadSaveSafely(save);
+  for (const step of [pickQuestTemplates, refreshCurrentSettlement, preloadChunks, updateHud, () => toggleInventoryPanel(false), updateQuestTracker, checkArea]) frameStep(step);
   if (save?.arrivedInNewWorld) logEvent("World", `The land has changed: you are in ${CONTINENT_NAME} now, setting out from the Vale with all you carried.`);
   logEvent("Begin", save ? "You pick up the road where you left it." : "A road sign creaks above the green as Waymark Vale wakes around you.");
   snapCamera();
   lastTime = performance.now();
-  render(lastTime, 0);
+  frameStep(() => render(lastTime, 0));
   document.body.classList.remove("booting");
   // The timer covers tabs where the fade never runs, such as one opened in the background.
   const loader = document.getElementById("loader");
   loader?.addEventListener("animationend", () => loader.remove());
   setTimeout(() => loader?.remove(), 700);
   window.waymarkBootMs = performance.now();
-  warmWorldMap();
+  frameStep(warmWorldMap);
   requestAnimationFrame(gameLoop);
 }
 

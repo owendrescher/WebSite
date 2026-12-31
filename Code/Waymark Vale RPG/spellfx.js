@@ -17,6 +17,11 @@ const spellFxList = [];
 
 function addSpellFx(fx) {
   fx.start = performance.now();
+  if (turnNow()) {
+    if (fx.x !== undefined) fx.pin ||= pinFor(fx.x, fx.y);
+    if (fx.x0 !== undefined) Object.assign(fx, { pin0: pinFor(fx.x0, fx.y0), pin1: pinFor(fx.x1, fx.y1) });
+    if (fx.angle) fx.angle += (turnNow() * Math.PI) / 2;
+  }
   fx.life = (fx.life || 0.6) * (combatState ? combatPace() : 1);
   spellFxList.push(fx);
   return fx;
@@ -459,6 +464,12 @@ function strokePath(pts, color, width) {
   ctx.stroke();
 }
 
+function beamEnds(fx, cam) {
+  const a = { x: fx.x0, y: fx.y0, pin: fx.pin0 };
+  const b = { x: fx.x1, y: fx.y1, pin: fx.pin1 };
+  return [atX(a, cam), atY(a, cam), atX(b, cam), atY(b, cam)];
+}
+
 function drawOneSpellFx(fx, t, cam, now) {
   const fade = 1 - t;
   const ease = 1 - (1 - t) * (1 - t);
@@ -467,10 +478,7 @@ function drawOneSpellFx(fx, t, cam, now) {
   ctx.lineJoin = "round";
   switch (fx.kind) {
     case "beam": {
-      const x0 = fx.x0 - cam.x;
-      const y0 = fx.y0 - cam.y;
-      const x1 = fx.x1 - cam.x;
-      const y1 = fx.y1 - cam.y;
+      const [x0, y0, x1, y1] = beamEnds(fx, cam);
       const grow = Math.min(1, t * 5);
       const ex = x0 + (x1 - x0) * grow;
       const ey = y0 + (y1 - y0) * grow;
@@ -498,10 +506,7 @@ function drawOneSpellFx(fx, t, cam, now) {
     }
     case "lightning": {
       ctx.globalAlpha = fade * (0.6 + Math.random() * 0.4);
-      const x0 = fx.x0 - cam.x;
-      const y0 = fx.y0 - cam.y;
-      const x1 = fx.x1 - cam.x;
-      const y1 = fx.y1 - cam.y;
+      const [x0, y0, x1, y1] = beamEnds(fx, cam);
       const main = jagged(x0, y0, x1, y1, 14, now / 50);
       strokePath(main, colorWithAlpha(fx.color, 0.4), fx.width * 4);
       strokePath(main, fx.color, fx.width);
@@ -514,8 +519,8 @@ function drawOneSpellFx(fx, t, cam, now) {
       break;
     }
     case "circle": {
-      const x = fx.x - cam.x;
-      const y = fx.y - cam.y;
+      const x = atX(fx, cam);
+      const y = atY(fx, cam);
       const r = fx.radius * (0.4 + ease * 0.6);
       const alpha = Math.sin(Math.min(1, t * 1.2) * Math.PI);
       ctx.globalAlpha = alpha * 0.9;
@@ -540,8 +545,8 @@ function drawOneSpellFx(fx, t, cam, now) {
       break;
     }
     case "pillar": {
-      const x = fx.x - cam.x;
-      const y = fx.y - cam.y;
+      const x = atX(fx, cam);
+      const y = atY(fx, cam);
       const w = fx.width * (t < 0.15 ? t / 0.15 : fade);
       const grad = ctx.createLinearGradient(x, y - fx.height, x, y);
       grad.addColorStop(0, colorWithAlpha(fx.color, 0));
@@ -560,8 +565,8 @@ function drawOneSpellFx(fx, t, cam, now) {
       break;
     }
     case "explosion": {
-      const x = fx.x - cam.x;
-      const y = fx.y - cam.y;
+      const x = atX(fx, cam);
+      const y = atY(fx, cam);
       const r = fx.radius * (0.25 + ease * 0.85);
       ctx.globalAlpha = fade;
       const grad = ctx.createRadialGradient(x, y, 0, x, y, r);
@@ -581,8 +586,8 @@ function drawOneSpellFx(fx, t, cam, now) {
       break;
     }
     case "vines": {
-      const x = fx.x - cam.x;
-      const y = fx.y - cam.y;
+      const x = atX(fx, cam);
+      const y = atY(fx, cam);
       const grow = Math.min(1, t * 2.5);
       ctx.globalCompositeOperation = "source-over";
       ctx.globalAlpha = Math.min(1, fade * 2);
@@ -609,8 +614,8 @@ function drawOneSpellFx(fx, t, cam, now) {
       break;
     }
     case "bubble": {
-      const x = fx.x - cam.x;
-      const y = fx.y - cam.y;
+      const x = atX(fx, cam);
+      const y = atY(fx, cam);
       const s = t < 0.2 ? t / 0.2 : 1;
       ctx.globalAlpha = fade;
       ctx.fillStyle = colorWithAlpha(fx.color, 0.18);
@@ -627,8 +632,8 @@ function drawOneSpellFx(fx, t, cam, now) {
       break;
     }
     case "glyph": {
-      const x = fx.x - cam.x;
-      const y = fx.y - cam.y - ease * 18;
+      const x = atX(fx, cam);
+      const y = atY(fx, cam) - ease * 18;
       ctx.globalAlpha = Math.sin(t * Math.PI);
       ctx.font = `700 ${fx.size}px ${SERIF}`;
       ctx.textAlign = "center";
@@ -641,8 +646,8 @@ function drawOneSpellFx(fx, t, cam, now) {
       break;
     }
     case "chains": {
-      const x = fx.x - cam.x;
-      const y = fx.y - cam.y;
+      const x = atX(fx, cam);
+      const y = atY(fx, cam);
       ctx.globalAlpha = Math.sin(t * Math.PI);
       ctx.strokeStyle = fx.color;
       ctx.lineWidth = 2;
@@ -659,8 +664,8 @@ function drawOneSpellFx(fx, t, cam, now) {
       break;
     }
     case "swirl": {
-      const x = fx.x - cam.x;
-      const y = fx.y - cam.y;
+      const x = atX(fx, cam);
+      const y = atY(fx, cam);
       ctx.globalAlpha = Math.sin(t * Math.PI);
       for (let k = 0; k < 10; k += 1) {
         const a = (k / 10) * TAU + now / 160;
@@ -670,10 +675,10 @@ function drawOneSpellFx(fx, t, cam, now) {
       break;
     }
     case "meteor": {
-      const x1 = fx.x - cam.x;
-      const y1 = fx.y - cam.y;
-      const x0 = fx.from.x - cam.x + (fx.x - fx.from.x) * 0;
-      const y0 = fx.from.y - cam.y;
+      const x1 = atX(fx, cam);
+      const y1 = atY(fx, cam);
+      const x0 = atX(fx.from, cam) + (fx.x - fx.from.x) * 0;
+      const y0 = atY(fx.from, cam);
       const hx = x0 + (x1 - x0) * ease;
       const hy = y0 + (y1 - y0) * ease;
       ctx.globalAlpha = 1;
@@ -683,8 +688,8 @@ function drawOneSpellFx(fx, t, cam, now) {
       break;
     }
     case "cracks": {
-      const x = fx.x - cam.x;
-      const y = fx.y - cam.y;
+      const x = atX(fx, cam);
+      const y = atY(fx, cam);
       ctx.globalCompositeOperation = "source-over";
       ctx.globalAlpha = Math.min(1, fade * 2);
       for (const arm of fx.arms) {
@@ -700,8 +705,8 @@ function drawOneSpellFx(fx, t, cam, now) {
       break;
     }
     case "slash": {
-      const x = fx.x - cam.x;
-      const y = fx.y - cam.y;
+      const x = atX(fx, cam);
+      const y = atY(fx, cam);
       ctx.globalAlpha = fade;
       ctx.strokeStyle = fx.glow;
       ctx.lineWidth = 4 * fade + 1;
@@ -714,15 +719,15 @@ function drawOneSpellFx(fx, t, cam, now) {
       break;
     }
     case "hand": {
-      const x = fx.x - cam.x;
-      const y = fx.y - cam.y - (1 - ease) * 30;
+      const x = atX(fx, cam);
+      const y = atY(fx, cam) - (1 - ease) * 30;
       ctx.globalAlpha = Math.sin(t * Math.PI) * 0.9;
       drawSpectralHand(x, y, fx.size * 1.2, fx.color, fx.glow, now);
       break;
     }
     case "wave": {
-      const x = fx.x - cam.x;
-      const y = fx.y - cam.y;
+      const x = atX(fx, cam);
+      const y = atY(fx, cam);
       const r = fx.radius * ease;
       ctx.globalAlpha = fade;
       ctx.strokeStyle = fx.color;
@@ -737,8 +742,8 @@ function drawOneSpellFx(fx, t, cam, now) {
       break;
     }
     case "shards": {
-      const x = fx.x - cam.x;
-      const y = fx.y - cam.y;
+      const x = atX(fx, cam);
+      const y = atY(fx, cam);
       ctx.globalAlpha = fade;
       for (let k = 0; k < 7; k += 1) {
         const a = (k / 7) * TAU;
@@ -760,8 +765,7 @@ function drawOneSpellFx(fx, t, cam, now) {
     case "tiles": {
       const alpha = Math.sin(Math.min(1, t * 1.3) * Math.PI);
       for (const tile of fx.tiles) {
-        const x = tile.tx * TILE - cam.x;
-        const y = tile.ty * TILE - cam.y;
+        const [x, y] = tileRect(tile.tx, tile.ty, cam);
         let delay = 0;
         if (fx.origin) delay = Math.min(0.5, Math.hypot(tile.tx * TILE - fx.origin.x, tile.ty * TILE - fx.origin.y) / 900);
         const local = clamp((t - delay) / (1 - delay), 0, 1);
@@ -881,14 +885,13 @@ function drawSpellZones(cam, now) {
     const style = zone.style || zone.ctx?.fx?.zone || zone.ctx?.fx?.area || "arcane";
     const fx = { color: zone.color || "#c9b38a", glow: zone.glow || "#ffffff" };
     for (const tile of zoneTilesList(zone)) {
-      const x = tile.tx * TILE - cam.x;
-      const y = tile.ty * TILE - cam.y;
+      const [x, y] = tileRect(tile.tx, tile.ty, cam);
       const seed = ((tile.tx * 928371 + tile.ty * 1237) % 1000) / 1000;
       drawZoneTile(style, x, y, fx, now, seed, zone);
     }
     if (zone.anchor && style !== "darkness") {
-      const ax = zone.anchor.x - cam.x;
-      const ay = zone.anchor.y - cam.y + 10;
+      const ax = atX(zone.anchor, cam);
+      const ay = atY(zone.anchor, cam) + 10;
       ctx.globalAlpha = 0.5;
       ctx.strokeStyle = fx.color;
       ctx.lineWidth = 1.5;
@@ -1031,10 +1034,10 @@ function drawSummons(cam, now) {
   for (const fighter of combatState?.fighters || []) {
     if (!fighter.ally || !fighterAlive(fighter) || fighter.ent.companion) continue;
     const ent = fighter.ent;
-    const applied = beginActorFx(ent, ent.x - cam.x, ent.y - cam.y + 14);
+    const applied = beginActorFx(ent, atX(ent, cam), atY(ent, cam) + 14);
     const appear = ent.appear ? clamp((now - ent.appear) / 500, 0, 1) : 1;
     ctx.globalAlpha *= appear;
-    drawSummonFigure(ent, ent.x - cam.x, ent.y - cam.y + 12, 1, now);
+    drawSummonFigure(ent, atX(ent, cam), atY(ent, cam) + 12, 1, now);
     endActorFx(applied);
     ctx.globalAlpha = 1;
   }
@@ -1191,8 +1194,8 @@ function drawStatusMarks(cam, now) {
     const conc = fighter.hero && player.concentration;
     if (!list.length && !conc) continue;
     const ent = fighter.ent;
-    const x = ent.x - cam.x;
-    const y = ent.y - cam.y - 56;
+    const x = atX(ent, cam);
+    const y = atY(ent, cam) - 56;
     const shown = list.slice(0, 5);
     const w = 13;
     let start = x - ((shown.length + (conc ? 1 : 0)) * w) / 2 + w / 2;
@@ -1230,7 +1233,7 @@ function drawStatusMarks(cam, now) {
       ctx.lineWidth = 1.2;
       for (let k = 0; k < 3; k += 1) {
         ctx.beginPath();
-        ctx.ellipse(x, ent.y - cam.y - 8 - k * 9, 11, 3.5, 0, 0, TAU);
+        ctx.ellipse(x, atY(ent, cam) - 8 - k * 9, 11, 3.5, 0, 0, TAU);
         ctx.stroke();
       }
       ctx.restore();
@@ -1240,7 +1243,7 @@ function drawStatusMarks(cam, now) {
       ctx.globalCompositeOperation = "lighter";
       for (let k = 0; k < 3; k += 1) {
         const a = now / 250 + (k * TAU) / 3;
-        fillCircle(x + Math.cos(a) * 12, ent.y - cam.y - 44 + Math.sin(a) * 4, 1.8, hasCondition(ent, "stunned") ? "#f2d06b" : "#e0f06a");
+        fillCircle(x + Math.cos(a) * 12, atY(ent, cam) - 44 + Math.sin(a) * 4, 1.8, hasCondition(ent, "stunned") ? "#f2d06b" : "#e0f06a");
       }
       ctx.restore();
     }

@@ -226,14 +226,14 @@ const hwNotches = new Map();
       return;
     }
     // The face cut opens toward whoever is cutting, deeper with every blow.
-    const x = tree.x - cam.x + n.side * 3.5;
-    const y = n.y - cam.y;
+    const x = atX(tree, cam) + n.side * 3.5;
+    const y = atY(n, cam);
     const d = 0.8 + n.depth * 4.6;
     const h = 1.6 + n.depth * 2.4;
     fillPolygon("#e8cd98", x, y - h, x - n.side * d, y + 0.3, x, y + h * 0.55);
     strokeLine(x, y - h, x - n.side * d, y + 0.3, "#9c7a4a", 0.6);
     for (let i = 0; i < Math.floor(n.depth * 6); i += 1) {
-      fillCircle(tree.x - cam.x + n.side * (5 + ((i * 7) % 9)), tree.y - cam.y + 1 + (i % 3), 0.9, "#e0c08a");
+      fillCircle(atX(tree, cam) + n.side * (5 + ((i * 7) % 9)), atY(tree, cam) + 1 + (i % 3), 0.9, "#e0c08a");
     }
   };
 
@@ -364,8 +364,8 @@ function hwStump(x, b, old) {
     const rec = prop.tree;
     const stage = treeStage(rec);
     if (!stage) return;
-    const x = prop.x - cam.x;
-    const b = prop.y - cam.y + 14;
+    const x = atX(prop, cam);
+    const b = atY(prop, cam) + 14;
     if (stage === "logs" || stage === "stump") {
       groundShadow(x, b, 11);
       hwStump(x, b, false);

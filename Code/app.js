@@ -25,6 +25,8 @@ const PAGES = {
     { title: "Keyboard Practice", icon: "keyboard", url: "keyboard/", href: "tools/keyboard-practice/index.html", about: "Typing practice on keyboards from nine languages" },
     { title: "Article Reader", icon: "paper", url: "reader/", href: "tools/article-reader/index.html", about: "Read the foreign press, and click any word you don’t know" },
     { title: "Dual Lyrics", icon: "lyrics", url: "dual-lyrics/", href: "Dual Lyrics/app/index.html", about: "Song lyrics with a translation beside them" },
+    { title: "Caption Helper", icon: "captions", url: "caption-helper/", href: "tools/caption-helper/index.html", about: "Captions for TikToks and Reels, in the original language and English", local: "Pasting a link" },
+    { title: "Journal", icon: "diary", url: "journal/", href: "tools/journal/index.html", about: "Write in another language, with corrections, and help when you are stuck" },
   ],
   library: [
     { title: "Shakespeare", icon: "folio", url: "shakespeare/", href: "tools/shakespeare/index.html", about: "Every play and poem in full, to page through or search" },
@@ -46,6 +48,9 @@ const PAGES = {
     { title: "Time Simulator", icon: "clock", url: "time/", href: "tools/time-simulator/index.html", about: "The sky over any city, at any hour of the year" },
     { title: "Solar System", icon: "planet", url: "solar-system/", href: "tools/solar-system/index.html", about: "An interactive model of the planets" },
     { title: "Cost of Capital", icon: "waves", url: "cost-of-capital/", href: "tools/cost-of-capital/index.html", about: "See what the sea could reach, and what it would cost" },
+    { title: "Leader Test", icon: "ballot", url: "leader-test/", href: "tools/leader-test/index.html", about: "Who runs every country, their party and what they stand for" },
+    { title: "Accent Helper", icon: "mouth", url: "accents/", href: "tools/accents/index.html", about: "Pick a language and a country on the map, and learn that accent" },
+    { title: "Universe to Scale", icon: "galaxy", url: "universe/", href: "tools/universe/index.html", about: "Real galaxies, from ours out to the edge of what can be seen" },
   ],
   workshop: [
     { title: "Tasks", icon: "check", url: "tasks/", href: "Daily Task List/index.html", about: "Daily tasks, quests, goals and recaps", local: "Link previews" },
@@ -56,6 +61,8 @@ const PAGES = {
     { title: "Music Drills", icon: "ear", url: "music-drills/", href: "tools/music-drills/index.html", about: "Ear training, and reading music" },
     { title: "Sound Effects", icon: "wave", url: "sound-effects/", href: "tools/sound-effect-design/index.html", about: "Make or record a sound, then bend it" },
     { title: "Animation Helper", icon: "layers", url: "animation/", href: "tools/animation-helper/index.html", about: "Layered drawing, cutouts and image editing" },
+    { title: "Video Editor", icon: "film", url: "video-editor/", href: "tools/video-editor/index.html", about: "Cut, crop and caption video, with transitions, looks, stickers and a crop that follows the action", local: "Links from YouTube" },
+    { title: "Video Finder", icon: "lens", url: "video-finder/", href: "tools/video-finder/index.html", about: "Find exact clips and moments on YouTube, and save them", local: "Searching" },
   ],
 };
 // Not a tile: "owen" in the title opens it.
@@ -63,6 +70,13 @@ const PORTFOLIO = { title: "Portfolio", icon: "person", url: "portfolio/", href:
 
 // 24 x 24 line drawings.
 const ICONS = {
+  ballot: '<path d="M4 11h16v9H4zM7 11V3h10v8M10 5.500l4 4M14 5.500l-4 4M8 15h8"/>',
+  mouth: '<path d="M2.500 12c3-4 6-5.500 9.500-3.500 3.500-2 6.500-.5 9.500 3.500-3 5-6 6.500-9.500 6.500S5.500 17 2.500 12zM6 12c4 1.500 8 1.500 12 0"/>',
+  galaxy: '<circle cx="12" cy="12" r="2"/><path d="M14 11c2-4-3-6-6.500-3.500S4 16 8 18.500M10 13c-2 4 3 6 6.500 3.500S20 8 16 5.500"/>',
+  film: '<path d="M3 5h18v14H3zM7 5v14M17 5v14M3 9.500h4M3 14.500h4M17 9.500h4M17 14.500h4"/>',
+  lens: '<circle cx="10.500" cy="10.500" r="7"/><path d="M15.500 15.500L21 21M8.800 7.500v6l5-3z"/>',
+  captions: '<rect x="6" y="2.500" width="12" height="19" rx="2.500"/><path d="M9 14h6M10 17.500h4"/>',
+  diary: '<path d="M6 3h13v18H6zM6 3v18M3.500 7.500H6M3.500 12H6M3.500 16.500H6M10 8h5M10 12h5"/>',
   jukebox: '<path d="M5 21V10a7 7 0 0114 0v11zM8.500 10.500a3.500 3.500 0 017 0V13h-7zM8.500 16.500h7"/>',
   curtain: '<path d="M3 4h18M4.500 4v16M19.500 4v16M12 4c0 7-3 10-7.500 11M12 4c0 7 3 10 7.500 11M8 20h8"/>',
   chisel: '<path d="M14 3l7 7-3 3-7-7zM12.500 8.500L4 17l-1 4 4-1 8.500-8.500"/>',

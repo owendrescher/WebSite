@@ -132,18 +132,20 @@ function warmWorldMap() {
     const away = reach * CHUNK_SIZE;
     queueMapTiles(MAP_DETAIL[level], { left: spot.x - away, right: spot.x + away, top: spot.y - away, bottom: spot.y + away }, spot.x, spot.y);
   }
-  const work = () => {
+  // Only in the gaps between frames, so walking about just after loading stays smooth.
+  const idle = window.requestIdleCallback ? (run) => requestIdleCallback(run, { timeout: 400 }) : (run) => setTimeout(run, 40);
+  const work = (gap) => {
     if (worldSeed !== seed) return;
     if (!worldMapOpen) {
-      paintMapDetail(5);
+      paintMapDetail(gap?.timeRemaining && !gap.didTimeout ? clamp(gap.timeRemaining() - 2, 1, 8) : 2);
       if (!mapDetail.wanted.length && !mapDetail.job) {
         if (typeof warmCaravans === "function") warmCaravans();
         return;
       }
     }
-    setTimeout(work, 24);
+    idle(work);
   };
-  setTimeout(work, 200);
+  setTimeout(() => idle(work), 200);
 }
 
 function mapTileKey(level, i, j) {

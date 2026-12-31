@@ -67,12 +67,15 @@ function findWalk(goal, limit = WALK_LIMIT, from = player) {
 
 // Anything worth walking up to under the pointer, with what to do on arrival.
 function walkTargetAt(wx, wy) {
-  const near = (thing, reach = 30, lift = 10) => Math.hypot(thing.x - wx, thing.y - lift - wy) < reach;
+  const near = (thing, reach = 30, lift = 10) => {
+    const up = fromView(0, -lift);
+    return Math.hypot(thing.x + up.x - wx, thing.y + up.y - wy) < reach;
+  };
   const talk = (npc) => ({ x: npc.x, y: npc.y, npc, reach: TILE * 1.1, name: npc.role ? `${npc.name}, ${npc.role}` : npc.name, act: () => openNpc(npc) });
   if (gameMode === "tavern") {
-    const actor = [tavernkeeper, ...tavernPatrons].find((person) => near(person));
+    const actor = roomPeople().find((person) => near(person));
     if (actor) return { ...talk(actor), reach: TILE * 1.3 };
-    const exit = { x: 8.5 * TILE, y: 10.5 * TILE };
+    const exit = roomDoor();
     return near(exit, 26, 0) ? { ...exit, name: "The way out", act: () => isNearTavernExit() && leaveTavern() } : null;
   }
   const site = skillSites.find((entry) => entry.mode === gameMode && !entry.done && !(entry.hiddenDc && !entry.revealed) && near(entry, 34));
@@ -179,7 +182,7 @@ function takeWalkStep() {
         ctx.strokeStyle = "rgba(244,215,138,0.85)";
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.ellipse(spot.x - cam.x, spot.y - cam.y + 13, 13 + pulse, 6 + pulse * 0.5, 0, 0, TAU);
+        ctx.ellipse(atX(spot, cam), atY(spot, cam) + 13, 13 + pulse, 6 + pulse * 0.5, 0, 0, TAU);
         ctx.stroke();
         ctx.restore();
       }
@@ -269,10 +272,10 @@ function quickHeal() {
 
 const choiceHolders = {
   reaction: () => [...document.querySelectorAll("#reactionPrompt button")],
-  quest: () => [...document.querySelectorAll("#questList button")],
-  site: () => [...document.querySelectorAll("#encounterOptions button")],
+  quest: () => [...document.querySelectorAll("#questList button:not(.page-bar button)")],
+  site: () => [...document.querySelectorAll("#encounterOptions button:not(.page-bar button)")],
   // What you'd ask most often comes first, then the ways of approaching them.
-  npc: () => [...document.querySelectorAll("#npcAsks button"), ...document.querySelectorAll("#npcTones button")],
+  npc: () => [...document.querySelectorAll("#npcAsks button:not(.page-bar button)"), ...document.querySelectorAll("#npcTones button")],
 };
 
 function openChoices() {
@@ -390,8 +393,7 @@ function stepSteering() {
   steer.on = true;
   steer.at = now;
   const cam = camera();
-  const x = steer.x / cameraZoom + cam.x;
-  const y = steer.y / cameraZoom + cam.y;
+  const { x, y } = pointerSpot({ clientX: steer.x, clientY: steer.y }, cam);
   if (Math.hypot(x - player.x, y - player.y) < TILE * 0.8) walkPlan = null;
   else startWalk({ x: snapToTileCenter(x), y: snapToTileCenter(y) }, 0, 500);
 }
@@ -634,7 +636,8 @@ function compareWithEquipped(item) {
     if (now - at < 50) return;
     at = now;
     const cam = camera();
-    const name = thingAt(event.clientX / cameraZoom + cam.x, event.clientY / cameraZoom + cam.y);
+    const spot = pointerSpot(event, cam);
+    const name = thingAt(spot.x, spot.y);
     if (!name) return hide();
     canvas.style.cursor = "pointer";
     tip.textContent = name;
@@ -660,8 +663,9 @@ function compareWithEquipped(item) {
     ["1 to 9, 0", "Pick a choice when one is open"],
     ["1, 2, 3, 4", "Perceive, Investigate, Attack, Rest"],
     ["H", "Heal with what you're carrying"],
+    ["P", "Potions: click one to drink it"],
+    ["Wheel, Page Up, Page Down", "Turn the page in a long menu"],
     ["I, C, B, J, M", "Kit, sheet, spells, journal, map"],
-    ["X", "Swap between your two weapon sets"],
     ["6, 7, 8, 9", "Use what's on your belt"],
     ["G, + and \u2212", "Tile grid, zoom"],
     ["Esc", "Close what's open"],

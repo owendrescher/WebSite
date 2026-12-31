@@ -45,7 +45,13 @@ function clearWorldMemos() {
 }
 
 function capMemo(memo, limit = MEMO_LIMIT) {
-  if (memo.size > limit) memo.clear();
+  if (memo.size <= limit) return;
+  // The oldest third goes. Emptying it all would mean working out the land around you again at once.
+  let spare = Math.ceil(memo.size / 3);
+  for (const key of memo.keys()) {
+    if (spare-- <= 0) break;
+    memo.delete(key);
+  }
 }
 
 function worldRandom(...parts) {
@@ -293,9 +299,23 @@ function waterBandAt(x, y) {
 // ------------------------------------------------------------------ Settlement plans
 
 function settlementModel(settlement) {
-  let model = worldMemo.models.get(settlement.id);
-  if (model) return model;
-  model = settlement.vale ? buildVillageModel(worldSeed) : buildVillageModel(worldSeed, planSettlement(settlement));
+  return worldMemo.models.get(settlement.id) || runSteps(settlementSteps(settlement));
+}
+
+function runSteps(steps) {
+  for (;;) {
+    const { done, value } = steps.next();
+    if (done) return value;
+  }
+}
+
+// A town, worked out a building at a time, so that the ones ahead can be ready before you are.
+function* settlementSteps(settlement) {
+  const plan = settlement.vale ? undefined : yield* planSettlementSteps(settlement);
+  yield;
+  const known = worldMemo.models.get(settlement.id);
+  if (known) return known;
+  const model = settlement.vale ? buildVillageModel(worldSeed) : buildVillageModel(worldSeed, plan);
   model.settlement = settlement;
   model.rankLabel = RANK_LABELS[settlement.rank];
   capMemo(worldMemo.models, 60);
@@ -424,16 +444,21 @@ const SETTLEMENT_WEIGHTS = {
 // Then the same buildings are set out again on their own dice: lanes that wander, wider
 // and less even gaps, houses set back or left out of a row, plots left empty.
 function planSettlement(settlement) {
+  return runSteps(planSettlementSteps(settlement));
+}
+
+function* planSettlementSteps(settlement) {
   const grid = planSettlementGrid(settlement);
+  yield;
   try {
-    return { ...grid, ...relaySettlement(settlement, grid) };
+    return { ...grid, ...(yield* relaySettlement(settlement, grid)) };
   } catch (error) {
     console.warn("Town re-lay failed; keeping the grid.", error);
     return grid;
   }
 }
 
-function relaySettlement(settlement, grid) {
+function* relaySettlement(settlement, grid) {
   const rng = worldRandom("layout", settlement.id);
   const cx = Math.round(settlement.x / TILE);
   const cy = Math.round(settlement.y / TILE);
@@ -457,20 +482,23 @@ function relaySettlement(settlement, grid) {
     return { ...band, along, curve };
   });
   const lane = new Set();
+  // Squares as plain numbers: there are a great many to look up.
+  const square = (tx, ty) => ((tx - cx + 4096) << 13) | (ty - cy + 4096);
   const lineOf = new Map();
   for (const band of roadBands) {
     if (band.curve) {
-      for (const [tx, ty] of curveTiles(band.curve, band.width)) lane.add(tileKey(tx, ty));
+      for (const [tx, ty] of curveTiles(band.curve, band.width)) lane.add(square(tx, ty));
       lineOf.set(band, curvePoints(band.curve));
     } else {
       const half = Math.floor(band.width / 2);
       for (let a = band.start; a <= band.end; a += 1) {
         for (let k = -half; k < band.width - half; k += 1) {
-          lane.add(band.orientation === "horizontal" ? tileKey(a, band.along + k) : tileKey(band.along + k, a));
+          lane.add(band.orientation === "horizontal" ? square(a, band.along + k) : square(band.along + k, a));
         }
       }
     }
   }
+  yield;
   // Where a street's middle runs at a point along it (a straight band of width 3 sits at along + 0.5).
   const middle = (band, at) => {
     const pts = lineOf.get(band);
@@ -485,12 +513,12 @@ function relaySettlement(settlement, grid) {
   const taken = plaza ? [{ x: plaza.x - 1, y: plaza.y - 1, w: plaza.w + 2, h: plaza.h + 2 }] : [];
   const overlaps = (x, y, w, h, gap) => taken.some((r) => x < r.x + r.w + gap && x + w + gap > r.x && y < r.y + r.h + gap && y + h + gap > r.y);
   const onLane = (x, y, w, h) => {
-    for (let ty = y; ty < y + h; ty += 1) for (let tx = x; tx < x + w; tx += 1) if (lane.has(tileKey(tx, ty))) return true;
+    for (let ty = y; ty < y + h; ty += 1) for (let tx = x; tx < x + w; tx += 1) if (lane.has(square(tx, ty))) return true;
     return false;
   };
   const wetMemo = new Map();
   const wetAt = (tx, ty) => {
-    const key = tileKey(tx, ty);
+    const key = square(tx, ty);
     let wet = wetMemo.get(key);
     if (wet === undefined) {
       const band = waterBandAt(tx * TILE + TILE / 2, ty * TILE + TILE / 2);
@@ -584,8 +612,13 @@ function relaySettlement(settlement, grid) {
     }
     return null;
   };
-  grid.plans.forEach((plan, i) => { placed[i] = tryPlace(plan, i, true); });
-  grid.plans.forEach((plan, i) => { if (!placed[i]) placed[i] = tryPlace(plan, i, false); });
+  for (const relaxed of [true, false]) {
+    for (const [i, plan] of grid.plans.entries()) {
+      if (placed[i]) continue;
+      placed[i] = tryPlace(plan, i, relaxed);
+      yield;
+    }
+  }
   // Anything that still won't go anywhere keeps its old place (and its pen), so the
   // townsfolk drawn after it come out the same.
   const plans = placed.map((plan, i) => {
@@ -1492,10 +1525,74 @@ function clearSave() {
   }
 }
 
+// The last save that opened properly is kept beside the current one. If the current one
+// won't open, that one is used, and the broken one is set aside rather than written over.
+const GOOD_SAVE_KEY = `${SAVE_KEY}.good`;
+// Drops anything in a save that isn't what it should be, so one bad entry can't take the rest with it.
+function mendSave(data) {
+  const things = (list) => (Array.isArray(list) ? list.filter((entry) => entry && typeof entry === "object") : []);
+  const lookup = (value) => (value && typeof value === "object" && !Array.isArray(value) ? value : null);
+  const number = (value, fallback) => (Number.isFinite(value) ? value : fallback);
+  data.inventory = things(data.inventory).filter((item) => itemCatalog[item.id] || item.name);
+  for (const item of data.inventory) if (item.uid === undefined) item.uid = `mended-${Math.random().toString(36).slice(2)}`;
+  data.party = things(data.party).filter((comp) => comp.id && (comp.name || comp.kind));
+  data.quests = things(data.quests);
+  data.activeSpells = things(data.activeSpells);
+  if (!Array.isArray(data.questsDone)) data.questsDone = [];
+  for (const key of ["equipment", "gear", "memory", "magic", "res", "asiGains", "partyRefusals", "concentration"]) data[key] = lookup(data[key]);
+  data.level = number(Number(data.level), 1);
+  for (const key of ["xp", "gold", "exhaustion", "tempHp", "minutesElapsed", "pendingAsi", "reputation"]) data[key] = Math.max(key === "reputation" ? -Infinity : 0, number(data[key], 0));
+  data.hp = number(data.hp, 1);
+  if (!Number.isFinite(data.clock)) delete data.clock;
+  if (!Number.isFinite(data.zoom)) delete data.zoom;
+  data.x = number(data.x, player.x);
+  data.y = number(data.y, player.y);
+  return data;
+}
+
+function loadSaveSafely(data) {
+  const store = (key, value) => {
+    try {
+      localStorage.setItem(key, value);
+    } catch (error) {
+      // No room for a spare copy.
+    }
+  };
+  const raw = localStorage.getItem(SAVE_KEY);
+  try {
+    // With the pack or the level gone, the save before this one is the better one.
+    if (!Array.isArray(data.inventory) || !Number.isFinite(Number(data.level))) throw new Error("The heart of this save is missing");
+    applySave(mendSave(data));
+    if (!saveDisabled && raw) store(GOOD_SAVE_KEY, raw);
+    return;
+  } catch (error) {
+    console.error("This save wouldn't open", error);
+  }
+  if (raw) store(`${SAVE_KEY}.broken`, raw);
+  try {
+    const older = JSON.parse(localStorage.getItem(GOOD_SAVE_KEY) || "null");
+    if (older && older.seed === data.seed) {
+      // Nothing half-read may linger.
+      Object.assign(player, { inventory: [], party: [], activeSpells: [], concentration: null, gear: null });
+      applySave(mendSave(moveSaveToCurrentWorld(older)));
+      logEvent("Begin", "Your last save was damaged, so this is the one before it.");
+      return;
+    }
+  } catch (error) {
+    console.error("Nor would the one before it", error);
+  }
+  try {
+    applySave(mendSave(data));
+  } catch (error) {
+    console.error("What was left of the save didn't help either", error);
+  }
+  logEvent("Begin", "Part of your save couldn't be read. What could be is here.");
+}
+
 function applySave(data) {
-  player.level = data.level;
-  player.xp = data.xp;
-  player.gold = data.gold;
+  player.level = clamp(Math.round(data.level) || 1, 1, 20);
+  player.xp = data.xp || 0;
+  player.gold = data.gold || 0;
   player.reputation = data.reputation || 0;
   player.pendingAsi = data.pendingAsi || 0;
   player.asiGains = data.asiGains || {};

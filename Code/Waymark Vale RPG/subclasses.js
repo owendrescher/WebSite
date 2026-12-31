@@ -779,7 +779,7 @@ function critFrom(target) {
 
   const baseFalls = heroFalls;
   heroFalls = async function heroFallsUnless() {
-    if (combatState && !combatState.resolved) {
+    if (combatState && !combatState.resolved && !combatState.dying) {
       for (const way of allRiders("survive")) {
         if ((way.if && !way.if()) || featLeft(way.pool) < (way.cost || 1)) continue;
         featSpend(way.pool, way.cost || 1);

@@ -1,9 +1,9 @@
 "use strict";
 // Companions: townsfolk, animals and wary wanderers you talk into joining you.
-// Up to three follow you about, fight beside you in their own way, and are knocked
+// Up to five follow you about, fight beside you in their own way, and are knocked
 // out rather than killed when they fall. They grow with you.
 
-const PARTY_MAX = 3;
+const PARTY_MAX = 5;
 
 const ROLE_CLASS = {
   Smith: "fighter", Guard: "fighter", "Watch Captain": "fighter", Carpenter: "fighter", Cooper: "fighter", Miller: "fighter", Stablehand: "fighter",
@@ -197,14 +197,14 @@ function companionAskButtons(npc, ask) {
   }
   if (refusedRecently(npc.id)) return;
   const cls = COMPANION_CLASSES[joinClassId(npc)];
-  ask("Join Me", () => askNpcToJoin(npc, false), `Persuasion, DC ${dc} · would fight as a ${cls.name}`);
+  ask("Join Me", () => askNpcToJoin(npc, false), `Persuasion · would fight as a ${cls.name}`);
   // Sellswords just want paying.
   if (npc.adventurer && typeof ADV_MOTIVES !== "undefined" && ADV_MOTIVES[npc.adventurer.motive]?.hire) {
     const fee = hireFee(npc);
     ask(`Hire (${fee} gold)`, () => hireNpc(npc, fee), player.gold >= fee ? `No roll: they join for ${fee} gold` : `You need ${fee} gold`);
     return;
   }
-  if (player.gold >= 25) ask("Join Me (25 gold)", () => askNpcToJoin(npc, true), `Persuasion with advantage, DC ${paidJoinDc(npc)} · costs 25 gold if they agree${greedyFor(npc) ? " (they're greedy)" : ""}`);
+  if (player.gold >= 25) ask("Join Me (25 gold)", () => askNpcToJoin(npc, true), `Persuasion with advantage · costs 25 gold if they agree${greedyFor(npc) ? " (they're greedy)" : ""}`);
 }
 
 function greedyFor(npc) {
@@ -236,7 +236,7 @@ function askNpcToJoin(npc, paying) {
   if (!result.success) {
     noteRefusal(npc.id);
     say(npc, line(false));
-    logEvent("Companion", `${npc.name} turns you down (${result.total} vs DC ${dc}).`);
+    logEvent("Companion", `${npc.name} turns you down.`);
     renderConversation();
     return;
   }
@@ -271,7 +271,7 @@ async function promptAnimal(animal) {
   const canCoax = near() && !refused;
   const choice = await askReaction({
     title: `${name}`,
-    text: `${canCoax ? `Win it over with Animal Handling (DC ${dc}). Sharing some food (2 gold of your provisions) gives advantage.` : near() ? refused : `${feetToTarget(animal)} ft away. Get beside it to win it over${beastIsWild(animal) ? "; sneak (Shift), or it will bolt" : ""}.`} ${attackAnimalNote(animal)}`,
+    text: `${canCoax ? `Win it over with Animal Handling. Sharing some food (2 gold of your provisions) gives advantage.` : near() ? refused : `${feetToTarget(animal)} ft away. Get beside it to win it over${beastIsWild(animal) ? "; sneak (Shift), or it will bolt" : ""}.`} ${attackAnimalNote(animal)}`,
     options: [...(canCoax ? [{ value: "coax", label: "Coax it" }, ...(hasFoodToShare() ? [{ value: "food", label: "Offer food (2g)" }] : [])] : []), { value: "attack", label: feetToTarget(animal) > 10 ? `Shoot (${feetToTarget(animal)} ft)` : "Attack" }],
     free: true,
   });
@@ -290,7 +290,7 @@ async function promptAnimal(animal) {
     noteRefusal(animal.id);
     animal.speech = animal.type === "dog" ? "Grr..." : "...";
     animal.speechTimer = 2;
-    showPrompt(`The ${animal.type} shies away (${result.total} vs DC ${dc}).`);
+    showPrompt(`The ${animal.type} shies away.`);
     updateHud();
     return;
   }
@@ -312,7 +312,7 @@ async function promptWaryEncounter(h) {
   const beast = FOE_LOOKS[baseFoeKind(h.kind)]?.kind === "beast";
   const choice = await askReaction({
     title: h.kind,
-    text: `${h.intent || "It eyes you warily."} It won't start a fight. ${canAsk ? `${beast ? "Win it over" : "Talk it into joining you"} (${beast ? "Animal Handling" : "Persuasion"} DC ${dc}), or attack.` : partyFull() ? "Your party is full." : "It's already refused you once."}`,
+    text: `${h.intent || "It eyes you warily."} It won't start a fight. ${canAsk ? `${beast ? "Win it over" : "Talk it into joining you"} (${beast ? "Animal Handling" : "Persuasion"}), or attack.` : partyFull() ? "Your party is full." : "It's already refused you once."}`,
     options: [...(canAsk ? [{ value: "talk", label: beast ? "Win it over" : "Persuade to join" }] : []), { value: "attack", label: "Attack" }],
     free: true,
   });
@@ -330,7 +330,7 @@ async function promptWaryEncounter(h) {
       logEvent("Companion", `${h.kind} takes it badly and attacks!`);
       h.alerted = true;
       startCombat(h, { alerted: true });
-    } else showPrompt(`${h.kind} isn't convinced (${result.total} vs DC ${dc}).`);
+    } else showPrompt(`${h.kind} isn't convinced.`);
     return;
   }
   const comp = {
@@ -388,8 +388,8 @@ function companionDrawables() {
 }
 
 function drawCompanion(comp, cam, now, detail) {
-  const x = comp.x - cam.x;
-  const footY = comp.y - cam.y + 14;
+  const x = atX(comp, cam);
+  const footY = atY(comp, cam) + 14;
   const applied = beginActorFx(comp, x, footY);
   // A soft green ring marks a friend.
   ctx.strokeStyle = comp.hp > 0 ? "rgba(140,220,140,0.55)" : "rgba(200,200,200,0.4)";
@@ -422,16 +422,17 @@ function drawCompanionBody(comp, x, footY, now, detail, still) {
   if (comp.ctype === "person") {
     groundShadow(x, footY, 11);
     const hop = comp.moving ? Math.abs(Math.sin((comp.moveProgress || 0) * TAU)) * 2 : 0;
-    drawPerson(x, footY - hop, comp.facing || "down", stride, companionPersonLook(comp), { now, detail, still, phase: (comp.x || 0) * 0.01, pose: comp.moving || combatState ? null : lifeOf(comp).pose });
+    const crouch = still ? 0 : crouchOf(comp, partyIsSneaking(comp));
+    drawPerson(x, footY - hop * (crouch ? 0.2 : 1), comp.facing || "down", stride, companionPersonLook(comp), { block: comp.cfx?.block, parry: comp.cfx?.parry, now, detail, still, crouch, phase: (comp.x || 0) * 0.01, pose: crouch || comp.moving || combatState ? null : lifeOf(comp).pose });
     drawCompanionSpeech(comp, x, footY - 66);
   } else if (comp.ctype === "animal") {
     // The same animal each frame, so it lies down and gets up gradually.
     const life = lifeOf(comp);
     const view = Object.assign((life.view ||= {}), { type: comp.animalType, x: comp.x, y: comp.y, bob: comp.bob, facing: comp.facing, moveProgress: comp.moveProgress, gait: life.gait, state: combatState ? "idle" : life.state, stateAge: life.stateAge, moving: still ? false : comp.moving });
     drawCompanionSpeech(comp, x, footY - 46);
-    drawAnimal(view, { x: comp.x - x, y: comp.y - (footY - 14) }, detail);
+    slinkLow(x, footY, still ? 0 : crouchOf(comp, partyIsSneaking(comp)), () => drawAnimal(view, { x: comp.x - x, y: comp.y - (footY - 14) }, detail));
   } else {
-    drawHostile({ ...comp, kind: comp.foeKind, inCombat: false }, { x: comp.x - x, y: comp.y - (footY - 14) }, now, detail);
+    slinkLow(x, footY, still ? 0 : crouchOf(comp, partyIsSneaking(comp)), () => drawHostile({ ...comp, kind: comp.foeKind, inCombat: false }, { x: comp.x - x, y: comp.y - (footY - 14) }, now, detail));
     drawCompanionSpeech(comp, x, footY - 66);
   }
 }

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script src="../../shared/ot-load.js?v=6"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="../../shared/icons/video-finder.svg?v=7a7957">
+    <title>Video Finder</title>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400..700&family=Sofia+Sans+Extra+Condensed:wght@600..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=2">
+</head>
+<body>
+<header id="top">
+  <h1>Video Finder</h1>
+  <form id="ask"><input id="q" type="search" placeholder="ten seconds johnny manziel 2011 highlights" aria-label="Describe the video you want" autocomplete="off"><button class="go">Find</button></form>
+  <p id="read"></p>
+</header>
+<main>
+  <form id="filters" aria-label="Filters">
+    <label>Clip length <span class="pair"><input id="clip" type="number" min="2" max="600" placeholder="any"> seconds</span></label>
+    <label>Video runs <span class="pair"><input id="min" type="text" placeholder="0:00"> to <input id="max" type="text" placeholder="any"></span></label>
+    <label>Year <span class="pair"><input id="from" type="number" min="1890" max="2100" placeholder="any"> to <input id="to" type="number" min="1890" max="2100" placeholder="any"></span></label>
+    <label>The year must be <select id="yearin"><option value="either">In the title or upload date</option><option value="said">In the title or description</option><option value="sent">The upload date</option></select></label>
+    <label>Must say <input id="must" type="text" placeholder="words, with commas"></label>
+    <label>Must not say <input id="not" type="text" placeholder="reaction, podcast"></label>
+    <label>Channel <input id="channel" type="text" placeholder="any"></label>
+    <label>At least <span class="pair"><input id="views" type="number" min="0" step="1000" placeholder="0"> views</span></label>
+    <label>Order <select id="sort"><option value="">Best match</option><option value="3">Most viewed</option><option value="2">Newest</option></select></label>
+    <fieldset><legend>Only</legend>
+      <label><input type="checkbox" id="hd"> HD</label><label><input type="checkbox" id="fourk"> 4K</label><label><input type="checkbox" id="captions"> With captions</label><label><input type="checkbox" id="cc"> Free to reuse (CC)</label><label><input type="checkbox" id="noshorts"> No Shorts</label>
+    </fieldset>
+    <button class="go">Search with these</button><button type="button" id="clear">Clear filters</button>
+  </form>
+  <section id="out" aria-live="polite"></section>
+</main>
+<footer id="tray" hidden><b id="count"></b><div id="kept"></div><button type="button" id="saveall">Save all</button><button type="button" id="edit" class="go">Open in Video Editor</button><button type="button" id="copy">Copy links</button><button type="button" id="empty">Clear</button></footer>
+<dialog id="player" aria-label="Player"><div id="frame"></div><div id="bar"></div></dialog>
+<dialog id="saver" aria-label="Save from YouTube"></dialog>
+<section id="jobs" hidden aria-label="Saving" aria-live="polite"></section>
+<script src="../../tools/media-helper/client.js?v=1"></script>
+<script src="app.js?v=2"></script>
+<script src="../../shared/ot-corner.js?v=9" defer></script>
+</body>
+</html>

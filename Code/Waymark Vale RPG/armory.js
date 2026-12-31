@@ -736,13 +736,27 @@ unequipSlot = function stowGear(slot) {
   if (combatState) updateCombatPanel();
 };
 
-// Two weapon sets, swapped with one key.
+// Two weapon sets. The other one is only there once you've put a weapon in it.
 const SET_SLOTS = ["weapon", "shield", "ranged"];
+
+function otherSetReady() {
+  const other = gearOf().sets[gearOf().set ? 0 : 1];
+  return !!other && ["weapon", "ranged"].some((slot) => inventoryItemByUid(other[slot]));
+}
 
 function swapWeaponSet() {
   const gear = gearOf();
   const next = gear.set ? 0 : 1;
-  const wanted = gear.sets[next] || { weapon: null, shield: null, ranged: player.equipment.ranged };
+  // An empty set starts as a copy of what you're holding: changing sets never leaves you bare-handed.
+  if (!otherSetReady()) {
+    if (combatState) return kitSay("You've nothing else readied.");
+    gear.sets[gear.set] = Object.fromEntries(SET_SLOTS.map((slot) => [slot, player.equipment[slot]]));
+    gear.sets[next] = { ...gear.sets[gear.set] };
+    gear.set = next;
+    updateHud();
+    return kitSay(`Weapon set ${next + 1} starts as a copy of set ${next ? 1 : 2}. Equip what you'd rather have in it.`);
+  }
+  const wanted = gear.sets[next];
   const shieldMoves = [getEquippedItem("shield"), inventoryItemByUid(wanted.shield)].some((item) => item?.type === "shield") && wanted.shield !== player.equipment.shield;
   if (combatState) combatState.donningShield = shieldMoves;
   const refused = kitGate(shieldMoves ? "shield" : "weapon");
@@ -750,10 +764,12 @@ function swapWeaponSet() {
   gear.sets[gear.set] = Object.fromEntries(SET_SLOTS.map((slot) => [slot, player.equipment[slot]]));
   gear.set = next;
   for (const slot of SET_SLOTS) player.equipment[slot] = inventoryItemByUid(wanted[slot]) ? wanted[slot] : null;
+  const twoHanded = getEquippedItem("weapon")?.twoHanded;
+  if (twoHanded && getEquippedItem("shield")?.type === "shield") player.equipment.shield = null;
   syncPlayerDerived();
   updateHud();
   const names = SET_SLOTS.map((slot) => getEquippedItem(slot)?.name).filter(Boolean);
-  kitSay(`Weapon set ${next + 1}: ${names.join(", ") || "bare hands. Equip what you want in it."}`);
+  kitSay(`Weapon set ${next + 1}: ${names.join(", ") || "nothing"}`);
   if (combatState) updateCombatPanel();
   else fxFloat(`Set ${next + 1}`, "#f4d78a", player.x, player.y - 60, 14);
   return undefined;
@@ -782,6 +798,8 @@ function swapWeaponSet() {
       autoBelt();
       syncPlayerDerived();
     }
+    // Left bare-handed by an empty second set: take your weapons up again.
+    if (!player.equipment.weapon && !player.equipment.ranged && otherSetReady()) swapWeaponSet();
     player.hp = clamp(data.hp, 1, player.maxHp);
   };
 }
@@ -885,10 +903,7 @@ window.addEventListener("keydown", (event) => {
   if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(event.target?.tagName || "")) return;
   const key = event.key.toLowerCase();
   if (characterUiOpen || worldMapOpen || lootState || minigame || activeNpc || activeSite || stories.open) return;
-  if (key === "x") {
-    event.preventDefault();
-    swapWeaponSet();
-  } else if (/^[6-9]$/.test(key) && !combatState && !inventoryVisible) {
+  if (/^[6-9]$/.test(key) && !combatState && !inventoryVisible) {
     event.preventDefault();
     useBeltSlot(Number(key) - 6);
   }
@@ -1050,9 +1065,10 @@ function typedWeaponDamage(target, spec, roll, weapon, shot) {
     add(group.type || (/Smite/.test(group.label) ? "radiant" : main), sum);
   }
   add(main, spec.flat.reduce((sum, part) => sum + part.value, 0));
+  if (main !== "bludgeoning" && player.gear?.honed > worldMinutes()) add(main, 1);
   const c = combatState;
   const before = c.magicWeapon;
-  if (isMagicWeapon(weapon) || shot?.magic || shot?.silvered) c.magicWeapon = true;
+  if (isMagicWeapon(weapon) || weapon?.silvered || shot?.magic || shot?.silvered) c.magicWeapon = true;
   let total = 0;
   const notes = [];
   for (const [type, amount] of Object.entries(parts)) {
@@ -1140,7 +1156,7 @@ function zapText(item) {
   const bits = [`${zap.range} ft`];
   if (zap.dice) bits.push(`${zap.shots > 1 ? `${zap.shots} × ` : ""}${zap.dice[0]}d${zap.dice[1]}${zap.dice[2] ? `+${zap.dice[2]}` : ""} ${zap.type}`);
   if (zap.radius) bits.push(`${zap.radius * GRID_FEET} ft around the target`);
-  if (zap.save) bits.push(`${zap.save.toUpperCase()} save DC ${zap.dc}${zap.dice ? " for half" : ""}`);
+  if (zap.save) bits.push(`${zap.save.toUpperCase()} save${zap.dice ? " for half" : ""}`);
   if (zap.status) bits.push(CONDITIONS[zap.status].name.toLowerCase());
   if (zap.types) bits.push(`only ${zap.types.join(" and ")}`);
   return bits.join(", ");
@@ -1168,7 +1184,7 @@ function gearActions() {
   for (const item of player.inventory) {
     if (item.type !== "consumable" || !item.zap || seen.has(item.id)) continue;
     seen.add(item.id);
-    list.push({ id: `use:${item.id}`, icon: item.scroll ? "≣" : "✹", label: item.name, cost: "action", count: countInventoryItems(item.id), detail: `${item.scroll ? "Read" : "Throw"}: ${zapText(item)}.${item.scroll && !spellAbility() ? ` You're no caster: Arcana DC ${10 + item.scroll} or it's wasted.` : ""}`, blocked: noAction, run: () => setCombatMode({ kind: "flask", id: item.id, item }) });
+    list.push({ id: `use:${item.id}`, icon: item.scroll ? "≣" : "✹", label: item.name, cost: "action", count: countInventoryItems(item.id), detail: `${item.scroll ? "Read" : "Throw"}: ${zapText(item)}.${item.scroll && !spellAbility() ? ` You're no caster: an Arcana check or it's wasted.` : ""}`, blocked: noAction, run: () => setCombatMode({ kind: "flask", id: item.id, item }) });
   }
   for (const id of gearOf().belt.slice(0, beltSize())) {
     const item = id && player.inventory.find((held) => held.id === id && held.buff);
@@ -1193,7 +1209,7 @@ function gearActions() {
       });
     }
   }
-  list.push({ id: "swapset", icon: "⇄", label: `Weapon Set ${gearOf().set ? 1 : 2}`, cost: "free", detail: "Swap to your other weapon set (X). Free once a turn; a shield takes your action.", blocked: "", run: swapWeaponSet });
+  if (otherSetReady()) list.push({ id: "swapset", icon: "⇄", label: `Weapon Set ${gearOf().set ? 1 : 2}`, cost: "free", detail: "Swap to your other weapon set. Free once a turn; a shield takes your action.", blocked: "", run: swapWeaponSet });
   return list;
 }
 
@@ -1262,6 +1278,7 @@ function heroZap(foe, item) {
     let rolled = 0;
     if (zap.dice) {
       const roll = await rollDamageTray({ title: `${item.name} (${zap.type})`, groups: [{ count: zap.dice[0] * shots, sides: zap.dice[1], label: item.name, color: shade(color, -0.4) }], flat: zap.dice[2] ? [{ value: zap.dice[2] * shots, label: "Magic" }] : [], min: 1 });
+      if (!fightLive(fight)) return;
       rolled = roll.total;
     }
     const told = [];
@@ -1295,11 +1312,12 @@ function gearTraits(item) {
   if (item.damage) {
     const worn = item.versatile ? ` (${item.versatile[0]}d${item.versatile[1]} in two hands)` : "";
     out.push(`${item.damage[0]}d${item.damage[1]}${item.damage[2] ? signed(item.damage[2]) : ""} ${item.dmg || ""}${worn}`);
+    if (item.silvered) out.push("Silvered: bites things that shrug off plain steel");
     if (item.bonus) out.push(`${signed(item.bonus)} to hit and damage`);
     if (item.elem) out.push(`+${item.elem.dice[0]}d${item.elem.dice[1]} ${item.elem.type}${item.elem.only ? " when thrown" : ""}`);
     if (item.vs) out.push(`+${item.vs.dice[0]}d${item.vs.dice[1]} ${item.vs.type} against ${item.vs.types.join(" and ")}`);
     if (item.onHit?.heal) out.push(`Each hit heals you ${item.onHit.heal[0]}d${item.onHit.heal[1]}`);
-    if (item.onHit?.status) out.push(`On a hit: ${item.onHit.save.toUpperCase()} save DC ${item.onHit.dc} or ${CONDITIONS[item.onHit.status].name.toLowerCase()}`);
+    if (item.onHit?.status) out.push(`On a hit: ${item.onHit.save.toUpperCase()} save or ${CONDITIONS[item.onHit.status].name.toLowerCase()}`);
     const props = [];
     for (const [key, label] of [["light", "Light"], ["finesse", "Finesse"], ["thrown", "Thrown"], ["heavy", "Heavy"], ["twoHanded", "Two-handed"], ["reach", "Reach 10 ft"], ["loading", "Loading"]]) if (item[key]) props.push(label);
     const range = item.thrown || item.style === "ranged" ? weaponRange(item) : null;
@@ -1336,7 +1354,7 @@ function gearTraits(item) {
   if (item.zap) out.push(zapText(item));
   if (item.boost) out.push(item.boost.text);
   if (item.maxCharges) out.push(`${item.charges} of ${item.maxCharges} charges${item.spent ? ", and no more after" : ", back at dawn"}`);
-  if (item.scroll) out.push(`Casters read it freely; others need Arcana DC ${10 + item.scroll}`);
+  if (item.scroll) out.push(`Casters read it freely; others need an Arcana check`);
   if (item.heal) out.push(`Heals ${item.heal[0]}d${item.heal[1]}${item.heal[2] ? `+${item.heal[2]}` : ""}`);
   if (item.buff) out.push(item.buff.text);
   if (item.ammoFor) {
@@ -1409,8 +1427,8 @@ const SHOP_GEAR = {
   Smith: { stock: ["longsword", "shortsword", "chain_shirt", "chain_mail", "plate_armor", ...plain("weapon", "shield"), "scale_mail", "breastplate", "half_plate", "splint_armor", "iron_helm"], count: 7, always: ["steel_shield"], magic: 0.35, kind: ["weapon", "armor", "shield"] },
   Fletcher: { stock: ["light_crossbow", "heavy_crossbow", "hand_crossbow", "javelin", "dart", "silvered_arrows", "fire_arrows", "thunder_bolts"], count: 4, always: ["arrows", "bolts"], magic: 0 },
   Tanner: { stock: ["studded_leather", "padded_armor", "hide_armor", "travel_boots", "winter_mantle", "whip", "bandolier"], count: 4, always: ["backpack"], magic: 0 },
-  Merchant: { stock: ["winter_mantle", "travel_boots", "bandolier", "acid_vial", "potion_heroism", "giant_strength", "scroll_fireball", "holy_water", "spear"], count: 4, always: ["backpack", "arrows", "bolts"], magic: 1, kind: ["wondrous", "pack"] },
-  Peddler: { stock: ["club", "sickle", "dart", "arrows", "bolts", "frost_flask", "acid_vial"], count: 3, always: [], magic: 0.5, kind: ["wondrous"] },
+  Merchant: { stock: ["winter_mantle", "travel_boots", "bandolier", "acid_vial", "potion_heroism", "giant_strength", "scroll_fireball", "holy_water"], count: 4, always: ["backpack", "bedroll", "waterskin", "rations"], magic: 1, kind: ["wondrous", "pack"] },
+  Peddler: { stock: ["frost_flask", "acid_vial", "tallow_candles", "travel_boots", "honey_jar", "glass_vial", "linen"], count: 4, always: ["waterskin"], magic: 0.5, kind: ["wondrous"] },
   Herbalist: { stock: ["superior_healing", "giant_strength", "potion_speed", "potion_heroism", "acid_vial", "frost_flask"], count: 3, always: [], magic: 0 },
   Priest: { stock: ["mace_disruption", "periapt_closure"], count: 0, always: ["holy_water"], magic: 0.25, kind: ["wondrous"] },
 };

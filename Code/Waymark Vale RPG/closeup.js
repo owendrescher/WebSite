@@ -37,8 +37,9 @@ function closeupWants(attF, tgtF) {
 function closeupFrame() {
   const a = shot.att.ent;
   const b = shot.tgt.ent;
-  const dx = Math.abs(a.x - b.x);
-  const dy = Math.abs(a.y - b.y);
+  const apart = toView(a.x - b.x, a.y - b.y);
+  const dx = Math.abs(apart.x);
+  const dy = Math.abs(apart.y);
   // A long shot follows the arrow: first the archer, then whoever it's meant for.
   const far = Math.max(dx, dy) > TILE * 4.2;
   const w = window.innerWidth;
@@ -47,8 +48,9 @@ function closeupFrame() {
   const now = shot.normal?.zoom || cameraZoom;
   shot.goalZoom = clamp(fit, now * 1.15, Math.max(now * 1.15, Math.min(4, h / (TILE * 4.4))));
   const lead = !far ? 0.5 : shot.stage === "aim" ? 0.12 : 0.88;
-  shot.goal.x = a.x + (b.x - a.x) * lead;
-  shot.goal.y = a.y + (b.y - a.y) * lead - 24;
+  const up = fromView(0, -24);
+  shot.goal.x = a.x + (b.x - a.x) * lead + up.x;
+  shot.goal.y = a.y + (b.y - a.y) * lead + up.y;
 }
 
 function closeupBegin(attF, tgtF, ranged) {
@@ -168,7 +170,7 @@ function closeupLine() {
   const a = shot.att.ent;
   const b = shot.tgt.ent;
   const d = Math.hypot(b.x - a.x, b.y - a.y) || 1;
-  return { ux: (b.x - a.x) / d, uy: (b.y - a.y) / d, d, side: b.x === a.x ? (a.facing === "left" ? -1 : 1) : Math.sign(b.x - a.x) };
+  return { ux: (b.x - a.x) / d, uy: (b.y - a.y) / d, d, side: Math.sign(Math.round(toView(b.x - a.x, b.y - a.y).x)) || (spinFacing(a.facing, turnNow()) === "left" ? -1 : 1) };
 }
 
 {
@@ -254,8 +256,8 @@ async function closeupOutcome(attF, tgtF, info) {
     fxShake(info.crit ? 9 : 4);
     // The world stops for an instant as it connects.
     await combatWait(info.crit ? 0.16 : 0.08);
-  } else if (!info.ranged) {
-    fxPuffs(at.x - ux * 4, at.y - 12, "#d8d2c0", 5, 7, 14);
+  } else if (["prone", "unconscious", "paralyzed", "stunned"].every((id) => !hasCondition(at, id))) {
+    defend(at, attF.ent, defenceOf(at, { near: info.ac - info.total <= 4, ranged: info.ranged }));
   }
   // Back to where you stood, while the damage is counted.
   combatTween(0.3, (p) => {
@@ -294,9 +296,9 @@ function closeupVerdict(info) {
     box.innerHTML = "<strong></strong><span></span>";
     document.body.append(box);
   }
-  const shielded = shot.tgt?.hero && getEquippedItem("shield")?.type === "shield";
   const near = !info.hit && info.ac - info.total <= 4;
-  const word = info.crit && info.hit ? "Critical!" : info.hit ? "Hit" : near ? (shielded ? "Blocked" : "Glances off") : "Miss";
+  const way = shot.tgt && !info.hit ? defenceOf(shot.tgt.ent, { near, ranged: info.ranged }) : "";
+  const word = info.crit && info.hit ? "Critical!" : info.hit ? "Hit" : way === "block" ? "Blocked" : way === "parry" ? "Parried" : near ? "Glances off" : "Dodged";
   // Good news for you is gold; bad news is red.
   const mine = !!shot.att?.hero;
   box.className = `${info.hit === mine ? "good" : info.hit ? "bad" : "dull"}${info.crit && info.hit ? " crit" : ""}`;
@@ -329,6 +331,8 @@ function closeupVerdict(info) {
       if (shot.att?.hero && shot.swing > 0.02 && !shot.ranged) options = { ...options, attack: shot.swing };
       else if (shot.tgt?.hero && !shot.struck) options = { ...options, guard: true };
     }
+    const { cfx } = player;
+    if (!options.look && !options.still && (cfx?.block || cfx?.parry)) options = { ...options, guard: false, block: cfx.block, parry: cfx.parry };
     base(x, y, facing, stride, options);
   };
 }

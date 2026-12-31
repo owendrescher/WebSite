@@ -174,7 +174,7 @@ function renderCreator() {
   const scroller = document.getElementById("creatorBody");
   const keepScroll = scroller && creator.lastStep === step ? scroller.scrollTop : 0;
   creator.lastStep = step;
-  const body = { race: creatorRaceStep, class: creatorClassStep, abilities: creatorAbilityStep, background: creatorBackgroundStep, skills: creatorSkillStep, spells: creatorSpellStep, identity: creatorIdentityStep, review: creatorReviewStep }[step](draft);
+  const body = { race: creatorRaceStep, class: creatorClassStep, abilities: creatorAbilityStep, background: creatorBackgroundStep, skills: creatorSkillStep, spells: creatorSpellStep, gear: creatorGearStep, identity: creatorIdentityStep, review: creatorReviewStep }[step](draft);
   const stepIndex = CREATOR_STEPS.findIndex(([id]) => id === step);
   root.innerHTML = `
     <div class="creator">

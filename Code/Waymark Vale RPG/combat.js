@@ -92,6 +92,11 @@ function combatSound(kind) {
       lootTone(784, 0.4, 0.05, "triangle", 0.08);
       lootTone(1046, 0.5, 0.04, "triangle", 0.14);
       break;
+    case "block":
+      lootTone(1240, 0.16, 0.05, "square");
+      lootTone(1870, 0.3, 0.04, "triangle", 0.01);
+      lootTone(150, 0.1, 0.1, "sine");
+      break;
     case "miss":
       lootTone(900, 0.08, 0.02, "triangle");
       lootTone(600, 0.1, 0.015, "triangle", 0.05);
@@ -375,13 +380,63 @@ async function lungeAt(attacker, target, strength = 12) {
   });
 }
 
-function actorDodge(ent) {
+// How somebody gets out of the way of a blow that didn't land: behind a shield, off the
+// blade, under an arrow, or simply not there any more.
+function defenceOf(ent, { near = true, ranged = false } = {}) {
+  const hero = ent === player;
+  const shield = hero ? getEquippedItem("shield")?.type === "shield" : /shield|knight|guard|captain|sentry|veteran|hobgoblin/i.test(ent.kind || ent.role || "") || (ent.companion && ["fighter", "paladin", "cleric"].includes(ent.classId));
+  if (near && shield) return "block";
+  const armed = hero ? !!getEquippedItem("weapon") : foeStats(ent)?.type === "humanoid" || !!ent.classId;
+  if (near && armed && !ranged) return "parry";
+  return ranged ? "duck" : Math.random() < 0.5 ? "sway" : "sidestep";
+}
+
+function defend(ent, from, how) {
   const fx = actorFx(ent);
-  const side = Math.random() < 0.5 ? -1 : 1;
-  fxFloat("Miss", "#d8d2c0", ent.x, ent.y - 50, 16);
-  combatTween(0.32, (p) => {
-    fx.ox = Math.sin(p * Math.PI) * 9 * side;
+  if (fx.defending) return;
+  fx.defending = how;
+  const angle = from ? Math.atan2(ent.y - from.y, ent.x - from.x) : 0;
+  const away = { x: Math.cos(angle), y: Math.sin(angle) };
+  const wing = Math.random() < 0.5 ? -1 : 1;
+  const lean = Math.sign(Math.round(toView(away.x * 10, away.y * 10).x)) || wing;
+  if (from && !ent.moving) faceToward(ent, from.x, from.y);
+  if (how === "block" || how === "parry") {
+    const at = { x: ent.x - away.x * 13, y: ent.y - 18 - away.y * 8 };
+    fxBurst(at.x, at.y, how === "block" ? ["#fff4cf", "#ffd27a", "#c9d3dc"] : ["#ffffff", "#ffe9a8"], 14, 130);
+    combatSound("block");
+  } else fxPuffs(ent.x, ent.y + 10, "#cfc6ae", 4, 8, 12);
+  combatTween(how === "sidestep" ? 0.46 : 0.4, (p) => {
+    // Out quickly, held a moment, and back.
+    const q = p < 0.22 ? 1 - (1 - p / 0.22) ** 2 : p < 0.5 ? 1 : 1 - ((p - 0.5) / 0.5) ** 2 * (3 - 2 * ((p - 0.5) / 0.5));
+    fx.block = how === "block" ? q : 0;
+    fx.parry = how === "parry" ? q : 0;
+    if (how === "block" || how === "parry") {
+      const jolt = p > 0.1 && p < 0.34 ? Math.sin(((p - 0.1) / 0.24) * Math.PI) * 6 : 0;
+      fx.ox = away.x * (jolt + q * 2);
+      fx.oy = away.y * (jolt + q * 2);
+      fx.tilt = lean * q * 0.07;
+    } else if (how === "duck") {
+      fx.duck = q;
+      fx.tilt = lean * q * 0.1;
+    } else if (how === "sway") {
+      fx.ox = away.x * 9 * q;
+      fx.oy = away.y * 9 * q;
+      fx.tilt = lean * q * 0.3;
+    } else {
+      fx.ox = (-away.y * 17 * wing + away.x * 4) * q;
+      fx.oy = (away.x * 17 * wing + away.y * 4) * q;
+      fx.lift = Math.sin(Math.min(1, p * 2.2) * Math.PI) * 5;
+      fx.tilt = lean * q * 0.12;
+    }
+    if (p >= 1) Object.assign(fx, { defending: "", block: 0, parry: 0, duck: 0, lift: 0, ox: 0, oy: 0, tilt: hasCondition(ent, "prone") ? 0.5 : 0 });
   });
+}
+
+function actorDodge(ent) {
+  fxFloat("Miss", "#d8d2c0", ent.x, ent.y - 50, 16);
+  if (hasCondition(ent, "prone") || hasCondition(ent, "unconscious") || hasCondition(ent, "paralyzed") || hasCondition(ent, "stunned")) return;
+  const from = combatState?.active?.ent;
+  defend(ent, from && from !== ent ? from : null, defenceOf(ent, { near: Math.random() < 0.4, ranged: from && Math.hypot(from.x - ent.x, from.y - ent.y) > TILE * 2.2 }));
 }
 
 function actorFlinch(ent, fromX, fromY, strength = 7) {
@@ -465,6 +520,20 @@ function launchProjectile(from, to, options = {}) {
 }
 
 function projectilePoint(proj, p) {
+  if (!turnNow()) return projectileArc(proj, p);
+  // The arc rises up the screen, so it's worked out as seen and then put back in the world.
+  const seen = (x, y) => {
+    const at = { x, y, pin: pinFor(x, y) };
+    return { x: atX(at, { x: 0 }), y: atY(at, { y: 0 }) };
+  };
+  proj.seen ||= [seen(proj.x0, proj.y0), seen(proj.x1, proj.y1), turnNow()];
+  if (proj.seen[2] !== turnNow()) proj.seen = [seen(proj.x0, proj.y0), seen(proj.x1, proj.y1), turnNow()];
+  const [a, b] = proj.seen;
+  const at = projectileArc({ kind: proj.kind, curve: proj.curve, x0: a.x, y0: a.y, x1: b.x, y1: b.y }, p);
+  return fromView(at.x, at.y);
+}
+
+function projectileArc(proj, p) {
   const mx = (proj.x0 + proj.x1) / 2;
   const my = (proj.y0 + proj.y1) / 2;
   const len = Math.hypot(proj.x1 - proj.x0, proj.y1 - proj.y0) || 1;
@@ -512,9 +581,9 @@ async function foeFalls(foe) {
   const fx = actorFx(foe);
   const side = player.x < foe.x ? 1 : -1;
   await combatTween(0.6, (p) => {
-    fx.tilt = side * (Math.PI / 2.2) * Math.min(1, p * 1.4);
-    fx.alpha = 1 - Math.max(0, (p - 0.45) / 0.55);
+    fx.tilt = side * (Math.PI / 2.2) * Math.min(1, p * p * 1.6);
   });
+  layBody(foe, side);
   foe.falling = false;
   settleFallenFoes();
   updateCombatPanel();
@@ -553,15 +622,6 @@ const tray = {
   button: document.getElementById("trayRollButton"),
   auto: document.getElementById("trayAutoRoll"),
   job: null,
-};
-
-const DIE_SHAPES = {
-  4: '<polygon points="50,6 95,90 5,90"/>',
-  6: '<rect x="10" y="10" width="80" height="80" rx="12"/>',
-  8: '<polygon points="50,4 95,50 50,96 5,50"/><path class="edge" d="M5 50H95"/>',
-  10: '<polygon points="50,4 93,42 50,96 7,42"/><path class="edge" d="M7 42 50 60 93 42M50 60V96"/>',
-  12: '<polygon points="50,4 95,37 78,93 22,93 5,37"/><polygon class="edge" points="50,26 72,42 64,70 36,70 28,42"/>',
-  20: '<polygon points="50,3 91,26 91,74 50,97 9,74 9,26"/><polygon class="edge" points="50,24 74,64 26,64"/>',
 };
 
 function autoRollDamage() {
@@ -609,7 +669,10 @@ function rollDamageTray(spec) {
         die.style.setProperty("--die", group.color || "#8c2a24");
         die.style.setProperty("--i", String(job.dice.length));
         die.title = `${group.label}: d${group.sides}`;
-        die.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">${DIE_SHAPES[group.sides] || DIE_SHAPES[6]}</svg><b>?</b><small>d${group.sides}</small>`;
+        die.innerHTML = `${dieSvg(group.sides)}<b>?</b><small>d${group.sides}</small>`;
+        const [nx, ny] = dieModelFor(group.sides).at;
+        die.style.setProperty("--nx", `${nx}%`);
+        die.style.setProperty("--ny", `${ny}%`);
         tray.dice.append(die);
         job.dice.push({ el: die, group, sides: group.sides, value: 0 });
       }
@@ -776,7 +839,7 @@ function beginCombat(target, options) {
   player.y = snapToTileCenter(player.y);
   const leadName = foes.length > 1 ? `${threat.kind} and ${foes.length - 1} more` : threat.kind;
   const tier = gameMode === "dungeon" ? dungeonState?.tier || 0 : gameMode === "world" ? dangerTierAt(threat.x ?? player.x, threat.y ?? player.y) : 0;
-  const place = gameMode === "dungeon" ? dungeonState?.name || "the dungeon" : gameMode === "tavern" ? "the common room" : getAreaProfile(worldToChunk(threat.x), worldToChunk(threat.y)).name;
+  const place = gameMode === "dungeon" ? dungeonState?.name || "the dungeon" : room ? room.label : gameMode === "tavern" ? "the common room" : getAreaProfile(worldToChunk(threat.x), worldToChunk(threat.y)).name;
   for (const foe of foes) {
     foe.inCombat = true;
     foe.wander = false;
@@ -789,7 +852,7 @@ function beginCombat(target, options) {
   }
   const heroF = { ent: player, hero: true, name: player.name, speed: player.speed, initBonus: abilityMod("dex"), reaction: true };
   const fighters = [heroF, ...foes.map((foe) => ({ ent: foe, hero: false, name: foe.kind, speed: foeSpeed(foe), initBonus: foeInitiativeBonus(foe), reaction: true, surprised: !!options.surprise }))];
-  if (typeof companionFighters === "function" && gameMode !== "tavern") fighters.push(...companionFighters());
+  if (typeof companionFighters === "function" && (gameMode !== "tavern" || room)) fighters.push(...companionFighters());
   combatState = {
     title: `${leadName} · ${place}`,
     hunt: foes.every((foe) => foe.animalRef),
@@ -879,21 +942,28 @@ async function runCombat(fight) {
       if (fight.turnIndex === 0) fight.round += 1;
       const fighter = fight.order[fight.turnIndex];
       if (!fighterAlive(fighter)) {
+        if (fighter.hero && fight.dying && !(fight.dying.stable && !standingFriends(fight).length)) {
+          skipped = 0;
+          if (!fight.dying.stable) await deathSaveTurn(fight);
+          else await combatWait(0.1);
+          if (!fightLive(fight)) break;
+          continue;
+        }
         // A whole round with nobody standing would never yield: settle it instead.
         skipped += 1;
         if (skipped <= fight.order.length) continue;
-        if (player.hp <= 0) await heroFalls();
+        if (player.hp <= 0) await heroDefeated(fight, "robbed");
         else await resolveCombatWin();
         break;
       }
       skipped = 0;
       fight.active = fighter;
       updateCombatPanel();
-      if (fighter.hero) await heroTurn(fight);
-      else if (fighter.ally) await allyTurn(fight, fighter);
-      else await foeTurn(fight, fighter);
+      await takeTurnSafely(fight, fighter);
       if (!fightLive(fight)) break;
-      if (player.hp <= 0) await heroFalls();
+      if (player.hp <= 0 && !fight.dying) await heroFalls();
+      if (!fightLive(fight)) break;
+      if (fight.dying?.stable && !standingFriends(fight).length && aliveFoes().length) await heroDefeated(fight, "robbed");
       else if (!aliveFoes().length) await resolveCombatWin();
     }
   } catch (error) {
@@ -939,7 +1009,7 @@ function introSubtitle(fight) {
 }
 
 function rollInitiative(fight) {
-  const heroRoll = rollD20("dex", null, "Initiative", { dis: fight.options.alerted ? "caught off guard" : undefined });
+  const heroRoll = rollD20("dex", null, "Initiative", { dis: fight.options.alerted ? "caught off guard" : player.gear?.needs?.rest < 20 ? "tired" : undefined });
   for (const fighter of fight.fighters) {
     if (fighter.hero) fighter.init = heroRoll.total;
     else fighter.init = 1 + Math.floor(Math.random() * 20) + fighter.initBonus;
@@ -1010,7 +1080,7 @@ async function turnBanner(title, subtitle, side) {
   void banner.offsetWidth;
   banner.classList.add("show");
   combatSound(side === "hero" ? "turn" : "drum");
-  await combatWait(side === "hero" ? 0.85 : 0.5);
+  await combatWait(side === "hero" ? 0.9 : 1);
 }
 
 // ===================================================================== Hero actions
@@ -1203,7 +1273,25 @@ async function opportunityAttack(attacker, mover) {
   updateCombatPanel();
 }
 
-// Clicking a foe: hit it if you can, shoot it if you can't, or close in and hit it.
+// The weapon you've chosen to fight with, melee or ranged. It only changes when you change it.
+function heroStance() {
+  const chosen = player.gear?.stance;
+  if (chosen === "ranged" && getEquippedItem("ranged")) return "ranged";
+  if (chosen === "melee" && (getEquippedItem("weapon") || !getEquippedItem("ranged"))) return "melee";
+  return getEquippedItem("weapon") || !getEquippedItem("ranged") ? "melee" : "ranged";
+}
+
+function setHeroStance(stance) {
+  if (player.gear) player.gear.stance = stance;
+}
+
+// Further than you could cover with this turn's movement and a Dash.
+function veryFar(squares) {
+  return squares * GRID_FEET > (player.speed || 30) * 2 + 5;
+}
+
+// Clicking a foe uses the weapon you've chosen. The other one only comes out when there's no
+// question: a blade for something right beside you, a bow for something a long way off.
 function heroSmartAttack(foe) {
   const c = combatState;
   const target = foeFighter(foe);
@@ -1220,19 +1308,20 @@ function heroSmartAttack(foe) {
     return;
   }
   const range = weaponRange(heroRangedWeapon());
-  const canShoot = !rangedBlocked() && !!range && gap * GRID_FEET <= range[1] && fightersSee(c.heroF, target);
-  if (canShoot && getEquippedItem("ranged")) {
+  const canShoot = !!getEquippedItem("ranged") && !rangedBlocked() && !!range && gap * GRID_FEET <= range[1] && fightersSee(c.heroF, target);
+  if (canShoot && (heroStance() === "ranged" || veryFar(gap))) {
     heroAct(() => heroWeaponAttack(foe, "ranged"));
+    return;
+  }
+  if (heroStance() === "ranged") {
+    const why = rangedBlocked() || (!fightersSee(c.heroF, target) ? "You have no clear shot from here. Move somewhere you can see them." : `${foe.kind} is out of range.`);
+    c.status = `${why} Choose your melee weapon below to close in instead.`;
+    updateCombatPanel();
     return;
   }
   const spot = approachSquare(c.heroF, target, heroMoveBudget());
   if (spot) {
     heroMoveTo(spot.tx, spot.ty, () => heroWeaponAttack(foe, "melee"));
-    return;
-  }
-  // Nothing better to hand: throw what you're holding, or a stone.
-  if (canShoot) {
-    heroAct(() => heroWeaponAttack(foe, "ranged"));
     return;
   }
   // Too far this turn: cover what ground you can.
@@ -1271,7 +1360,7 @@ function heroActionList() {
   const attackCost = eco.attacksLeft > 0 ? "attack" : "action";
   const attackNote = eco.attacksLeft > 0 ? `Extra Attack: ${eco.attacksLeft} left` : "";
   list.push({
-    id: "melee", icon: "⚔", label: melee?.name || "Unarmed Strike", cost: attackCost,
+    id: "melee", icon: "⚔", ready: heroStance() === "melee", label: melee?.name || "Unarmed Strike", cost: attackCost,
     detail: `Melee, ${heroReach() * GRID_FEET} ft · ${diceText(...weaponDice(melee).slice(0, 2))}${modText(weaponDice(melee)[2] + abilityMod(weaponAttackAbility(melee, "melee")))}${attackNote ? ` · ${attackNote}` : ""}`,
     blocked: !canAttack() ? "No attacks left this turn." : "",
     run: () => setCombatMode({ kind: "melee" }),
@@ -1279,7 +1368,7 @@ function heroActionList() {
   {
     const range = weaponRange(ranged) || [80, 320];
     list.push({
-      id: "ranged", icon: "➶", label: ranged === melee ? `Throw ${ranged.name}` : ranged.name, cost: attackCost,
+      id: "ranged", icon: "➶", ready: heroStance() === "ranged", label: ranged === melee ? `Throw ${ranged.name}` : ranged.name, cost: attackCost,
       detail: `Ranged ${range[0]}/${range[1]} ft · ${diceText(ranged.damage[0], ranged.damage[1])}${modText((ranged.damage[2] || 0) + abilityMod(weaponAttackAbility(ranged, "ranged")))} · Disadvantage beyond ${range[0]} ft, or with an enemy within 5 ft`,
       blocked: !canAttack() ? "No attacks left this turn." : rangedBlocked(), count: ammoLeftFor(ranged),
       run: () => setCombatMode({ kind: "ranged" }),
@@ -1316,6 +1405,7 @@ function setCombatMode(mode) {
   const c = combatState;
   if (!playersTurn() || c.busy) return;
   c.mode = c.mode && mode && c.mode.kind === mode.kind && c.mode.id === mode.id ? null : mode;
+  if (mode?.kind === "melee" || (mode?.kind === "ranged" && getEquippedItem("ranged"))) setHeroStance(mode.kind);
   if (c.mode?.kind === "melee") {
     const targets = heroMeleeTargets();
     if (targets.length === 1 && canAttack()) {
@@ -1447,6 +1537,7 @@ function heroFlask(foe) {
     const victims = aliveFoeFighters().filter((fighter) => tileGap(fighterTile(fighter), center) <= 1).map((fighter) => fighter.ent);
     fxShockwave(foe.x, foe.y, "#ff7a2f", TILE * 1.4);
     const roll = await rollDamageTray({ title: "Fire Flask (fire)", groups: [{ count: 1, sides: 6, label: "Fire", color: "#a8401c" }], flat: [], min: 1 });
+    if (combatState !== fight) return;
     for (const victim of victims) hurtFoe(victim, roll.total, { colors: ["#ffb05c", "#ffd479", "#e8602c"], quiet: true });
     await combatWait(0.4);
     appendCombatLog(`The flask bursts: ${victims.map((victim) => victim.kind).join(", ")} burn for ${roll.total}.`);
@@ -1511,6 +1602,7 @@ async function foeTurn(fight, f) {
     appendCombatLog(`${foe.kind} can't act (${names.join(", ") || "incapacitated"}).`);
     await combatWait(0.6);
     await creatureTurnEnd(f);
+    await turnRest(fight);
     fight.actor = null;
     return;
   }
@@ -1526,6 +1618,9 @@ async function foeTurn(fight, f) {
   }
   move = Math.max(0, move);
   const hero = foeChooseTarget(f);
+  if (hero) move += foeExtraMove(f, hero, speed);
+  if (hero) await foeOpening(f);
+  if (!fightLive(fight) || !fighterAlive(f)) return;
 
   // Held by a web, vines or a grip: spend the action breaking free.
   const trap = statusesOf(foe).find((status) => status.data?.escape && (status.id === "restrained" || status.id === "grappled"));
@@ -1559,6 +1654,7 @@ async function foeTurn(fight, f) {
       await combatWait(0.5);
       if (hero && fighterGap(f, hero) <= 3 && move > 0) await foeRetreat(f, move);
       await creatureTurnEnd(f);
+      await turnRest(fight);
       fight.actor = null;
       return;
     }
@@ -1575,7 +1671,7 @@ async function foeTurn(fight, f) {
   // Charmed or out of targets: it holds back.
   if (!hero) {
     if (!acted) {
-      appendCombatLog(`${foe.kind} hesitates, finding no one it will attack.`);
+      appendCombatLog(fight.dying ? `${foe.kind} stands over you, and waits.` : `${foe.kind} hesitates, finding no one it will attack.`);
       await combatWait(0.5);
     }
     await creatureTurnEnd(f);
@@ -1584,6 +1680,8 @@ async function foeTurn(fight, f) {
   }
   const afraid = statusesOf(foe).find((status) => status.id === "frightened" && status.source && fighterOf(status.source));
 
+  if (!acted && await foeSpecial(f, hero)) acted = true;
+  if (!fightLive(fight)) return;
   if (!acted && foeIsRanged(foe)) {
     const range = foeRange(foe);
     if (fighterGap(f, hero) <= 1 && foe.hp > foe.maxHp * 0.3 && move > 0) {
@@ -1615,7 +1713,7 @@ async function foeTurn(fight, f) {
       const reach = steps.filter((step) => step.cost <= move);
       if (spot && spot.cost <= move) {
         await walkPath(f, steps);
-      } else if (steps.length && canAct(foe)) {
+      } else if (steps.length && canAct(foe) && !foeCanThrow(f, hero)) {
         // Too far to strike this turn: Dash instead of attacking.
         appendCombatLog(`${foe.kind} dashes toward ${hero.hero ? "you" : hero.ent.kind}.`);
         await walkPath(f, steps.filter((step) => step.cost <= move + speed));
@@ -1627,11 +1725,15 @@ async function foeTurn(fight, f) {
     if (!acted && fightLive(fight) && fighterAlive(f) && fighterAlive(hero) && fighterGap(f, hero) <= 1 && canAct(foe)) {
       await foeAttack(f, { target: hero });
       acted = true;
+    } else if (!acted && fightLive(fight) && fighterAlive(f) && canAct(foe) && foeCanThrow(f, hero)) {
+      await foeAttack(f, { target: hero });
+      acted = true;
     }
   }
+  if (fightLive(fight) && fighterAlive(f)) await foeSlipAway(f, hero);
   if (fightLive(fight) && fighterAlive(f)) await creatureTurnEnd(f);
+  await turnRest(fight);
   fight.actor = null;
-  await combatWait(0.2);
 }
 
 // Who a foe goes after: the nearest of you and your summoned allies it is willing to attack.
@@ -1744,6 +1846,15 @@ async function resolveCombatWin() {
 async function heroFalls() {
   const fight = combatState;
   if (!fight || fight.resolved) return;
+  if (isBrawl(fight)) await heroDefeated(fight, "brawl");
+  else if (fight.dying) await strikeTheFallen(fight);
+  else await heroGoesDown(fight);
+}
+
+// Out of the fight for good: dead, left for dead, or put on the floor by fists.
+async function heroDefeated(fight, kind) {
+  if (!fight || fight.resolved) return;
+  fight.fate = kind;
   fight.resolved = true;
   fight.busy = true;
   fight.endTurn?.();
@@ -1757,8 +1868,9 @@ async function heroFalls() {
   combatTween(0.9, (p) => {
     fx.tilt = (Math.PI / 2.1) * Math.min(1, p * 1.3);
   });
-  appendCombatLog("You fall.");
-  showTitleCard("You Fall", "The world tilts, and goes dark…", "defeat");
+  const [title, words] = { dead: ["You Die", "The dark comes all the way in"], robbed: ["Left for Dead", "Footsteps, going away"], brawl: ["Knocked Out", "The floor comes up to meet you"] }[kind];
+  appendCombatLog(`${title}.`);
+  showTitleCard(title, words, "defeat");
   await combatWait(2);
   hideTitleCard();
   resolveCombatLoss(fight);
@@ -1773,10 +1885,9 @@ function resolveCombatLoss(fight) {
     foe.wander = gameMode === "world" && !foe.camp;
   }
   finishCombat(fight);
-  player.hp = Math.max(1, Math.floor(player.maxHp * 0.35));
-  player.gold = Math.max(0, player.gold - 4);
-  logEvent("Combat", "You stagger free and are carried back to the tavern.");
+  const toll = takeDeathToll(fight.fate || "robbed");
   fxIris();
+  clearRoom();
   gameMode = "tavern";
   player.x = 8.5 * TILE;
   player.y = 10.5 * TILE;
@@ -1787,6 +1898,7 @@ function resolveCombatLoss(fight) {
   player.moving = false;
   snapCamera();
   updateHud();
+  setTimeout(() => wakeAfter(toll), 650);
 }
 
 // Puts the world back the way free roaming expects it.
@@ -1891,11 +2003,16 @@ function paintPortrait(canvasEl, fighter) {
 
 function appendCombatLog(text) {
   if (!combatState) return;
-  combatState.log.unshift(text);
+  text = withoutDc(text);
+  // The blow that killed someone reads before the news that they fell.
+  const last = combatState.log[0] || "";
+  const after = last.endsWith(" falls.") && /\bfor \d+/.test(text) && text.includes(last.slice(0, -7));
+  combatState.log.splice(after ? 1 : 0, 0, text);
   combatState.log = combatState.log.slice(0, 14);
   const item = document.createElement("li");
   item.textContent = text;
-  combatUi.log.prepend(item);
+  if (after && combatUi.log.firstChild) combatUi.log.firstChild.after(item);
+  else combatUi.log.prepend(item);
   while (combatUi.log.children.length > 14) combatUi.log.lastChild.remove();
 }
 
@@ -1936,7 +2053,7 @@ function renderActionButtons() {
   for (const entry of list) {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = `combat-action cost-${entry.cost}${entry.kind ? ` ${entry.kind}` : ""}`;
+    button.className = `combat-action cost-${entry.cost}${entry.kind ? ` ${entry.kind}` : ""}${entry.ready ? " in-hand" : ""}`;
     const active = c.mode && ((c.mode.kind === entry.id) || (c.mode.kind === "flask" && `use:${c.mode.id}` === entry.id) || (c.mode.kind === "ability" && c.mode.id === entry.id));
     button.classList.toggle("active", !!active);
     const key = hotkey <= 9 ? String(hotkey) : hotkey === 10 ? "0" : "";
@@ -2052,16 +2169,16 @@ function updateLowHealth() {
 
 function combatTileFromEvent(event) {
   const cam = camera();
-  const wx = event.clientX / cameraZoom + cam.x;
-  const wy = event.clientY / cameraZoom + cam.y;
+  const { x: wx, y: wy } = pointerSpot(event, cam);
   return { tx: Math.floor(wx / TILE), ty: Math.floor(wy / TILE), wx, wy };
 }
 
 function foeAtWorld(wx, wy) {
   let best = null;
   let bestGap = TILE * 0.7;
+  const chest = fromView(0, -14);
   for (const fighter of aliveFoeFighters()) {
-    const gap = Math.hypot(fighter.ent.x - wx, fighter.ent.y - 14 - wy);
+    const gap = Math.hypot(fighter.ent.x + chest.x - wx, fighter.ent.y + chest.y - wy);
     if (gap < bestGap) {
       best = fighter;
       bestGap = gap;
@@ -2317,7 +2434,8 @@ function combatKey(event) {
   const step = { w: [0, -1], arrowup: [0, -1], s: [0, 1], arrowdown: [0, 1], a: [-1, 0], arrowleft: [-1, 0], d: [1, 0], arrowright: [1, 0] }[key];
   if (step) {
     event.preventDefault();
-    combatStepKey(key, step);
+    const turned = fromView(step[0], step[1]);
+    combatStepKey(key, [turned.x || 0, turned.y || 0]);
     return true;
   }
   return !passThrough;
@@ -2344,7 +2462,29 @@ window.addEventListener("resize", () => {
 // ===================================================================== Drawing
 
 function tileRect(tx, ty, cam) {
-  return [tx * TILE - cam.x, ty * TILE - cam.y];
+  const middle = toView((tx + 0.5) * TILE, (ty + 0.5) * TILE);
+  return [middle.x - TILE / 2 - cam.x, middle.y - TILE / 2 - cam.y];
+}
+
+function tileLine(step, cam) {
+  const [x, y] = tileRect(step.tx, step.ty, cam);
+  ctx.lineTo(x + TILE / 2, y + TILE / 2 + 6);
+}
+
+// Where you can get to only changes when somebody moves, or the ground does.
+function heroMoveField(c, now) {
+  const budget = heroMoveBudget();
+  let sign = `${budget}|${c.terrain.size > 0}|${c.zones?.length || 0}|${player.sureFooted ? 1 : 0}${c.heroF.ent.flies ? 1 : 0}`;
+  for (const fighter of c.fighters) {
+    if (!fighterAlive(fighter)) continue;
+    const { tx, ty } = fighterTile(fighter);
+    sign += `|${tx},${ty},${sideOf(fighter)}`;
+  }
+  const kept = c.moveKept;
+  if (kept && kept.sign === sign && now >= kept.at && now - kept.at < 500) return kept.field;
+  const field = pathField(c.heroF, budget);
+  c.moveKept = { sign, at: now, field };
+  return field;
 }
 
 // Under the actors: the field, reachable squares, paths and templates.
@@ -2354,53 +2494,77 @@ function drawCombatGround(cam, now) {
   const b = squaresInView(cam);
   const reveal = c.gridReveal;
   // The battle grid fans out from the hero as the fight begins.
-  ctx.save();
-  ctx.lineWidth = 1 / cameraZoom;
+  // Squares that glow alike are drawn together, which is far quicker than one by one.
+  const shades = 24;
+  const open = [];
+  const shut = [];
+  const rough = [];
+  const into = (list, shade) => (list[shade] ||= new Path2D());
   for (let ty = b.y0; ty <= b.y1; ty += 1) for (let tx = b.x0; tx <= b.x1; tx += 1) {
-    const shown = gridGlow(tx, ty, reveal);
-    if (shown <= 0.02) continue;
+    const shade = Math.round(gridGlow(tx, ty, reveal) * shades);
+    if (!shade) continue;
     const cell = combatTerrain(tx, ty);
     const [x, y] = tileRect(tx, ty, cam);
     if (cell.blocked) {
-      ctx.fillStyle = `rgba(20,10,6,${0.18 * shown})`;
-      ctx.fillRect(x, y, TILE, TILE);
+      into(shut, shade).rect(x, y, TILE, TILE);
       continue;
     }
-    ctx.strokeStyle = `rgba(255,236,190,${0.16 * shown})`;
-    ctx.strokeRect(x + 0.5, y + 0.5, TILE - 1, TILE - 1);
-    if (cell.difficult) {
+    into(open, shade).rect(x + 0.5, y + 0.5, TILE - 1, TILE - 1);
+    if (cell.difficult) into(rough, shade).rect(x + 2, y + 2, TILE - 4, TILE - 4);
+  }
+  ctx.save();
+  ctx.lineWidth = 1 / cameraZoom;
+  for (let shade = 1; shade <= shades; shade += 1) {
+    const shown = shade / shades;
+    if (shut[shade]) {
+      ctx.fillStyle = `rgba(20,10,6,${0.18 * shown})`;
+      ctx.fill(shut[shade]);
+    }
+    if (open[shade]) {
+      ctx.strokeStyle = `rgba(255,236,190,${0.16 * shown})`;
+      ctx.stroke(open[shade]);
+    }
+    if (rough[shade]) {
       ctx.fillStyle = `rgba(120,150,190,${0.1 * shown})`;
-      ctx.fillRect(x + 2, y + 2, TILE - 4, TILE - 4);
+      ctx.fill(rough[shade]);
     }
   }
   ctx.restore();
 
   const mine = playersTurn() && !c.busy;
-  c.moveField = mine ? pathField(c.heroF, heroMoveBudget()) : null;
+  c.moveField = mine ? heroMoveField(c, now) : null;
   if (mine && !c.mode && c.eco.move >= GRID_FEET) {
     // Reachable squares, and a red tick where leaving would provoke.
-    const reachable = new Set();
-    for (const key of c.moveField.dist.keys()) {
-      const [tx, ty] = key.split(",").map(Number);
-      if (key === c.moveField.startKey || canStopAt(c.moveField, tx, ty)) reachable.add(key);
+    if (!c.moveField.reachable) {
+      const spots = new Map();
+      for (const key of c.moveField.dist.keys()) {
+        const [tx, ty] = key.split(",").map(Number);
+        if (key === c.moveField.startKey || canStopAt(c.moveField, tx, ty)) spots.set(key, [tx, ty]);
+      }
+      c.moveField.reachable = spots;
     }
+    const { reachable } = c.moveField;
     ctx.fillStyle = "rgba(96,170,255,0.2)";
-    for (const key of reachable) {
-      const [tx, ty] = key.split(",").map(Number);
+    ctx.beginPath();
+    for (const [tx, ty] of reachable.values()) {
       const [x, y] = tileRect(tx, ty, cam);
-      ctx.fillRect(x + 1, y + 1, TILE - 2, TILE - 2);
+      ctx.rect(x + 1, y + 1, TILE - 2, TILE - 2);
     }
+    ctx.fill();
     // Outline the edge of how far you can go this turn.
     ctx.strokeStyle = "rgba(150,205,255,0.85)";
     ctx.lineWidth = 2;
     ctx.beginPath();
-    for (const key of reachable) {
-      const [tx, ty] = key.split(",").map(Number);
+    for (const [tx, ty] of reachable.values()) {
       const [x, y] = tileRect(tx, ty, cam);
-      if (!reachable.has(`${tx},${ty - 1}`)) { ctx.moveTo(x, y); ctx.lineTo(x + TILE, y); }
-      if (!reachable.has(`${tx},${ty + 1}`)) { ctx.moveTo(x, y + TILE); ctx.lineTo(x + TILE, y + TILE); }
-      if (!reachable.has(`${tx - 1},${ty}`)) { ctx.moveTo(x, y); ctx.lineTo(x, y + TILE); }
-      if (!reachable.has(`${tx + 1},${ty}`)) { ctx.moveTo(x + TILE, y); ctx.lineTo(x + TILE, y + TILE); }
+      const free = (dx, dy) => {
+        const step = fromView(dx, dy);
+        return !reachable.has(`${tx + step.x},${ty + step.y}`);
+      };
+      if (free(0, -1)) { ctx.moveTo(x, y); ctx.lineTo(x + TILE, y); }
+      if (free(0, 1)) { ctx.moveTo(x, y + TILE); ctx.lineTo(x + TILE, y + TILE); }
+      if (free(-1, 0)) { ctx.moveTo(x, y); ctx.lineTo(x, y + TILE); }
+      if (free(1, 0)) { ctx.moveTo(x + TILE, y); ctx.lineTo(x + TILE, y + TILE); }
     }
     ctx.stroke();
     if (!c.eco.disengaged) {
@@ -2424,8 +2588,8 @@ function drawCombatGround(cam, now) {
       ctx.setLineDash([6, 6]);
       ctx.lineDashOffset = -now / 40;
       ctx.beginPath();
-      ctx.moveTo(player.x - cam.x, player.y - cam.y + 6);
-      for (const step of steps) ctx.lineTo(step.tx * TILE + TILE / 2 - cam.x, step.ty * TILE + TILE / 2 - cam.y + 6);
+      ctx.moveTo(atX(player, cam), atY(player, cam) + 6);
+      for (const step of steps) tileLine(step, cam);
       ctx.stroke();
       ctx.setLineDash([]);
       const [x, y] = tileRect(hover.tx, hover.ty, cam);
@@ -2479,8 +2643,8 @@ function drawCombatGround(cam, now) {
   ctx.globalAlpha = 0.25 + closeupFade() * 0.75;
   for (const fighter of c.fighters) {
     if (!fighterAlive(fighter) && !fighter.ent.falling) continue;
-    const x = fighter.ent.x - cam.x;
-    const y = fighter.ent.y - cam.y + 14;
+    const x = atX(fighter.ent, cam);
+    const y = atY(fighter.ent, cam) + 14;
     const active = c.active === fighter && !c.resolved && c.turn !== "intro";
     const pulse = prefersReducedMotion ? 0.5 : 0.5 + Math.sin(now / 200) * 0.5;
     const ringColor = fighter.hero ? "#f4d78a" : fighter.ally ? "#8fd6a0" : "#e8604c";
@@ -2527,8 +2691,8 @@ function drawCombatTop(cam, now) {
   for (const fighter of c.fighters) {
     if (!fighterAlive(fighter)) continue;
     const ent = fighter.ent;
-    const x = ent.x - cam.x;
-    const y = ent.y - cam.y - 46;
+    const x = atX(ent, cam);
+    const y = atY(ent, cam) - 46;
     const ratio = fighter.hero ? player.hp / player.maxHp : ent.hp / ent.maxHp;
     ctx.fillStyle = "rgba(10,8,6,0.78)";
     ctx.fillRect(x - 17, y, 34, 6);
@@ -2556,8 +2720,8 @@ function drawCombatTop(cam, now) {
   if (playersTurn() && !c.busy && c.mode) {
     for (const fighter of (c.mode.kind === "spell" || c.mode.kind === "sustain") ? c.fighters.filter(fighterAlive) : aliveFoeFighters()) {
       if (!modeCanTarget(fighter)) continue;
-      const x = fighter.ent.x - cam.x;
-      const y = fighter.ent.y - cam.y - 18;
+      const x = atX(fighter.ent, cam);
+      const y = atY(fighter.ent, cam) - 18;
       const pulse = prefersReducedMotion ? 0.6 : 0.5 + Math.sin(now / 150) * 0.5;
       ctx.strokeStyle = colorWithAlpha("#ffb08a", 0.4 + pulse * 0.5);
       ctx.lineWidth = 2;
@@ -2584,9 +2748,9 @@ function modeCanTarget(fighter) {
 function drawProjectile(proj, cam) {
   const at = projectilePoint(proj, proj.p);
   const ahead = projectilePoint(proj, Math.min(1, proj.p + 0.04));
-  const angle = Math.atan2(ahead.y - at.y, ahead.x - at.x);
-  const x = at.x - cam.x;
-  const y = at.y - cam.y;
+  const angle = Math.atan2(atY(ahead, cam) - atY(at, cam), atX(ahead, cam) - atX(at, cam));
+  const x = atX(at, cam);
+  const y = atY(at, cam);
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);
@@ -2615,10 +2779,12 @@ function beginActorFx(ent, x, footY) {
   if (!fx) return false;
   ctx.save();
   ctx.globalAlpha *= fx.alpha;
-  ctx.translate(fx.ox, fx.oy - (fx.lift || 0));
-  if (fx.tilt) {
+  const shift = toView(fx.ox, fx.oy);
+  ctx.translate(shift.x, shift.y - (fx.lift || 0));
+  if (fx.tilt || fx.duck) {
     ctx.translate(x, footY);
-    ctx.rotate(fx.tilt);
+    if (fx.duck) ctx.scale(1 + fx.duck * 0.08, 1 - fx.duck * 0.3);
+    ctx.rotate(fx.tilt || 0);
     ctx.translate(-x, -footY);
   }
   if (fx.flash > 0.02) ctx.filter = `brightness(${1 + fx.flash * 1.4}) sepia(${fx.flash}) saturate(${1 + fx.flash * 5}) hue-rotate(-${Math.round(fx.flash * 35)}deg)`;

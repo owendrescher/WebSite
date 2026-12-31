@@ -1,0 +1,296 @@
+# = code | language | PHOIBLE codes to try | Wikipedia article | habits
+# habits: r=tap trill uvular retro approx | th=t s f (what replaces TH) | time=syllable stress mora | stress=first last penult | join=e i u (vowel added to consonant clusters) | devoice | plain (P T K without a puff) | tone | melody=flat rise sing | ends (final consonants cut short) | lr (L and R share one sound) | hx (H scrapes) | noh | vb (V said as B) | wv (W said as V) | vw (V said as W) | pb (P said as B) | fp (F said as P) | noart (language has no "the") | schwa (weak vowels swallowed) | long (consonants held double)
+eng|English|eng|English phonology|r=approx time=stress schwa
+deu|German|deu|Standard German phonology|r=uvular th=s time=stress stress=first devoice wv
+nld|Dutch|nld|Dutch phonology|r=uvular th=t time=stress stress=first devoice plain hx
+fra|French|fra|French phonology|r=uvular th=s time=syllable stress=last plain noh
+spa|Spanish|spa|Spanish phonology|r=tap th=t time=syllable join=e vb hx plain
+cat|Catalan|cat|Catalan phonology|r=tap th=t time=syllable join=e vb plain devoice noh
+eus|Basque|eus|Basque phonology|r=tap th=t time=syllable join=e vb plain
+glg|Galician|glg|Galician phonology|r=tap th=t join=e vb plain
+por|Portuguese (Portugal)|por|Portuguese phonology|r=uvular th=t time=stress plain noh schwa
+pob|Portuguese (Brazil)|por|Brazilian Portuguese|r=tap th=t time=syllable join=e plain hx
+ita|Italian|ita|Italian phonology|r=trill th=t time=syllable stress=penult plain noh long
+ron|Romanian|ron|Romanian phonology|r=trill th=t time=syllable plain
+mlt|Maltese|mlt|Maltese language|r=trill th=t devoice plain long
+ell|Greek|ell|Modern Greek phonology|r=tap time=syllable plain hx
+isl|Icelandic|isl|Icelandic phonology|r=trill stress=first
+dan|Danish|dan|Danish phonology|r=uvular th=t time=stress stress=first
+swe|Swedish|swe|Swedish phonology|r=tap th=t time=stress stress=first melody=sing
+nob|Norwegian|nob,nor|Norwegian phonology|r=tap th=t time=stress stress=first melody=sing
+fin|Finnish|fin|Finnish phonology|r=trill th=t stress=first time=syllable plain noart melody=flat wv long pb
+est|Estonian|ekk,est|Estonian phonology|r=trill th=t stress=first plain noart wv long
+lav|Latvian|lvs,lav|Latvian phonology|r=trill th=t stress=first plain noart
+lit|Lithuanian|lit|Lithuanian phonology|r=trill th=t plain noart devoice
+pol|Polish|pol|Polish phonology|r=trill th=s stress=penult plain noart devoice hx
+ces|Czech|ces|Czech phonology|r=trill th=s stress=first plain noart devoice wv
+slk|Slovak|slk|Slovak phonology|r=trill th=t stress=first plain noart devoice wv
+slv|Slovene|slv|Slovene phonology|r=tap th=t plain noart devoice hx
+hbs|Serbo-Croatian|hrv,srp,hbs|Serbo-Croatian phonology|r=trill th=t plain noart wv hx
+mkd|Macedonian|mkd|Macedonian phonology|r=trill th=t plain devoice hx
+bul|Bulgarian|bul|Bulgarian phonology|r=trill th=t plain devoice hx
+hun|Hungarian|hun|Hungarian phonology|r=trill th=s stress=first time=syllable plain wv long
+sqi|Albanian|als,sqi,aln|Albanian language|r=tap plain
+rus|Russian|rus|Russian phonology|r=trill th=s time=stress plain noart devoice hx wv
+ukr|Ukrainian|ukr|Ukrainian phonology|r=trill th=s plain noart hx
+bel|Belarusian|@v f x S tS dZ z Z p l ts 5|Belarusian phonology|r=trill th=s plain noart devoice hx
+kat|Georgian|kat|Georgian language|r=tap th=t noart
+hye|Armenian|hye,hyw|Eastern Armenian|r=tap th=t stress=last
+aze|Azerbaijani|azj,aze,azb|Azerbaijani phonology|r=tap th=s stress=last noart
+tur|Turkish|tur|Turkish phonology|r=tap th=t time=syllable stress=last noart devoice wv
+kaz|Kazakh|@w N S z Z p g l y oe ae x long0 9|Kazakh phonology|r=tap th=s stress=last noart
+uzb|Uzbek|uzn,uzb|Uzbek language|r=trill th=s stress=last noart
+kir|Kyrgyz|kir|Kyrgyz phonology|r=trill th=s stress=last noart
+tuk|Turkmen|tuk|Turkmen language|r=tap stress=last noart
+tgk|Tajik|tgk|Tajik language|r=trill th=s stress=last
+mon|Mongolian|khk,mon|Khalkha Mongolian|r=trill th=s noart schwa stress=first
+arb|Arabic (Gulf and standard)|arb,afb|Modern Standard Arabic|r=trill join=i pb long
+arz|Arabic (Egyptian)|arz|Egyptian Arabic phonology|r=trill th=s join=i pb long
+apc|Arabic (Levantine)|@w f h x S z Z l dZ long 5|Levantine Arabic|r=trill th=s join=i pb long
+ary|Arabic (North African)|ary,arq|Moroccan Arabic|r=trill th=t pb schwa long
+heb|Hebrew|heb|Modern Hebrew phonology|r=uvular th=s stress=last wv hx
+pes|Persian|pes|Persian phonology|r=trill th=s join=e stress=last wv
+kur|Kurdish|kmr,ckb|Kurdish languages|r=tap th=s wv
+pbu|Pashto|pbu,pst,pus|Pashto phonology|r=retro th=t
+urd|Urdu|urd,hin|Hindustani phonology|r=tap th=t time=syllable plain noart
+hin|Hindi|hin|Hindustani phonology|r=tap th=t time=syllable plain noart vw wv
+pan|Punjabi|pan,pnb|Punjabi language|r=tap th=t tone noart
+ben|Bengali|ben|Bengali phonology|r=tap th=t noart vb stress=first
+guj|Gujarati|guj|Gujarati phonology|r=tap th=t noart
+mar|Marathi|mar|Marathi phonology|r=tap th=t noart
+tam|Tamil|tam|Tamil phonology|r=tap th=t noart plain
+tel|Telugu|tel|Telugu language|r=trill th=t noart
+kan|Kannada|kan|Kannada language|r=trill th=t noart
+mal|Malayalam|mal|Malayalam|r=tap th=t noart plain long
+sin|Sinhala|sin|Sinhala language|r=trill th=t noart plain
+npi|Nepali|npi,nep|Nepali phonology|r=trill th=t noart
+dzo|Dzongkha|dzo|Dzongkha|r=trill th=t tone noart
+mya|Burmese|mya|Burmese phonology|r=approx tone ends noart
+tha|Thai|tha|Thai language|r=trill th=t tone ends noart vw time=stress
+lao|Lao|lao|Lao language|lr th=t tone ends noart
+khm|Khmer|khm|Khmer language|r=trill th=t ends noart
+vie|Vietnamese|vie|Vietnamese phonology|r=retro th=t tone ends noart time=syllable
+ind|Indonesian|ind|Indonesian phonology|r=trill th=t time=syllable plain noart fp stress=penult
+msa|Malay|zsm,zlm,mly,msa|Malay phonology|r=trill th=t plain noart fp
+fil|Filipino|tgl,fil|Tagalog phonology|r=tap th=t time=syllable plain fp vb
+jav|Javanese|jav|Javanese language|r=trill th=t plain noart
+yue|Cantonese|yue|Cantonese phonology|r=approx lr th=f tone ends noart vw time=syllable
+cmn|Mandarin|cmn|Standard Chinese phonology|r=retro th=s tone ends noart plain time=syllable vw
+jpn|Japanese|jpn|Japanese phonology|r=tap lr th=s time=mora join=u noart vb melody=flat
+kor|Korean|kor|Korean phonology|r=tap lr th=s join=u noart vb fp time=syllable ends
+amh|Amharic|amh|Amharic|r=tap th=t join=i long
+orm|Oromo|gaz,orm,hae|Oromo language|r=trill th=t long
+tir|Tigrinya|tir|Tigrinya language|r=trill th=t long
+som|Somali|som|Somali phonology|r=trill th=t tone pb long
+swh|Swahili|swh|Swahili language|r=tap th=t stress=penult time=syllable join=u noart
+hau|Hausa|hau|Hausa language|r=tap th=t tone fp
+yor|Yoruba|yor|Yoruba language|r=tap th=t tone noart
+ibo|Igbo|ibo|Igbo language|r=tap th=t tone noart
+ful|Fula|fuf,fuc,fuv,ffm|Fula language|r=trill th=t noart
+wol|Wolof|wol|Wolof language|r=trill th=t stress=first long
+bam|Bambara|bam|Bambara language|r=trill th=t tone
+twi|Akan (Twi)|aka,twi,fat|Akan language|r=trill th=t tone lr
+ewe|Ewe|ewe,gej,fon|Ewe language|r=trill th=t tone lr
+lin|Lingala|lin|Lingala|r=trill th=t tone lr join=u noart
+kin|Kinyarwanda and Kirundi|kin,run|Kinyarwanda|r=tap th=t tone join=u noart
+lug|Luganda|lug|Luganda|r=trill lr th=t tone join=i long
+sna|Shona|sna|Shona language|r=trill th=t tone stress=penult join=i noart
+nya|Chichewa|@w v f h N S tS dZ z p g l ny asp 5|Chewa language|lr r=tap th=t tone join=i noart stress=penult
+zul|Zulu|zul|Zulu language|r=trill th=t tone stress=penult join=i noart
+xho|Xhosa|xho|Xhosa language|r=trill th=t tone stress=penult join=i noart
+tsn|Setswana and Sesotho|tsn,sot,nso|Tswana language|r=trill th=t tone join=e noart
+afr|Afrikaans|afr|Afrikaans phonology|r=trill th=t stress=first devoice plain hx wv
+mlg|Malagasy|plt,mlg|Malagasy language|r=tap th=t stress=penult join=i
+hat|Haitian Creole|@w v f N S tS dZ z Z p g l nasal 7|Haitian Creole|r=uvular th=t
+que|Quechua|quz,quy,que|Southern Quechua|r=tap th=t stress=penult plain noart
+grn|Guaraní|gug,gun,grn|Guarani language|r=tap th=t stress=last vb plain
+mri|Māori|mri,rar|Māori phonology|r=tap th=t time=mora join=i
+smo|Samoan and Tongan|smo,ton,wls|Samoan language|r=tap th=t stress=penult join=i
+fij|Fijian|fij|Fijian language|r=trill th=t stress=penult join=i
+tpi|Tok Pisin|@w v f h N S dZ p g l 5|Tok Pisin|r=tap th=t join=i
+== countries
+AFG prs=pes pbu uzb
+ALB sqi
+DZA ary fra
+AGO por
+ARG spa
+ARM hye
+AUT deu
+AZE aze
+BEL nld fra
+BGD ben
+BGR bul
+BHS eng
+BIH hbs
+BLR rus bel
+BLZ eng spa
+BOL spa que
+BRA pob
+BRN msa
+BTN dzo
+BWA tsn
+CAF fra lin
+CAN eng fra
+CHE deu fra ita
+CHL spa
+CHN cmn yue
+CIV fra bam
+CMR fra ful
+COD lin fra swh
+COG lin fra
+COL spa
+CRI spa
+CUB spa
+CYP ell tur
+CZE ces
+DEU deu
+DJI som arb fra
+DNK dan
+DOM spa
+ECU spa que
+EGY arz
+ERI tir arb
+ESP spa cat eus glg
+EST est
+ETH amh orm tir som
+FIN fin swe
+FJI fij hin
+FRA fra
+GAB fra
+GBR eng
+GEO kat
+GHA twi ewe hau
+GIN ful fra
+GMB wol ful
+GNB por ful
+GNQ spa
+GRC ell
+GRL dan
+GTM spa
+GUF fra
+GUY eng
+HND spa
+HRV hbs
+HTI hat fra
+HUN hun
+IDN ind jav
+IND hin ben tel mar tam guj kan mal pan urd
+IRL eng
+IRN pes aze kur
+IRQ apc kur
+ISL isl
+ISR heb apc
+ITA ita
+JAM eng
+JOR apc
+JPN jpn
+KAZ kaz rus
+KEN swh som
+KGZ kir rus
+KHM khm
+KOR kor
+PRK kor
+KWT arb
+LAO lao
+LBN apc fra
+LBR eng
+LBY ary
+LKA sin tam
+LSO tsn
+LTU lit
+LUX fra deu
+LVA lav rus
+MAR ary fra
+MDA ron rus
+MDG mlg fra
+MEX spa
+MKD mkd sqi
+MLI bam fra ful
+MLT mlt
+MMR mya
+MNE hbs
+MNG mon
+MOZ por
+MRT arb ful wol
+MWI nya
+MYS msa cmn tam
+NAM afr deu
+NCL fra
+NER hau fra
+NGA hau yor ibo ful
+NIC spa
+NLD nld
+NOR nob
+NPL npi
+NZL eng mri
+OMN arb
+PAK urd pan pbu
+PAN spa
+PER spa que
+PHL fil
+PNG tpi
+POL pol
+PRI spa
+PRT por
+PRY spa grn
+PSE apc
+QAT arb
+ROU ron hun
+RUS rus
+RWA kin fra
+SAU arb
+SDN arz
+SSD arz
+SEN wol fra ful
+SLB tpi
+SLE eng
+SLV spa
+SOM som
+SRB hbs hun
+SUR nld
+SVK slk hun
+SVN slv
+SWE swe
+SWZ zul
+SYR apc kur
+TCD arb fra
+TGO ewe fra
+THA tha
+TJK tgk
+TKM tuk
+TLS por ind
+TTO eng
+TUN ary fra
+TUR tur kur
+TWN cmn
+TZA swh
+UGA lug swh
+UKR ukr rus
+URY spa
+USA eng spa
+UZB uzb rus
+VEN spa
+VNM vie
+VUT tpi
+YEM arb
+ZAF eng zul xho afr tsn
+ZMB nya
+ZWE sna
+BDI kin fra
+BEN yor ewe fra
+BFA fra bam ful
+ARE arb
+XKX sqi hbs
+ESH ary
+SGP cmn msa tam
+BHR arb
+WSM smo
+TON smo
+MUS fra
+HKG yue
+AUS eng
+BRB eng
+BMU eng
+FLK eng
+CPV por
+MDV sin

@@ -39,6 +39,7 @@
   let asking = false;
   let askAgain = false;
   let waitUntil = 0;
+  let premium = true; // until Spotify says otherwise
 
   const changed = () => global.dispatchEvent(new Event("dual-lyrics-source"));
   const current = () => (source === "spotify" ? spotify : picked);
@@ -83,7 +84,7 @@
   async function search(words, signal) {
     const response = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(words)}`, { signal });
     if (!response.ok) throw new Error(`The lyrics search answered ${response.status}`);
-    const { looseKey, parseLrc } = global.DualLyricsPipeline._internal;
+    const { looseKey, parseLrc, isDoubled } = global.DualLyricsPipeline._internal;
     const wanted = looseKey(words).split(" ");
     const seen = new Map();
     for (const item of await response.json()) {
@@ -92,7 +93,7 @@
       // Words the title doesn't need, such as the singer's name again.
       const singer = artist.split(" ");
       const extra = title.split(" ").filter((word) => !wanted.includes(word) || singer.includes(word)).length;
-      const score = wanted.filter((word) => all.includes(` ${word} `)).length * 10 + (item.syncedLyrics ? 6 : 0) - extra * 2 - (artist ? 0 : 20);
+      const score = wanted.filter((word) => all.includes(` ${word} `)).length * 10 + (item.syncedLyrics ? 6 : 0) - extra * 2 - (artist ? 0 : 20) - (isDoubled(item.syncedLyrics) ? 5 : 0);
       const key = `${title}|${artist}`;
       if (!seen.has(key) || seen.get(key).score < score) seen.set(key, { score, item });
     }
@@ -130,6 +131,7 @@
 
   function signOut(message = "") {
     write(KEYS.token, null);
+    premium = true;
     clearTimeout(timer);
     spotify = null;
     source = "picked";
@@ -179,13 +181,15 @@
         artist: (item.artists || []).map((one) => one.name).join(", ") || item.show?.name || "",
         album: item.album?.name || "",
         sourceApp: "Spotify",
+        url: /^https:\/\/open\.spotify\.com\//.test(item.external_urls?.spotify) ? item.external_urls.spotify : "https://open.spotify.com/",
         artworkUrl: (item.album?.images || item.images || [])[0]?.url || "",
         endTimeMs: item.duration_ms || 0
       },
       position: (data.progress_ms || 0) + (data.is_playing ? (now - askedAt) / 2 : 0),
       at: now,
       playing: Boolean(data.is_playing),
-      controls: {
+      // Without Premium Spotify refuses every one of these, so they show as unavailable.
+      controls: !premium ? { toggle: false, seek: false, next: false, previous: false, shuffle: false, repeat: false } : {
         toggle: true, seek: !off.seeking, next: !off.skipping_next, previous: !off.skipping_prev,
         shuffle: !off.toggling_shuffle, shuffleActive: Boolean(data.shuffle_state),
         repeat: !off.toggling_repeat_context, repeatMode: { context: "List", track: "Track" }[data.repeat_state] || "None"
@@ -258,7 +262,12 @@
       const response = await call(...request);
       askIn(350);
       if (response?.ok) return { ok: true };
-      return { ok: false, error: response?.status === 403 ? "Spotify only allows this with Premium" : response?.status === 404 ? "Open Spotify on a device first" : "Spotify ignored that" };
+      if (response?.status === 403) {
+        const reason = (await response.json().catch(() => null))?.error?.reason;
+        if (reason === "PREMIUM_REQUIRED") premium = false;
+        return { ok: false, error: premium ? "Spotify doesn’t allow that right now" : "Spotify only allows this with Premium" };
+      }
+      return { ok: false, error: response?.status === 404 ? "Open Spotify on a device first" : "Spotify ignored that" };
     } catch (error) {
       askIn(350);
       return { ok: false, error: error.message };

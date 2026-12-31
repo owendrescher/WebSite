@@ -462,8 +462,8 @@ function drawTestAreaLabels(cam) {
   if (gameMode !== "world" || !testLayout || !inTestArea()) return;
   ctx.textAlign = "center";
   for (const entry of testLayout.labels) {
-    const x = entry.x - cam.x;
-    const y = entry.y - cam.y;
+    const x = atX(entry, cam);
+    const y = atY(entry, cam);
     if (x < -120 || y < -40 || x > visibleWidth() + 120 || y > visibleHeight() + 40) continue;
     // Labels stay readable however far you zoom out.
     ctx.font = `600 ${((entry.size || 9) * clamp(1 / cameraZoom, 1, 2.6)).toFixed(1)}px ${SERIF}`;
@@ -473,8 +473,8 @@ function drawTestAreaLabels(cam) {
     ctx.fillText(entry.text, x, y);
   }
   for (const dummy of testLayout.hostiles.filter((h) => h.dummy && h.damageTaken)) {
-    const x = dummy.x - cam.x;
-    const y = dummy.y - cam.y + 26;
+    const x = atX(dummy, cam);
+    const y = atY(dummy, cam) + 26;
     ctx.font = `700 9px ${SERIF}`;
     ctx.fillStyle = "#ffd479";
     ctx.fillText(`Damage taken: ${dummy.damageTaken}`, x, y);

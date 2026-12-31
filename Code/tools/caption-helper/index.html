@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script src="../../shared/ot-load.js?v=6"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="../../shared/icons/caption-helper.svg?v=a931ab">
+    <title>Caption Helper</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+<main>
+  <section id="phone"><div id="glass"><canvas id="view" width="540" height="960"></canvas><div id="empty"><p>Your video goes here</p></div></div>
+    <div id="deck"><button id="play" type="button" disabled>Play</button><input id="seek" type="range" min="0" max="1" step=".001" value="0" aria-label="Position" disabled><output id="clock">0:00</output></div></section>
+  <section id="work">
+    <h1>Caption Helper</h1>
+    <p class="lead">Put in a TikTok or Reel. Get it back with captions in the language spoken and in English.</p>
+    <form id="link"><input id="url" type="text" placeholder="Paste a TikTok or Instagram link" aria-label="Link to the video"><button class="go">Get it</button><label class="btn">Open a file<input id="file" type="file" accept="video/*" hidden></label></form>
+    <p id="say" role="status"></p><progress id="bar" max="1" hidden></progress>
+    <div id="ready" hidden>
+      <div class="row"><label>Spoken language<select id="spoken"></select></label><label>Second language<select id="into"></select></label><label>Listening<select id="model"><option value="base">Quick</option><option value="small" selected>Careful</option></select></label><button id="listen" type="button" class="go">Write the captions</button></div>
+      <div id="after" hidden>
+        <div class="row looks"><label>Show<select id="show"><option value="both">Both languages</option><option value="first">Original only</option><option value="second">Second only</option></select></label><label>Style<select id="look"><option value="bold">Bold outline</option><option value="box">Dark box</option><option value="pop">Yellow and white</option></select></label><label>Size<input id="size" type="range" min=".6" max="1.6" step=".05" value="1"></label><label>Height<input id="height" type="range" min=".1" max=".92" step=".01" value=".72"></label></div>
+        <div id="lines" aria-label="Captions"></div>
+        <div class="acts"><button id="save" type="button" class="go">Save the video</button><button id="srt" type="button">Save captions (.srt)</button></div>
+      </div>
+    </div>
+    <p class="small">Speech is written down in your browser, so the video isn't uploaded. The first time, it fetches a speech model (up to 210 MB for Quick, 590 MB for Careful). The written lines go to Google Translate, or to MyMemory when Google is busy. Check names and slang before you post.</p>
+  </section>
+</main>
+<script src="../../tools/media-helper/client.js?v=1"></script>
+<script src="../../tools/media-helper/engine.js?v=3"></script>
+<script src="../../tools/media-helper/ears.js?v=1"></script>
+<script src="app.js?v=3"></script>
+<script src="../../shared/ot-corner.js?v=9" defer></script>
+</body>
+</html>

@@ -74,6 +74,26 @@ For a new tool, add this right after `<head>`:
 
 It also gives every page the same scroll bars, coloured to match the landing page you came from.
 
+## Video tools
+Video Finder, Video Editor and Caption Helper share `tools/media-helper`. `client.js` and `engine.js` run in the
+page; `server.py` is a small local program that searches YouTube, fetches videos and converts unusual files.
+The root `server.py` starts it when a page first needs it.
+
+- It needs `yt-dlp` and `imageio-ffmpeg` (`python -m pip install -U yt-dlp imageio-ffmpeg`), and a copy of ffmpeg
+  at `tools/media-helper/.runtime/ffmpeg.exe`, which git leaves out. YouTube changes often, so when fetching fails, update yt-dlp first.
+- Without a JavaScript runtime, YouTube only gives yt-dlp 360p. `python -m pip install -U deno yt-dlp-ejs` is the way to get HD.
+- Fetched videos are kept in `tools/media-helper/files`, which git also leaves out. It can be emptied at any time.
+- On a public host there is no helper, so searching and links don't work there. Opening files does.
+
+## Rebuilding the data
+`ears.js`, beside them, turns speech into text for Caption Helper and Video Editor. The journal's suggestions come from
+a small language model that runs in the browser. Video Editor's looks, transitions, text styles, stickers and sound effects are all in `tools/video-editor/looks.js`.
+
+`build_data.py` in `tools/leader-test`, `tools/universe` and `tools/accents` remakes each tool's data from its sources.
+Run the leader one after an election, then `build_parties.py CACHE_FOLDER` for the parties and issues.
+`tools/accents/build_origins.py` remakes the map and the sounds of each speaker's own language. New accents go in `accents.txt`: the script leaves out any instruction it
+can't match to its source article.
+
 ## NHL and NBA Game Centers
 
 `nhl/` and `nba/` share one engine in `shared/arena/`. Its README covers the files, the season logs and how to update them.

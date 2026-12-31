@@ -1772,6 +1772,47 @@ body.browser-source .manual-grid {
   width: auto;
 }
 
+.spotify-setup div + p {
+  margin-top: 12px;
+}
+
+#spotify-link {
+  text-decoration: none;
+}
+
+body.from-spotify:not(.compact-layout) .panel-actions {
+  gap: 6px;
+}
+
+body.from-spotify:not(.compact-layout) .panel-actions .ghost-button {
+  padding-inline: 11px;
+}
+
+#spotify-link[hidden] {
+  display: none;
+}
+
+/* Artwork from Spotify: whole, still, and with the corners its design rules ask for. */
+body.from-spotify .hero-card .cover-frame {
+  border: 0;
+  border-radius: 8px;
+}
+
+body.from-spotify.compact-layout .hero-card .cover-frame {
+  border-radius: 4px;
+}
+
+body.from-spotify .album-cover {
+  object-fit: contain;
+  transition: none;
+  transform: none;
+  filter: none;
+}
+
+body.from-spotify.skipping .album-cover {
+  opacity: 1;
+}
+
 /* Clicking a timed line jumps to it. */
 body.browser-source .lyric-line:has(.lyric-time) {
   cursor: pointer;

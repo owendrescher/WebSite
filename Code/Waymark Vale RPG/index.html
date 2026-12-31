@@ -28,8 +28,27 @@
     <link rel="preload" href="world.js" as="script">
     <link rel="preload" href="figures.js" as="script">
     <link rel="preload" href="render.js" as="script">
+    <script>
+      // A game file that doesn't arrive would leave half a game. Ask for the page again, twice at most.
+      window.addEventListener("error", (event) => {
+        const from = event.target?.src || event.target?.href || "";
+        if (!/^(SCRIPT|LINK)$/.test(event.target?.tagName || "") || !from || from.includes("/shared/")) return;
+        try {
+          const tries = Number(sessionStorage.getItem("waymark-vale.retry") || 0);
+          if (tries >= 2) return;
+          sessionStorage.setItem("waymark-vale.retry", tries + 1);
+          setTimeout(() => location.reload(), 400);
+        } catch (error) {
+          // No storage: better one broken load than reloading forever.
+        }
+      }, true);
+      window.addEventListener("load", () => setTimeout(() => {
+        try { sessionStorage.removeItem("waymark-vale.retry"); } catch (error) { /* nothing to clear */ }
+      }, 5000));
+    </script>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="subclasses.css">
+    <link rel="stylesheet" href="living.css">
     <script defer src="rules.js"></script>
     <script defer src="app.js"></script>
     <script defer src="isles.js"></script>
@@ -88,6 +107,20 @@
     <script defer src="wildshape.js"></script>
     <script defer src="subclassui.js"></script>
     <script defer src="closeup.js"></script>
+    <script defer src="lasting.js"></script>
+    <script defer src="goods.js"></script>
+    <script defer src="talk.js"></script>
+    <script defer src="fate.js"></script>
+    <script defer src="needs.js"></script>
+    <script defer src="crafting.js"></script>
+    <script defer src="rooms.js"></script>
+    <script defer src="law.js"></script>
+    <script defer src="turning.js"></script>
+    <script defer src="kits.js"></script>
+    <script defer src="guards.js"></script>
+    <script defer src="smooth.js"></script>
+    <script defer src="pages.js"></script>
+    <script defer src="potions.js"></script>
     <script defer src="testarea.js"></script>
     <script defer src="devconsole.js"></script>
   </head>
@@ -131,6 +164,7 @@
           <div id="healthGhost" class="health-ghost"></div>
           <div id="healthFill" class="health-fill"></div>
         </div>
+        <div id="heroNeeds" class="hero-needs"></div>
         <div class="xp-shell" title="Progress to next level"><div id="xpFill" class="xp-fill"></div></div>
         <div class="quick-stats">
           <span>AC <strong id="armorClass">14</strong></span>
@@ -139,6 +173,8 @@
           <span>Next <strong id="xpNext">300</strong></span>
         </div>
       </section>
+
+      <section id="partyHud" class="party-hud" aria-label="Companions"></section>
 
       <section class="abilities" aria-label="Ability scores">
         <div><span>STR</span><strong id="statStr">10</strong><small id="modStr">+0</small></div>
@@ -156,6 +192,7 @@
           <span id="timeOfDay">Early Morning</span>
           <span>Threat <strong id="localThreat">Low</strong></span>
         </div>
+        <div id="bountyLine" class="bounty-line hidden"></div>
         <div id="waypointLine" class="waypoint-line hidden"><span></span><button id="waypointRun" type="button" title="Run there (R)" aria-label="Run to the waypoint">&#9654;</button><button id="waypointClear" type="button" title="Clear waypoint" aria-label="Clear waypoint">&times;</button></div>
       </section>
 
@@ -228,41 +265,47 @@
       <button id="worldRollButton" type="button" title="Open your character sheet" aria-label="Open your character sheet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7zM12 7l5 8H7zM12 2v5M21 7l-4 8M3 7l4 8M12 22l5-7M12 22l-5-7"/></svg><span>Sheet</span><kbd>C</kbd></button>
     </nav>
 
-    <section id="npcPanel" class="hud npc-panel hidden" aria-label="Encounter">
-      <header>
-        <div>
-          <p id="npcRole" class="eyebrow">Villager</p>
-          <h2 id="npcName">Name</h2>
+    <section id="npcPanel" class="hud talk-panel hidden" aria-label="Conversation">
+      <aside class="talk-who">
+        <canvas id="npcFace" aria-hidden="true"></canvas>
+        <h2 id="npcName">Name</h2>
+        <p id="npcRole" class="talk-role">Villager</p>
+        <div id="npcAttitude" class="attitude-meter" aria-label="Attitude"></div>
+        <dl class="talk-about">
+          <div><dt>Mood</dt><dd id="npcMood">Wary</dd></div>
+          <div><dt>Home</dt><dd id="npcHome">Green Cottage</dd></div>
+          <div><dt>Work</dt><dd id="npcWork">Village Green</dd></div>
+          <div hidden><dt>People</dt><dd><span id="npcAncestry">Human</span> <span id="npcGender">Woman</span></dd></div>
+        </dl>
+      </aside>
+      <div class="talk-main">
+        <ol id="npcLog" class="talk-log" aria-live="polite" title="Click to hear it all at once"></ol>
+        <div class="talk-replies">
+          <div id="npcAsks" class="reply-list"></div>
+          <div id="npcTones" hidden></div>
         </div>
-        <button id="closeNpc" type="button" title="Close" aria-label="Close">&times;</button>
-      </header>
-      <p id="npcText"></p>
-      <div class="npc-stats">
-        <span>Ancestry <strong id="npcAncestry">Human</strong></span>
-        <span>Gender <strong id="npcGender">Woman</strong></span>
-        <span>Mood <strong id="npcMood">Wary</strong></span>
+        <div class="talk-trade">
+          <div id="npcServicePanel" class="npc-service-panel"></div>
+          <footer><p id="tradeSay" aria-live="polite"></p><button id="tradeBack" type="button">Back to talking</button></footer>
+        </div>
       </div>
-      <div class="npc-stats secondary">
-        <span>Home <strong id="npcHome">Green Cottage</strong></span>
-        <span>Work <strong id="npcWork">Village Green</strong></span>
-      </div>
-      <div id="npcAttitude" class="attitude-meter" aria-label="Attitude"></div>
-      <p class="tone-heading">How do you approach them?</p>
-      <div id="npcTones" class="tone-grid"></div>
-      <div id="npcAsks" class="ask-row"></div>
-      <div id="npcServicePanel" class="npc-service-panel"></div>
+      <button id="closeNpc" class="talk-close" type="button" title="Close (Esc)" aria-label="Close">&times;</button>
     </section>
 
-    <section id="encounterPanel" class="hud npc-panel encounter-panel hidden" aria-label="Skill challenge">
-      <header>
-        <div>
+    <section id="encounterPanel" class="hud talk-panel encounter-panel faceless hidden" aria-label="Scene">
+      <aside class="talk-who"><canvas id="encounterFace" aria-hidden="true"></canvas></aside>
+      <div class="talk-main">
+        <header>
           <p id="encounterKind" class="eyebrow">Skill Challenge</p>
           <h2 id="encounterTitle">Challenge</h2>
+        </header>
+        <div class="talk-scroll">
+          <ol id="encounterLog" class="talk-log" aria-live="polite" title="Click to hear it all at once"></ol>
+          <p id="encounterText"></p>
         </div>
-        <button id="closeEncounter" type="button" title="Close" aria-label="Close">&times;</button>
-      </header>
-      <p id="encounterText"></p>
-      <div id="encounterOptions" class="encounter-options"></div>
+        <div class="talk-replies"><div id="encounterOptions" class="reply-list encounter-options"></div></div>
+      </div>
+      <button id="closeEncounter" class="talk-close" type="button" title="Close (Esc)" aria-label="Close">&times;</button>
     </section>
 
     <section id="helpPanel" class="hud help-panel hidden" aria-label="Controls">
@@ -387,6 +430,7 @@
     </div>
 
     <div id="turnBanner" class="turn-banner" aria-live="polite"><strong></strong><span></span></div>
+    <div id="turnTell" class="turn-tell hidden"><strong></strong><ol></ol></div>
 
     <section id="initiativeBar" class="hud initiative-bar hidden" aria-label="Initiative order">
       <span id="combatRound" class="round">Initiative</span>
@@ -441,24 +485,17 @@
 
     <section id="dicePanel" class="hud dice-panel hidden" aria-label="Dice roll">
       <div class="dice-face" id="diceFace">
-        <svg viewBox="0 0 100 100" aria-hidden="true">
-          <polygon class="die-body" points="50,3 91,26 91,74 50,97 9,74 9,26"/>
-          <polygon class="die-center" points="50,24 74,64 26,64"/>
-          <path class="die-edges" d="M50 3 50 24M91 26 74 64M91 74 74 64M50 97 74 64M50 97 26 64M9 74 26 64M9 26 26 64M9 26 50 24M91 26 50 24"/>
-        </svg>
-        <strong id="diceRollValue">17</strong>
-        <span class="dice-type" id="diceType">d20</span>
       </div>
       <div class="dice-copy">
         <p class="eyebrow" id="diceReason">Dexterity Check</p>
         <h2 id="diceOutcome">Success</h2>
-        <p id="diceBreakdown">17 + 2 = 19 vs DC 14</p>
+        <p id="diceBreakdown">17 + 2 = 19</p>
       </div>
     </section>
 
     <div id="prompt" class="prompt hidden" aria-live="polite"></div>
     <div id="banner" class="banner hidden" role="status"><strong></strong><span></span></div>
-    <p class="controls-hint"><kbd>WASD</kbd> or click to move &middot; <kbd>E</kbd> interact &middot; <kbd>H</kbd> heal &middot; <kbd>1</kbd>&ndash;<kbd>5</kbd> actions &middot; <kbd>I</kbd> kit &middot; <kbd>C</kbd> sheet &middot; <kbd>J</kbd> journal &middot; <kbd>?</kbd> all controls</p>
+    <p class="controls-hint"><kbd>WASD</kbd> or click to move &middot; <kbd>E</kbd> interact &middot; <kbd>H</kbd> heal &middot; <kbd>P</kbd> potions &middot; <kbd>1</kbd>&ndash;<kbd>5</kbd> actions &middot; <kbd>I</kbd> kit &middot; <kbd>C</kbd> sheet &middot; <kbd>J</kbd> journal &middot; <kbd>?</kbd> all controls</p>
 
   <script src="../shared/ot-corner.js?v=9" defer></script>
   </body>

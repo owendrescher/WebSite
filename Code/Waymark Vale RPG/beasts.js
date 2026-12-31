@@ -6,9 +6,19 @@
 
 // ---------------------------------------------------------------- Fences and gates
 
+// Asked thousands of times over by anyone finding their way, so it's gathered once a frame.
+const fencesNear = { at: -1, lists: new Map() };
+
 function fenceRectsNear(tx, ty) {
   const cx = Math.floor(tx / CHUNK_TILES);
   const cy = Math.floor(ty / CHUNK_TILES);
+  if (fencesNear.at !== lastTime) {
+    fencesNear.at = lastTime;
+    fencesNear.lists.clear();
+  }
+  const place = (cx + 8192) * 16384 + cy + 8192;
+  const known = fencesNear.lists.get(place);
+  if (known) return known;
   const out = [];
   for (let oy = -1; oy <= 1; oy += 1) for (let ox = -1; ox <= 1; ox += 1) {
     const chunk = chunks.get(chunkKey(cx + ox, cy + oy));
@@ -16,6 +26,7 @@ function fenceRectsNear(tx, ty) {
     for (const fence of chunk.lifeFences || []) if (!out.includes(fence)) out.push(fence);
     for (const pen of chunk.pens || []) if (!out.includes(pen)) out.push(pen);
   }
+  fencesNear.lists.set(place, out);
   return out;
 }
 
@@ -111,8 +122,8 @@ function updateGate(rect, now) {
 
 // One fence round a rectangle, with a gate that swings inward.
 function drawFenceRect(rect, cam, detail, colors, now) {
-  const x = rect.x - cam.x;
-  const y = rect.y - cam.y;
+  const x = atX(rect, cam);
+  const y = atY(rect, cam);
   const w = rect.w;
   const h = rect.h;
   const gate = updateGate(rect, now);
@@ -520,8 +531,8 @@ function beastEase(a, field, target, dt, rate) {
     const age = animal.stateAge || 0;
     const scale = visual.size;
     const side = actorSide(animal);
-    const x = animal.x - cam.x + (animal.jx || 0);
-    const ground = animal.y - cam.y + 13 + (animal.jy || 0);
+    const x = atX(animal, cam) + (animal.jx || 0);
+    const ground = atY(animal, cam) + 13 + (animal.jy || 0);
     const moving = !!animal.moving;
     groundShadow(x, ground, 15 * scale * (visual.long || 1));
 

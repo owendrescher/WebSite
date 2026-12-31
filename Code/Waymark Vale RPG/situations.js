@@ -232,7 +232,7 @@ function siteHasWaterNearby(x, y) {
 }
 
 function sitesInCurrentArea() {
-  return skillSites.filter((site) => site.mode === gameMode);
+  return room ? [] : skillSites.filter((site) => site.mode === gameMode);
 }
 
 function nearestSkillSite() {
@@ -313,7 +313,7 @@ function renderSiteOptions(site) {
       const passiveNote = option.passive && passivePerception() >= option.dc ? ` · Passive ${passivePerception()} spots it` : "";
       const edges = optionEdges(option);
       const edgeNote = edges.adv ? " · Advantage" : edges.dis ? " · Disadvantage" : "";
-      const detail = option.free ? "No roll needed" : `${SKILLS[option.skill].name} ${modSign(skillModifier(option.skill))} · DC ${option.dc}${passiveNote}${edgeNote}`;
+      const detail = option.free ? "No roll needed" : `${SKILLS[option.skill].name} ${modSign(skillModifier(option.skill))}${passiveNote}${edgeNote}`;
       button.innerHTML = `<strong>${option.label}</strong><small>${detail}</small>`;
       button.addEventListener("click", () => attemptSiteOption(site, option));
       holder.append(button);

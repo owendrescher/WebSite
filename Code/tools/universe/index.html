@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script src="../../shared/ot-load.js?v=6"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="../../shared/icons/universe.svg?v=7f1143">
+    <title>Universe to Scale</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=2">
+</head>
+<body>
+<canvas id="sky" aria-label="A map of galaxies. Drag to turn, scroll to change scale."></canvas>
+<div id="labels" aria-hidden="true"></div>
+<section id="card" aria-live="polite">
+  <h1 id="name"></h1>
+  <p id="wide"></p>
+  <p id="text"></p>
+  <dl id="facts"></dl>
+</section>
+<aside id="galaxy" hidden></aside>
+<form id="find" role="search"><input id="q" type="search" list="names" placeholder="Find a galaxy or cluster" aria-label="Find a galaxy or cluster" autocomplete="off"><datalist id="names"></datalist></form>
+<div id="ruler" aria-hidden="true"><i></i><b></b><span></span></div>
+<nav id="scale" aria-label="Scale">
+  <div id="stops"></div>
+  <input id="zoom" type="range" min="0" max="1" step="0.0005" aria-label="Scale, from one galaxy to the whole observable universe">
+  <button id="tour" type="button">Fly out</button>
+</nav>
+<details id="how"><summary>Sources</summary>
+<p>Every dot is a catalogued object at its measured place.</p>
+<ul>
+<li>Nearby galaxies, with distances and sizes: <a href="https://heasarc.gsfc.nasa.gov/w3browse/all/neargalcat.html">Updated Nearby Galaxy Catalog</a>, Karachentsev and others, 2013.</li>
+<li>43,223 galaxies further out: <a href="https://heasarc.gsfc.nasa.gov/w3browse/all/twomassrsc.html">2MASS Redshift Survey</a>, Huchra and others, 2012.</li>
+<li>45,000 quasars, picked at random from 986,907: <a href="https://heasarc.gsfc.nasa.gov/w3browse/all/milliquas.html">Million Quasars Catalog</a>, Flesch.</li>
+</ul>
+<p>Past the nearby galaxies, distance comes from redshift (Planck 2018 cosmology), which stretches dense clusters into streaks pointing at us. The empty wedges are where our own galaxy's dust hides the view, and quasar surveys have covered some parts of the sky far better than others. Nearby galaxies are drawn at their true size and squashed to their measured shape, but their arms, dust and colours are illustrations, and so are the faint galaxies in the far background and the spots on the outer shell. In the cosmic web, colour shows crowding: violet is sparse, gold is dense. Rings mark rough sizes: these structures have no sharp edges.</p></details>
+<script src="../../shared/vendor/three.min.js"></script>
+<script src="look.js?v=1"></script>
+<script src="app.js?v=3"></script>
+<script src="../../shared/ot-corner.js?v=9" defer></script>
+</body>
+</html>

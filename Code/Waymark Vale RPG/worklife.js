@@ -1421,8 +1421,8 @@ let wlGrowTimer = 0;
     }
     const left = (until - performance.now()) / 420;
     ctx.save();
-    const sx = tree.x - cam.x;
-    const sy = tree.y - cam.y;
+    const sx = atX(tree, cam);
+    const sy = atY(tree, cam);
     ctx.translate(sx, sy);
     ctx.rotate(Math.sin(now / 28) * 0.035 * left);
     ctx.translate(-sx, -sy);
@@ -1439,8 +1439,8 @@ let wlGrowTimer = 0;
 function drawTreeLife(prop, cam, now) {
   const rec = prop.tree;
   const stage = treeStage(rec);
-  const x = prop.x - cam.x;
-  const y = prop.y - cam.y;
+  const x = atX(prop, cam);
+  const y = atY(prop, cam);
   const b = y + 14;
   if (!stage) return;
   if (stage === "logs" || stage === "stump") {
@@ -1491,14 +1491,14 @@ function drawTreeLife(prop, cam, now) {
   const sprite = typeof treeSprite === "function" ? treeSprite(rec.t, rec.grain || 0) : null;
   if (!sprite) return;
   const scale = 0.45 + g * 0.55;
-  const base = prop.y - cam.y + TILE / 2 - 5;
+  const base = atY(prop, cam) + TILE / 2 - 5;
   ctx.drawImage(sprite.canvas, x - sprite.ax * scale, base - sprite.ay * scale, sprite.w * scale, sprite.h * scale);
 }
 
 function drawFelling(prop, cam, now, chunk) {
   const elapsed = (now - prop.start) / 1000;
-  const x = prop.x - cam.x;
-  const base = prop.y - cam.y + TILE / 2 - 5;
+  const x = atX(prop, cam);
+  const base = atY(prop, cam) + TILE / 2 - 5;
   const fall = Math.min(1, elapsed / 1.4);
   const angle = (prop.side || 1) * (Math.PI / 2) * fall * fall * fall;
   const fade = elapsed < 1.4 ? 1 : Math.max(0, 1 - (elapsed - 1.4) / 0.4);
@@ -1570,8 +1570,9 @@ function drawFieldTile(stage, wet, x, y, tx, ty, now, hash) {
     if (!fence.tiles) return;
     for (const key of fence.tiles) {
       const [tx, ty] = key.split(",").map(Number);
-      const x = tx * TILE + TILE / 2 - cam.x;
-      const y = ty * TILE + TILE / 2 - cam.y;
+      const [left, top] = tileRect(tx, ty, cam);
+      const x = left + TILE / 2;
+      const y = top + TILE / 2;
       if (x < -TILE || y < -TILE || x > visibleWidth() + TILE || y > visibleHeight() + TILE) continue;
       const state = fence.demoStage ? { stage: fence.demoStage(tx, ty), wet: false } : cropState(fence, tx, ty);
       drawFieldTile(state.stage, state.wet, x, y, tx, ty, now, hashString(key));
@@ -1604,8 +1605,8 @@ function propBusy(prop, ms = 1600) {
 
 // What's been made, and what's going on, at each kind of workplace.
 function drawPropWork(prop, cam, now) {
-  const x = prop.x - cam.x;
-  const y = prop.y - cam.y;
+  const x = atX(prop, cam);
+  const y = atY(prop, cam);
   const b = y + 14;
   const n = prop.demoStock ?? propStock(prop);
   const busy = propBusy(prop);
@@ -1738,9 +1739,12 @@ function drawPropWork(prop, cam, now) {
       prop.flights = (prop.flights || []).filter((f) => nowT - f.t0 < f.dur);
       for (const f of prop.flights) {
         const t = (nowT - f.t0) / f.dur;
-        const fx = f.fromX + (prop.x - f.fromX) * t - cam.x;
-        const fy = f.fromY + (prop.y - 12 - f.fromY) * t - Math.sin(t * Math.PI) * 10 - cam.y;
-        const a = Math.atan2(prop.y - 12 - f.fromY, prop.x - f.fromX);
+        const archer = { x: f.fromX, y: f.fromY + 12 };
+        const ax = atX(archer, cam);
+        const ay = atY(archer, cam) - 12;
+        const fx = ax + (x - ax) * t;
+        const fy = ay + (y - 12 - ay) * t - Math.sin(t * Math.PI) * 10;
+        const a = Math.atan2(y - 12 - ay, x - ax);
         strokeLine(fx - Math.cos(a) * 7, fy - Math.sin(a) * 7, fx, fy, "#c9a56b", 1.2);
       }
       break;

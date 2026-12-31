@@ -118,6 +118,8 @@ async function applyFoeRiders(foe, victim) {
       appendCombatLog(`${rider.text}, but your elven blood shrugs it off.`);
       continue;
     }
+    if (rider.on && !rider.on.includes(strikeOf(foe)?.name)) continue;
+    if (rider.charge && !foeCharged(foe)) continue;
     if (hasCondition(victim, rider.cond)) continue;
     const dc = rider.dc ? rider.dc + foeTierBonus(foe) : null;
     if (rider.save) {
@@ -134,6 +136,7 @@ async function applyFoeRiders(foe, victim) {
     if (status) {
       appendCombatLog(`${rider.text}: ${victim === player ? "you are" : `${entName(victim)} is`} ${CONDITIONS[rider.cond].name.toLowerCase()}.`);
       if (victim === player && ["paralyzed", "stunned", "unconscious", "incapacitated"].includes(rider.cond)) endConcentration("You lose your focus.");
+      if (victim === player) await explainCondition(foe, status, { name: strikeOf(foe)?.name, text: rider.text, save: rider.save });
     }
   }
 }
@@ -199,7 +202,7 @@ async function heroTakesSpellDamage(amount, type, label, options = {}) {
   if (adjusted.note && combatState) appendCombatLog(`(${adjusted.note})`);
   updateHud();
   if (damage > 0) await afterHeroDamaged(damage, options.source || null, { label });
-  if (player.hp <= 0 && combatState) await heroFalls();
+  if (player.hp <= 0 && combatState && (damage > 0 || !combatState.dying)) await heroFalls();
   return damage;
 }
 
@@ -649,6 +652,8 @@ async function allyTurn(fight, f) {
   f.reaction = true;
   focusOn(f);
   updateCombatPanel();
+  await turnBanner(f.ent.name || f.ent.kind, "Your side", "ally");
+  if (!fightLive(fight)) return;
   await tickStatuses(f.ent, "start");
   await zonesOnTurn(f, "start");
   if (!fighterAlive(f) || !fightLive(fight)) return;
@@ -658,8 +663,8 @@ async function allyTurn(fight, f) {
     await allyFightStep(f, effectiveSpeed(f.ent, f.speed));
   }
   if (fighterAlive(f)) await tickStatuses(f.ent, "end");
+  await turnRest(fight);
   fight.actor = null;
-  await combatWait(0.15);
 }
 
 async function allyFightStep(f, budget) {
@@ -1101,9 +1106,14 @@ async function spellRoll(ctx, dice, options = {}) {
   if (options.flat) flat.push({ value: options.flat, label: options.flatLabel || ctx.ability.toUpperCase() });
   if (!ctx.inCombat || !combatState) {
     let total = (options.flat || 0);
-    for (const group of groups) total += rollDicePlain(group.count, group.sides);
+    const thrown = [];
+    for (const group of groups) for (let i = 0; i < group.count; i += 1) {
+      const value = 1 + Math.floor(Math.random() * group.sides);
+      if (group.sides === sides) thrown.push(value);
+      total += value;
+    }
     total = Math.max(options.min ?? 0, total);
-    showDiceRoll({ roll: total - (options.flat || 0), bonus: options.flat || 0, total, label: ctx.spell.name }, { die: `d${sides}`, reason: options.title || ctx.spell.name, breakdown: `${count * mult}d${sides}${modText(options.flat || 0)} = ${total}` });
+    showDiceRoll({ roll: total - (options.flat || 0), bonus: options.flat || 0, total, label: ctx.spell.name }, { die: `d${sides}`, values: thrown, reason: options.title || ctx.spell.name, breakdown: `${count * mult}d${sides}${modText(options.flat || 0)} = ${total}` });
     return total;
   }
   const result = await rollDamageTray({

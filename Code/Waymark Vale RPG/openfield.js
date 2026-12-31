@@ -34,9 +34,10 @@ let viewSquares = { x0: 0, y0: 0, x1: 0, y1: 0 };
 let gridSpots = [];
 
 function squaresInView(cam) {
+  const seen = worldInView(cam);
   viewSquares = withinRoom({
-    x0: Math.floor(cam.x / TILE), y0: Math.floor(cam.y / TILE),
-    x1: Math.floor((cam.x + visibleWidth()) / TILE), y1: Math.floor((cam.y + visibleHeight()) / TILE),
+    x0: Math.floor(seen.x0 / TILE), y0: Math.floor(seen.y0 / TILE),
+    x1: Math.floor(seen.x1 / TILE), y1: Math.floor(seen.y1 / TILE),
   });
   gridSpots = combatState.fighters.filter(fighterAlive).map((f) => [f.ent.x / TILE - 0.5, f.ent.y / TILE - 0.5]);
   return viewSquares;
@@ -81,7 +82,7 @@ function openFightCamera(fight) {
   const { top, bottom } = fightHudSpace();
   const tiles = fight.fighters.map(fighterTile);
   const span = (key) => Math.max(...tiles.map((t) => t[key])) - Math.min(...tiles.map((t) => t[key]));
-  const fits = Math.min(window.innerWidth / ((span("tx") + 6) * TILE), (window.innerHeight - top - bottom) / ((span("ty") + 5) * TILE));
+  const fits = Math.min(window.innerWidth / ((span(turnNow() % 2 ? "ty" : "tx") + 6) * TILE), (window.innerHeight - top - bottom) / ((span(turnNow() % 2 ? "tx" : "ty") + 5) * TILE));
   const legible = 26 / TILE;
   targetZoom = clamp(Math.min(targetZoom, Math.max(fits, legible)), minZoom(), maxZoom());
   fight.focus = null;
@@ -91,17 +92,19 @@ function openFightCamera(fight) {
 
 // Between you and whoever you're facing, but never so far over that you leave the middle of the screen.
 function leanToward(ent, other) {
-  const y = ent.y + (combatState.focusShift || 0);
-  if (!other || !(other.hp > 0) || other.fled) return { x: ent.x, y };
+  const shift = fromView(0, combatState.focusShift || 0);
+  if (!other || !(other.hp > 0) || other.fled) return { x: ent.x + shift.x, y: ent.y + shift.y };
   const roomX = (window.innerWidth * 0.2) / targetZoom;
   const { top, bottom } = fightHudSpace();
   const roomY = Math.max(0, (window.innerHeight - top - bottom) / 2 - 90) / targetZoom;
-  return { x: ent.x + clamp((other.x - ent.x) / 2, -roomX, roomX), y: y + clamp((other.y - ent.y) / 2, -roomY, roomY) };
+  const gap = toView((other.x - ent.x) / 2, (other.y - ent.y) / 2);
+  const lean = fromView(clamp(gap.x, -roomX, roomX), clamp(gap.y, -roomY, roomY));
+  return { x: ent.x + shift.x + lean.x, y: ent.y + shift.y + lean.y };
 }
 
 function screenSpot(ent) {
   const cam = camera();
-  return { x: (ent.x - cam.x) * cameraZoom, y: (ent.y - 16 - cam.y) * cameraZoom };
+  return { x: (atX(ent, cam)) * cameraZoom, y: (atY(ent, cam) - 16) * cameraZoom };
 }
 
 function comfortablyInView(ent) {
@@ -149,7 +152,10 @@ function lookAtFighter(fighter) {
   const c = combatState;
   if (!c || !fighterAlive(fighter)) return;
   if (fighter.hero) lookBack();
-  else setLook({ x: fighter.ent.x, y: fighter.ent.y + (c.focusShift || 0) });
+  else {
+    const shift = fromView(0, c.focusShift || 0);
+    setLook({ x: fighter.ent.x + shift.x, y: fighter.ent.y + shift.y });
+  }
 }
 
 function lookBack() {
@@ -209,7 +215,8 @@ function fightDrag(event) {
     fightHands.pinch = gap;
   }
   const share = fightHands.down.size;
-  setLook({ x: cameraFollow.x - dx / cameraZoom / share, y: cameraFollow.y - dy / cameraZoom / share });
+  const drag = fromView(dx / cameraZoom / share, dy / cameraZoom / share);
+  setLook({ x: cameraFollow.x - drag.x, y: cameraFollow.y - drag.y });
   cameraFollow.x = combatState.look.x;
   cameraFollow.y = combatState.look.y;
   combatState.hover = null;
@@ -248,8 +255,8 @@ function drawEdgeMarks(cam) {
   ctx.textBaseline = "middle";
   for (const fighter of c.fighters) {
     if (!fighterAlive(fighter)) continue;
-    const x = (fighter.ent.x - cam.x) * cameraZoom;
-    const y = (fighter.ent.y - 16 - cam.y) * cameraZoom;
+    const x = (atX(fighter.ent, cam)) * cameraZoom;
+    const y = (atY(fighter.ent, cam) - 16) * cameraZoom;
     if (x > -8 && x < w + 8 && y > -8 && y < h + 8) continue;
     const dx = x - cx;
     const dy = y - cy;
@@ -356,8 +363,8 @@ function drawLongWalk(cam, now) {
   const line = (steps, start, color) => {
     ctx.strokeStyle = color;
     ctx.beginPath();
-    ctx.moveTo(start.tx * TILE + TILE / 2 - cam.x, start.ty * TILE + TILE / 2 - cam.y + 6);
-    for (const step of steps) ctx.lineTo(step.tx * TILE + TILE / 2 - cam.x, step.ty * TILE + TILE / 2 - cam.y + 6);
+    tileLine(start, cam);
+    for (const step of steps) tileLine(step, cam);
     ctx.stroke();
   };
   ctx.save();
@@ -397,7 +404,7 @@ function escapeAction() {
   const held = statusMods(player).speedZero || hasCondition(player, "restrained") || hasCondition(player, "grappled");
   return {
     id: "escape", icon: "⇥", label: "Break Away", cost: "action",
-    detail: `Run for it: ${SKILLS[skill].name} against DC ${breakawayDc()}, harder for each foe beside you. It's free once you're 30 ft from every foe, or out of their sight.`,
+    detail: `Run for it: ${SKILLS[skill].name}, harder for each foe beside you. It's free once you're 30 ft from every foe, or out of their sight.`,
     blocked: held ? "You're held fast." : hasCondition(player, "prone") ? "Not from the ground." : !canPay("action") ? "No action left. Get 30 ft clear or out of sight." : "",
     run: () => heroAct(async (fight) => {
       if (!canPay("action")) return;

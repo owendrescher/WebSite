@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=20261231">
+  <link rel="stylesheet" href="./styles.css?v=20261231b">
   <style>
   </style>
 </head>
@@ -78,6 +78,7 @@
           </h2>
         </div>
         <div class="panel-actions">
+          <a class="ghost-button browser-only" id="spotify-link" target="_blank" rel="noopener" hidden>Open Spotify</a>
           <button class="ghost-button browser-only" id="song-toggle" type="button" aria-expanded="false" aria-controls="song-panel">Find a song</button>
           <button class="ghost-button" id="manual-toggle" type="button" aria-expanded="false">Manual lyrics</button>
           <button class="ghost-button" id="jump-button" type="button">Following active line</button>
@@ -134,6 +135,7 @@
             <li>Paste its Client ID here. Leave the Client Secret where it is.</li>
           </ol>
           <div><input id="spotify-id" type="text" placeholder="Client ID" aria-label="Client ID" autocomplete="off" spellcheck="false"><button class="ghost-button attention" type="submit">Sign in with Spotify</button></div>
+          <p>Your sign-in is kept in this browser only, and Sign out deletes it. To find lyrics, song names go to lrclib.net and the lyrics to Google Translate. This site stores none of it.</p>
         </form>
       </div>
       <div class="manual-panel hidden" id="manual-panel">
@@ -190,10 +192,10 @@
   </main>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="./romanize.js"></script>
-  <script src="./pipeline.js"></script>
+  <script src="./pipeline.js?v=2"></script>
   <script src="./word-links.js"></script>
-  <script src="./source.js?v=1"></script>
-  <script src="./app.js?v=20261231"></script>
+  <script src="./source.js?v=3"></script>
+  <script src="./app.js?v=20261231b"></script>
 <script src="../../shared/ot-corner.js?v=9" defer></script>
 </body>
 </html>

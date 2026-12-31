@@ -106,6 +106,9 @@ HELPERS = [
            [PY, "-u", "-c", "import sys; sys.path.insert(0, sys.argv[1]); import app; "
             "app.app.run(host='127.0.0.1', port=15000, threaded=True)", str(ROOT / "tools" / "article-screenshotter" / "3.1")],
            "/api/health", "article-screenshotter"),
+    # Video Finder, Video Editor and Caption Helper.
+    Helper("Media", "tools/media-helper", ("api/",), int(os.environ.get("MEDIA_PORT", "8977")), [PY, "-u", str(ROOT / "tools" / "media-helper" / "server.py")],
+           "/api/health", "media-helper", {"MEDIA_PORT": os.environ.get("MEDIA_PORT", "8977")}),
 ]
 LYRICS = "Dual Lyrics"
 if shutil.which("powershell"):

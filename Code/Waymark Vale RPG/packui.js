@@ -14,7 +14,8 @@ const PACK_FILTERS = [
   ["arms", "Arms", (item) => ["weapon", "ammo"].includes(item.type)],
   ["armor", "Armor", (item) => ["armor", "shield"].includes(item.type)],
   ["worn", "Worn", (item) => ["wondrous", "trinket", "pack"].includes(item.type)],
-  ["use", "Use", (item) => item.type === "consumable"],
+  ["use", "Use", (item) => item.type === "consumable" || itemCatalog[item.id]?.usable],
+  ["make", "Materials", (item) => ["material", "tool", "ore", "hide", "reagent", "gem", "scrap"].includes(itemCategory(item))],
   ["loot", "Loot", (item) => item.type === "loot"],
 ];
 const PACK_SORTS = [["kind", "Kind"], ["rarity", "Rarity"], ["value", "Value"], ["weight", "Weight"], ["name", "Name"]];
@@ -161,7 +162,7 @@ function dollSection() {
   for (const index of [0, 1]) {
     const button = gearButton(String(index + 1), () => {
       if (player.gear.set !== index) swapWeaponSet();
-    }, player.gear.set === index ? "active" : "", "Two sets to swap between (X)");
+    }, player.gear.set === index ? "active" : "", "Two sets of weapons to swap between");
     button.setAttribute("aria-pressed", String(player.gear.set === index));
     sets.append(button);
   }
@@ -278,7 +279,7 @@ function packSection() {
   const grid = gearEl("div", "pack-grid");
   grid.id = "packGrid";
   for (const { item, items } of shown) {
-    const tile = itemTile(item, { count: items.length, onClick: () => selectGear(item.uid), onDouble: () => (item.slot ? equipInventoryItem(item.uid) : item.type === "consumable" ? useGearFromPanel(item) : null) });
+    const tile = itemTile(item, { count: items.length, onClick: () => selectGear(item.uid), onDouble: () => (item.slot ? equipInventoryItem(item.uid) : item.type === "consumable" || itemCatalog[item.id]?.usable ? useGearFromPanel(item) : null) });
     if (packView.selected && items.some((held) => held.uid === packView.selected)) tile.classList.add("selected");
     const verdict = item.slot ? compareWithEquipped(item) : null;
     if (verdict?.gain > 0) tile.append(gearEl("span", "tile-better", "▲"));
@@ -342,6 +343,7 @@ function detailSection() {
     if (isAttuned(item)) actions.append(gearButton("End bond", () => endAttunement(item.uid), "", "Frees one of your three attunements"));
     else actions.append(gearButton("Attune (short rest)", () => attuneByResting(item.uid), "", "An hour spent with it. You can be attuned to three things"));
   }
+  if (itemCatalog[item.id]?.usable) actions.append(gearButton(item.id === "waterskin" ? "Drink" : "Sharpen", () => useGearFromPanel(item), "primary"));
   if (item.type === "consumable") {
     if (!item.zap) actions.append(gearButton(item.xp ? "Read" : item.cat === "food" ? "Eat" : "Drink", () => useGearFromPanel(item), "primary"));
     if (!player.gear.belt.slice(0, beltSize()).includes(item.id)) {

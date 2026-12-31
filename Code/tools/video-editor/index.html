@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script src="../../shared/ot-load.js?v=6"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="../../shared/icons/video-editor.svg?v=a3d38f">
+    <title>Video Editor</title>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400..800;1,400..700&family=Anton&family=Bangers&family=Bungee&family=Caveat:wght@700&family=Montserrat:wght@900&family=Oswald:wght@600&family=Permanent+Marker&family=Playfair+Display:ital,wght@0,600;1,600&family=Special+Elite&family=Tilt+Neon&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=6">
+</head>
+<body>
+<header id="bar">
+  <h1>Video Editor</h1>
+  <button id="undo" type="button" title="Undo, Ctrl+Z">Undo</button><button id="redo" type="button" title="Redo, Ctrl+Y">Redo</button>
+  <span class="gap"></span>
+  <div id="shape" role="group" aria-label="Shape of the video"></div>
+  <span class="gap"></span>
+  <span id="kept" role="status"></span><button id="fresh" type="button">New project</button>
+  <button id="export" type="button" class="go">Export</button>
+</header>
+<main>
+  <nav id="rail" aria-label="Things to add"></nav>
+  <section id="panel" aria-live="off"></section>
+  <section id="monitor"><div id="stage"><canvas id="view" width="1280" height="720"></canvas><div id="box" hidden><i class="turn" title="Turn"></i><i class="size" title="Resize"></i></div><div id="gx" class="guide" hidden></div><div id="gy" class="guide" hidden></div><div id="pickbox" hidden></div>
+    <label id="hint">Drop videos, music or pictures here<span>or click to choose files</span><input id="files" type="file" multiple accept="video/*,audio/*,image/*,.mkv,.avi,.wmv,.flv,.mts,.m2ts,.ts,.3gp,.ogv,.mpg,.mpeg,.vob,.m4v" hidden></label></div>
+    <div id="deck"><button id="first" type="button" aria-label="Go to the start" title="Home">⏮</button><button id="play" type="button" title="Space">Play</button><output id="clock">0:00.0 / 0:00.0</output></div></section>
+  <aside id="inspect" aria-label="Settings"></aside>
+</main>
+<section id="edit"><div id="tools"></div>
+  <div id="time" tabindex="0" aria-label="Timeline"><div id="lanes"><canvas id="rule" height="26"></canvas><div class="lane" id="texts" data-name="Text"></div><div class="lane" id="overs" data-name="On top"></div><div class="lane tall" id="clips" data-name="Video"></div><div class="lane" id="music" data-name="Sound"></div><div id="head"></div></div></div></section>
+<div id="menu" popover role="menu"></div>
+<dialog id="busy"><h2 id="what"></h2><progress id="done" max="1"></progress><p id="note"></p><button id="stop" type="button">Cancel</button></dialog>
+<dialog id="out"></dialog>
+<div id="say" role="status" hidden></div>
+<script src="../../tools/media-helper/client.js?v=1"></script>
+<script src="../../tools/media-helper/engine.js?v=3"></script>
+<script src="../../tools/media-helper/ears.js?v=1"></script>
+<script src="looks.js?v=1"></script>
+<script src="app.js?v=9"></script>
+<script src="../../shared/ot-corner.js?v=9" defer></script>
+</body>
+</html>

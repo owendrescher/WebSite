@@ -145,7 +145,7 @@ function spellcastingActions() {
   if (hold) {
     list.push({
       id: "breakfree", icon: "✋", label: "Break Free", cost: "action", kind: "class",
-      detail: `Athletics or Acrobatics against DC ${hold.data.escape} to escape ${hold.name.toLowerCase()}.`,
+      detail: `Athletics or Acrobatics to escape ${hold.name.toLowerCase()}.`,
       blocked: !canPay("action") ? "No action left." : "",
       run: () => heroAct(async (fight) => {
         pay("action");
@@ -495,7 +495,7 @@ function spellTipText(at) {
     } else if (!problem && mode.kind === "spell" && spell.save && !fighter.hero && entSide(fighter.ent) === "foe") {
       const bonus = abilityModOf(fighter.ent, spell.save.ability);
       const fail = clamp((spellSaveDcFor(mode.entry.ability) - bonus - 1) / 20, 0.05, 0.95);
-      odds = `<br>${spell.save.ability.toUpperCase()} save ${modSign(bonus)} vs DC ${spellSaveDcFor(mode.entry.ability)} · <b>${Math.round(fail * 100)}%</b> to fail`;
+      odds = `<br>${spell.save.ability.toUpperCase()} save ${modSign(bonus)} · <b>${Math.round(fail * 100)}%</b> to fail`;
     }
     return `<b>${escapeHtml(spell.name)}</b> → ${escapeHtml(name)}<br>${problem ? `<span class="warn">${escapeHtml(problem)}</span>` : "Click to choose"}${odds}`;
   }
@@ -536,8 +536,8 @@ function drawSpellTargeting(cam, now) {
     }
   }
   for (const ent of mode.picks) {
-    const x = ent.x - cam.x;
-    const y = ent.y - cam.y + 14;
+    const x = atX(ent, cam);
+    const y = atY(ent, cam) + 14;
     const count = mode.picks.filter((e) => e === ent).length;
     ctx.strokeStyle = "#f4d78a";
     ctx.lineWidth = 2.5;

@@ -79,8 +79,8 @@ function grainRandom(grain) {
 }
 
 function actorOnScreen(actor, cam, margin = TILE * 1.5) {
-  const sx = actor.x - cam.x;
-  const sy = actor.y - cam.y;
+  const sx = atX(actor, cam);
+  const sy = atY(actor, cam);
   return sx > -margin && sx < visibleWidth() + margin && sy > -margin && sy < visibleHeight() + margin;
 }
 
@@ -208,11 +208,17 @@ function treesAreBaked() {
 
 // Terrain around a chunk, including a margin from its neighbours so that
 // shapes crossing a chunk border are painted identically on both sides.
+// Whole squares (tiles or chunks) keep whole numbers when the view turns.
+function viewChunk(cx, cy, turn = turnNow()) {
+  const at = toView(cx + 0.5, cy + 0.5, turn);
+  return { x: Math.floor(at.x), y: Math.floor(at.y) };
+}
+
 function paddedTerrain(chunk) {
   const terrain = new Array(PAD_SIZE * PAD_SIZE);
   const grain = new Int32Array(PAD_SIZE * PAD_SIZE);
-  const baseTx = chunk.cx * CHUNK_TILES - TERRAIN_PAD;
-  const baseTy = chunk.cy * CHUNK_TILES - TERRAIN_PAD;
+  let baseTx = chunk.cx * CHUNK_TILES - TERRAIN_PAD;
+  let baseTy = chunk.cy * CHUNK_TILES - TERRAIN_PAD;
   for (let oy = -1; oy <= 1; oy += 1) {
     for (let ox = -1; ox <= 1; ox += 1) {
       const record = generateChunkTerrain(chunk.cx + ox, chunk.cy + oy);
@@ -231,6 +237,23 @@ function paddedTerrain(chunk) {
         }
       }
     }
+  }
+  // Seen from another side, the same tiles are laid out afresh, so that everything painted
+  // on them still stands the right way up.
+  const turn = turnNow();
+  if (turn) {
+    const flatTerrain = terrain.slice();
+    const flatGrain = grain.slice();
+    const last = PAD_SIZE - 1;
+    for (let py = 0; py < PAD_SIZE; py += 1) for (let px = 0; px < PAD_SIZE; px += 1) {
+      const [vx, vy] = turn === 1 ? [last - py, px] : turn === 2 ? [last - px, last - py] : [py, last - px];
+      const kind = flatTerrain[py * PAD_SIZE + px];
+      terrain[vy * PAD_SIZE + vx] = turn % 2 && kind === "bridgeH" ? "bridgeV" : turn % 2 && kind === "bridgeV" ? "bridgeH" : kind;
+      grain[vy * PAD_SIZE + vx] = flatGrain[py * PAD_SIZE + px];
+    }
+    const at = viewChunk(chunk.cx, chunk.cy, turn);
+    baseTx = at.x * CHUNK_TILES - TERRAIN_PAD;
+    baseTy = at.y * CHUNK_TILES - TERRAIN_PAD;
   }
   return {
     baseTx,
@@ -747,10 +770,16 @@ const tintScratch = makeCanvas(PAD_SIZE, PAD_SIZE);
 const tintScratchCtx = tintScratch.getContext("2d", { willReadFrequently: true });
 const tintImage = tintScratchCtx.createImageData(PAD_SIZE, PAD_SIZE);
 
-function paintChunk(g, chunk, scale, bakeTrees) {
+// Painted in steps, so that a stretch of country can be spread over several frames.
+function* paintChunkSteps(g, chunk, scale, bakeTrees) {
+  if (!isTestChunk(chunk.cx, chunk.cy)) {
+    for (let oy = -1; oy <= 1; oy += 1) for (let ox = -1; ox <= 1; ox += 1) {
+      while (!growChunkTerrain(chunk.cx + ox, chunk.cy + oy, groundCrew.until)) yield;
+    }
+  }
   const pad = paddedTerrain(chunk);
-  const originX = chunk.cx * CHUNK_SIZE;
-  const originY = chunk.cy * CHUNK_SIZE;
+  const originX = (pad.baseTx + TERRAIN_PAD) * TILE;
+  const originY = (pad.baseTy + TERRAIN_PAD) * TILE;
   const level = scale >= 1 ? 2 : scale >= 0.5 ? 1 : 0;
 
   // 1. Base colour: a tiny per-tile image, scaled up smoothly. This alone gives
@@ -762,8 +791,9 @@ function paintChunk(g, chunk, scale, bakeTrees) {
     for (let px = 0; px < PAD_SIZE; px += 1) {
       const index = py * PAD_SIZE + px;
       const kind = STANDS_ON_NEIGHBOURS.has(pad.terrain[index]) ? groundUnderTree(pad, px, py, index) : pad.terrain[index];
-      const tx = pad.baseTx + px;
-      const ty = pad.baseTy + py;
+      const spot = fromView(pad.baseTx + px + 0.5, pad.baseTy + py + 0.5);
+      const tx = spot.x - 0.5;
+      const ty = spot.y - 0.5;
       const rgb = CLIMATE_TINTED.has(kind) ? grassTintAt(tx * TILE, ty * TILE) : GROUND_RGB[kind] || GROUND_RGB.grass;
       // Long, faint swells of light only: anything near tile size reads as blotches.
       const broad = smoothNoise(tx * 0.026, ty * 0.026, tintA) * 0.65 + smoothNoise(tx * 0.083, ty * 0.083, tintB) * 0.35;
@@ -789,6 +819,7 @@ function paintChunk(g, chunk, scale, bakeTrees) {
     PAD_SIZE * TILE,
   );
 
+  yield;
   // 2. Painted terrain masses, lowest first.
   const paint = (matches, grow, jitter, color) => {
     // Most chunks hold only a few kinds of ground: skip the rest without looking,
@@ -815,42 +846,42 @@ function paintChunk(g, chunk, scale, bakeTrees) {
   const isWaterBody = isOneOf("water", "shallow", "bridgeH", "bridgeV");
   const isDeep = isOneOf("water", "bridgeH", "bridgeV");
 
-  paint(isOneOf("marsh"), 7, 12, "rgba(74,112,86,0.55)");
-  paint(isOneOf("marsh"), 2, 10, "rgba(70,110,92,0.5)");
-  paint(isOneOf("sand"), 7, 10, "#c8b873");
-  paint(isOneOf("sand"), 4, 8, "#dccb88");
-  paint(isOneOf("dirt"), 6, 9, "#6a5a3b");
-  paint(isOneOf("dirt"), 3, 8, "#8d7a52");
-  paint(isOneOf("scree"), 5, 9, "#6f6e66");
-  paint(isOneOf("ice"), 4, 9, "#a7cfe0");
-  paint(isOneOf("lava"), 3, 9, "#e2571f");
-  paint(isOneOf("field"), 4, 6, "#6f6a31");
-  paint(isOneOf("field"), 2, 5, "#a09345");
-  paint(isOneOf("garden"), 4, 6, "#4d3e26");
-  paint(isOneOf("garden"), 2, 5, "#6b5734");
-  paint(isOneOf("grave"), 4, 8, "#55694b");
-  paint(isOneOf("yard"), 6, 9, "#67583a");
-  paint(isOneOf("yard"), 3, 8, "#93825a");
+  yield paint(isOneOf("marsh"), 7, 12, "rgba(74,112,86,0.55)");
+  yield paint(isOneOf("marsh"), 2, 10, "rgba(70,110,92,0.5)");
+  yield paint(isOneOf("sand"), 7, 10, "#c8b873");
+  yield paint(isOneOf("sand"), 4, 8, "#dccb88");
+  yield paint(isOneOf("dirt"), 6, 9, "#6a5a3b");
+  yield paint(isOneOf("dirt"), 3, 8, "#8d7a52");
+  yield paint(isOneOf("scree"), 5, 9, "#6f6e66");
+  yield paint(isOneOf("ice"), 4, 9, "#a7cfe0");
+  yield paint(isOneOf("lava"), 3, 9, "#e2571f");
+  yield paint(isOneOf("field"), 4, 6, "#6f6a31");
+  yield paint(isOneOf("field"), 2, 5, "#a09345");
+  yield paint(isOneOf("garden"), 4, 6, "#4d3e26");
+  yield paint(isOneOf("garden"), 2, 5, "#6b5734");
+  yield paint(isOneOf("grave"), 4, 8, "#55694b");
+  yield paint(isOneOf("yard"), 6, 9, "#67583a");
+  yield paint(isOneOf("yard"), 3, 8, "#93825a");
   // Water sits in three bands, with a sandy bank around the outside.
-  paint(isWaterBody, 12, 10, "#a9a26c");
-  paint(isWaterBody, 7, 9, "#6fb2ad");
-  paint(isDeep, 6, 9, "#3f97ae");
+  yield paint(isWaterBody, 12, 10, "#a9a26c");
+  yield paint(isWaterBody, 7, 9, "#6fb2ad");
+  yield paint(isDeep, 6, 9, "#3f97ae");
   const deepInner = (terrain, px, py) => isDeep(terrain)
     && isDeep(pad.at(px - 1, py) ?? "water") && isDeep(pad.at(px + 1, py) ?? "water")
     && isDeep(pad.at(px, py - 1) ?? "water") && isDeep(pad.at(px, py + 1) ?? "water");
   deepInner.names = isDeep.names;
-  paint(deepInner, 8, 12, "#2e7f9c");
-  paint(isOneOf("path"), 7, 7, "#5f4e30");
-  paint(isOneOf("path"), 3.5, 6, "#b2955f");
-  paint(isOneOf("plaza"), 0, 1, "#7f6c4b");
-  paint(isOneOf("stone"), 6, 8, "#4a4944");
-  paint(isOneOf("stone"), 3, 7, "#8a877c");
-  paint(isOneOf("redrock"), 6, 8, "#5a3520");
-  paint(isOneOf("redrock"), 3, 7, "#a9633f");
-  paint(isOneOf("basalt"), 6, 8, "#1d1a19");
-  paint(isOneOf("basalt"), 3, 7, "#3d3936");
-  paint(isOneOf("snowrock"), 6, 8, "#76828d");
-  paint(isOneOf("snowrock"), 3, 7, "#d9e0e5");
+  yield paint(deepInner, 8, 12, "#2e7f9c");
+  yield paint(isOneOf("path"), 7, 7, "#5f4e30");
+  yield paint(isOneOf("path"), 3.5, 6, "#b2955f");
+  yield paint(isOneOf("plaza"), 0, 1, "#7f6c4b");
+  yield paint(isOneOf("stone"), 6, 8, "#4a4944");
+  yield paint(isOneOf("stone"), 3, 7, "#8a877c");
+  yield paint(isOneOf("redrock"), 6, 8, "#5a3520");
+  yield paint(isOneOf("redrock"), 3, 7, "#a9633f");
+  yield paint(isOneOf("basalt"), 6, 8, "#1d1a19");
+  yield paint(isOneOf("basalt"), 3, 7, "#3d3936");
+  yield paint(isOneOf("snowrock"), 6, 8, "#76828d");
+  yield paint(isOneOf("snowrock"), 3, 7, "#d9e0e5");
 
   // 3. Per-tile marks, batched by colour. Neighbouring padded tiles draw too, so
   //    anything overhanging the chunk edge appears on both sides of the seam.
@@ -870,6 +901,7 @@ function paintChunk(g, chunk, scale, bakeTrees) {
         }
         paintTileDetail(ink, terrain, wx, wy, pad.grain[index], level, (dx, dy) => pad.at(px + dx, py + dy));
       }
+      yield;
     }
     ink.flush(g);
     for (let py = 1; py < PAD_SIZE - 1; py += 1) {
@@ -911,7 +943,15 @@ function paintChunk(g, chunk, scale, bakeTrees) {
   }
 }
 
+function paintChunk(g, chunk, scale, bakeTrees) {
+  const { until } = groundCrew;
+  groundCrew.until = Infinity;
+  for (const step of paintChunkSteps(g, chunk, scale, bakeTrees)) void step;
+  groundCrew.until = until;
+}
+
 function releaseBake(chunk) {
+  if (groundCrew.job?.chunk === chunk) groundCrew.job = null;
   if (!chunk.bake) return;
   bakeState.bytes -= chunk.bake.bytes;
   bakeState.canvases.delete(chunk);
@@ -931,18 +971,52 @@ function evictBakes(protectedStamp) {
   }
 }
 
-function bakeChunk(chunk, now) {
+let lastGroundAt = 0;
+// One chunk is painted at a time, a few milliseconds of it in each frame.
+const groundCrew = { job: null, until: Infinity };
+
+function workOnGround(chunk, budgetMs) {
+  const scale = bakeScaleForView();
+  const bakeTrees = treesAreBaked();
+  let { job } = groundCrew;
+  if (!job || job.chunk !== chunk || job.scale !== scale || job.turn !== turnNow() || job.bakeTrees !== bakeTrees) {
+    const size = Math.ceil(CHUNK_SIZE * scale);
+    const element = makeCanvas(size, size);
+    job = { chunk, scale, bakeTrees, turn: turnNow(), element, size, steps: paintChunkSteps(element.getContext("2d", { alpha: false }), chunk, scale, bakeTrees) };
+    groundCrew.job = job;
+  }
+  const until = performance.now() + budgetMs;
+  groundCrew.until = until;
+  let done = false;
+  try {
+    while (!done && performance.now() < until) done = job.steps.next().done;
+  } catch (error) {
+    groundCrew.job = null;
+    throw error;
+  } finally {
+    groundCrew.until = Infinity;
+  }
+  if (!done) return false;
+  groundCrew.job = null;
+  keepBake(chunk, job.element, job.size, scale, bakeTrees);
+  return true;
+}
+
+function bakeChunk(chunk) {
   const scale = bakeScaleForView();
   const bakeTrees = treesAreBaked();
   const size = Math.ceil(CHUNK_SIZE * scale);
   const element = makeCanvas(size, size);
-  const g = element.getContext("2d", { alpha: false });
-  paintChunk(g, chunk, scale, bakeTrees);
-  const fresh = !chunk.bake;
+  paintChunk(element.getContext("2d", { alpha: false }), chunk, scale, bakeTrees);
+  keepBake(chunk, element, size, scale, bakeTrees);
+}
+
+function keepBake(chunk, element, size, scale, bakeTrees) {
   releaseBake(chunk);
   chunk.bake = {
     canvas: element,
     scale,
+    turn: turnNow(),
     bakeTrees,
     bytes: size * size * 4,
     lastUsed: renderState.frame,
@@ -953,7 +1027,7 @@ function bakeChunk(chunk, now) {
 }
 
 function bakeIsCurrent(chunk) {
-  return chunk.bake && chunk.bake.scale === bakeScaleForView() && chunk.bake.bakeTrees === treesAreBaked();
+  return chunk.bake && chunk.bake.turn === turnNow() && chunk.bake.scale === bakeScaleForView() && chunk.bake.bakeTrees === treesAreBaked();
 }
 
 // Trees and water tiles, indexed per chunk the first time the chunk is shown.
@@ -972,6 +1046,7 @@ function chunkVisuals(chunk) {
           kind: "tree",
           x: wx + TILE / 2,
           y: wy + TILE - 5,
+          pin: { x: wx + TILE / 2, y: wy + TILE / 2 },
           sprite: treeSprite(terrain, grain),
           phase: ((grain >>> 4) & 255) / 40,
           sway: terrain === "cactus" || terrain === "deadtree" ? 0 : terrain === "pine" || terrain === "snowpine" ? 0.012 : 0.02,
@@ -980,6 +1055,7 @@ function chunkVisuals(chunk) {
         water.push({
           x: wx,
           y: wy,
+          pin: { x: wx + TILE / 2, y: wy + TILE / 2 },
           phase: ((grain >>> 6) & 255) / 40,
           drift: 0.6 + ((grain >>> 14) & 7) / 14,
           flip: ((grain >>> 18) & 1) === 1,
@@ -2479,17 +2555,17 @@ function drawBird(x, y, side, scale, type, moving, phase, detail, pose = null) {
 
 function drawAnimal(animal, cam, detail = actorDetailLevel()) {
   const visual = animalTypes[animal.type] || animalTypes.dog;
-  const x = animal.x - cam.x;
+  const x = atX(animal, cam);
   const stride = actorStride(animal);
   const hop = animal.moving ? Math.abs(stride) * 2 : Math.sin(animal.bob * 0.35) * 0.4;
   const scale = visual.size;
   const side = actorSide(animal);
   const spec = ANIMAL_SPECS[animal.type];
   const legs = spec ? (spec.legs || 10) * scale : 8 * scale;
-  const y = animal.y - cam.y + 12 - legs - (spec?.bodyHeight || 6) * scale * 0.55 - hop;
-  groundShadow(x, animal.y - cam.y + 13, 15 * scale * (visual.long || 1));
+  const y = atY(animal, cam) + 12 - legs - (spec?.bodyHeight || 6) * scale * 0.55 - hop;
+  groundShadow(x, atY(animal, cam) + 13, 15 * scale * (visual.long || 1));
   if (animal.type === "chicken" || animal.type === "raven") {
-    drawBird(x, animal.y - cam.y + 5 - hop * 2, side, scale * 1.15, animal.type, animal.moving, animal.bob, detail);
+    drawBird(x, atY(animal, cam) + 5 - hop * 2, side, scale * 1.15, animal.type, animal.moving, animal.bob, detail);
     return;
   }
   drawQuadruped(x, y, side, scale, { ...spec, long: visual.long }, stride, detail);
@@ -2644,8 +2720,8 @@ function drawFoe(kind, x, y, side, stride, detail, now = performance.now()) {
 }
 
 function drawHostile(hostile, cam, now = performance.now(), detail = actorDetailLevel()) {
-  const x = hostile.x - cam.x;
-  const footY = hostile.y - cam.y + 14;
+  const x = atX(hostile, cam);
+  const footY = atY(hostile, cam) + 14;
   const side = actorSide(hostile);
   const stride = actorStride(hostile);
   const hop = hostile.moving ? Math.abs(stride) * 2 : 0;
@@ -2715,30 +2791,23 @@ function lookFromRecord(record) {
 // Horns, scales, ears and the rest: drawn over the head, for any race.
 
 function drawPlayer(cam) {
-  const x = player.x - cam.x;
+  const x = atX(player, cam);
   // Running takes longer strides: one cycle over two squares.
   const stride = player.moving && player.running ? Math.sin((player.moveProgress + (player.stepsInRow % 2)) * Math.PI) * 1.3 : actorStride(player);
   const hop = player.moving ? Math.abs(stride) * (player.running ? 3.4 : 2.2) : 0;
-  const footY = player.y - cam.y + 15;
+  const footY = atY(player, cam) + 15;
   // The tile about to be stepped on gets a faint marker.
   if (player.moving && !combatState && visibleHeight() / TILE < 34) {
-    const tx = player.targetX - TILE / 2 - cam.x;
-    const ty = player.targetY - TILE / 2 - cam.y;
+    const [tx, ty] = tileRect(Math.floor(player.targetX / TILE), Math.floor(player.targetY / TILE), cam);
     ctx.strokeStyle = "rgba(255,240,190,0.26)";
     ctx.lineWidth = 1.5;
     ctx.strokeRect(tx + 2, ty + 2, TILE - 4, TILE - 4);
   }
   const fx = beginActorFx(player, x, footY);
   groundShadow(x, footY, (PERSON_PLANS[player.raceId]?.shoulder || 9.4) * 1.4, 5);
-  if (player.sneaking && !combatState) {
-    // Crouched low: shorter, a touch wider, head forward.
-    ctx.save();
-    ctx.translate(x, footY);
-    ctx.scale(1.05, 0.76);
-    ctx.translate(-x, -footY);
-    drawHeroFigure(x, footY - hop * 0.5, player.facing, stride * 0.6);
-    ctx.restore();
-  } else {
+  const crouch = crouchOf(player, player.sneaking && !combatState);
+  if (crouch > 0) drawHeroFigure(x, footY - hop * 0.2, player.facing, stride * (1 - crouch * 0.3), { crouch });
+  else {
     const lean = player.moving && player.running && !combatState ? { left: -0.12, right: 0.12 }[player.facing] || 0 : 0;
     ctx.save();
     if (lean) {
@@ -2754,8 +2823,8 @@ function drawPlayer(cam) {
 
 // Skill situations: a small scene on the ground, with a marker until it's resolved.
 function drawSkillSite(site, cam, now) {
-  const x = site.x - cam.x;
-  const y = site.y - cam.y;
+  const x = atX(site, cam);
+  const y = atY(site, cam);
   ctx.save();
   if (site.done) ctx.globalAlpha = 0.55;
   const hidden = site.hiddenDc && !site.revealed;
@@ -2976,8 +3045,8 @@ const SITE_PAINTERS = {
 };
 
 function drawDungeonChest(chest, cam) {
-  const x = chest.x - cam.x;
-  const y = chest.y - cam.y;
+  const x = atX(chest, cam);
+  const y = atY(chest, cam);
   fillEllipse(x, y + 14, 16, 5, "rgba(0,0,0,0.4)");
   ctx.fillStyle = "#6a4726";
   ctx.fillRect(x - 14, y - 4, 28, 17);
@@ -3072,8 +3141,8 @@ const DUNGEON_MOUTHS = {
 };
 
 function drawDungeonSite(site, cam) {
-  const x = site.x - cam.x;
-  const y = site.y - cam.y;
+  const x = atX(site, cam);
+  const y = atY(site, cam);
   const now = performance.now();
   fillEllipse(x + 2, y + 17, 25, 8, "rgba(10,12,10,0.4)");
   const mouth = DUNGEON_MOUTHS[site.kind];
@@ -3126,8 +3195,8 @@ function drawDungeonSite(site, cam) {
 
 // A post with a board per road, each weathered a little differently.
 function drawSignpost(sign, cam) {
-  const x = sign.x - cam.x;
-  const y = sign.y - cam.y + 12;
+  const x = atX(sign, cam);
+  const y = atY(sign, cam) + 12;
   fillEllipse(x + 2, y + 1, 8, 3, "rgba(10,12,10,0.35)");
   ctx.fillStyle = "#4a3421";
   ctx.fillRect(x - 2, y - 40, 4, 40);
@@ -3145,8 +3214,8 @@ function drawSignpost(sign, cam) {
 
 function drawQuestObjective(objective, cam) {
   if (objective.completed) return;
-  const x = objective.x - cam.x;
-  const y = objective.y - cam.y;
+  const x = atX(objective, cam);
+  const y = atY(objective, cam);
   const now = performance.now();
   const label = `Q${objective.marker}`;
   const bob = prefersReducedMotion ? 0 : Math.sin(now / 360) * 3;
@@ -3206,6 +3275,7 @@ const MAX_PARTICLES = 320;
 function addParticle(particle) {
   if (renderState.particles.length >= MAX_PARTICLES) renderState.particles.shift();
   particle.age = 0;
+  if (turnNow()) particle.pin ||= pinFor(particle.x, particle.y);
   renderState.particles.push(particle);
 }
 
@@ -3383,8 +3453,8 @@ function drawParticles(cam, afterLighting) {
   for (const p of renderState.particles) {
     const late = p.type === "text" || p.type === "firefly" || p.type === "spark";
     if (late !== afterLighting || p.type === "text") continue;
-    const x = p.x - cam.x;
-    const y = p.y - cam.y;
+    const x = atX(p, cam);
+    const y = atY(p, cam);
     const t = p.age / p.life;
     if (p.type === "puff" || p.type === "smoke") {
       const size = p.size * (1 + t * (p.type === "smoke" ? 3.4 : 1.4));
@@ -3427,8 +3497,7 @@ function emitAmbient(delta, cam) {
   renderState.ambientClock = 0;
   const vw = visibleWidth();
   const vh = visibleHeight();
-  const rx = cam.x + Math.random() * vw;
-  const ry = cam.y + Math.random() * vh;
+  const { x: rx, y: ry } = fromView(cam.x + Math.random() * vw, cam.y + Math.random() * vh);
   if (gameMode === "world") {
     if (vh / TILE > 34) return;
     const darkness = ambientFor(worldClock).dark;
@@ -3442,7 +3511,7 @@ function emitAmbient(delta, cam) {
     const record = chunkTerrain.get(chunkKey(worldToChunk(rx), worldToChunk(ry)));
     const area = record?.areaProfile?.id;
     if (area === "woods" && Math.random() < 0.55) {
-      addParticle({ type: "leaf", color: ["#b9913a", "#8fa53f", "#c2703a"][Math.floor(Math.random() * 3)], x: rx, y: cam.y - 6 + Math.random() * vh * 0.5, vx: 16 + Math.random() * 16, vy: 16 + Math.random() * 12, life: 5, seed: Math.random() * 9 });
+      addParticle({ type: "leaf", color: ["#b9913a", "#8fa53f", "#c2703a"][Math.floor(Math.random() * 3)], x: rx, y: ry, vx: 16 + Math.random() * 16, vy: 16 + Math.random() * 12, life: 5, seed: Math.random() * 9 });
     }
   } else if (gameMode === "dungeon") {
     addParticle({ type: "mote", color: "#b8ac98", x: rx, y: ry, vx: (Math.random() - 0.5) * 6, vy: -2 - Math.random() * 3, life: 3, size: 0.8 });
@@ -3651,9 +3720,9 @@ function drawOverlays(cam) {
     ctx.lineJoin = "round";
     ctx.lineWidth = 3.4;
     ctx.strokeStyle = "rgba(20,12,6,0.9)";
-    ctx.strokeText(p.text, p.x - cam.x, p.y - cam.y);
+    ctx.strokeText(p.text, atX(p, cam), atY(p, cam));
     ctx.fillStyle = p.color;
-    ctx.fillText(p.text, p.x - cam.x, p.y - cam.y);
+    ctx.fillText(p.text, atX(p, cam), atY(p, cam));
     ctx.lineJoin = "miter";
   }
   ctx.globalAlpha = 1;
@@ -3720,13 +3789,67 @@ function drawGrid(cam, color = "rgba(16,24,10,0.13)", major = "rgba(16,24,10,0.2
 }
 
 function chunkOnScreen(chunk, cam) {
-  return chunk.cx * CHUNK_SIZE < cam.x + visibleWidth() && chunk.cx * CHUNK_SIZE + CHUNK_SIZE > cam.x
-    && chunk.cy * CHUNK_SIZE < cam.y + visibleHeight() && chunk.cy * CHUNK_SIZE + CHUNK_SIZE > cam.y;
+  return chunkNearView(chunk, cam, 0);
 }
 
 function chunkNearView(chunk, cam, margin) {
-  return chunk.cx * CHUNK_SIZE < cam.x + visibleWidth() + margin && chunk.cx * CHUNK_SIZE + CHUNK_SIZE > cam.x - margin
-    && chunk.cy * CHUNK_SIZE < cam.y + visibleHeight() + margin && chunk.cy * CHUNK_SIZE + CHUNK_SIZE > cam.y - margin;
+  const at = viewChunk(chunk.cx, chunk.cy);
+  return at.x * CHUNK_SIZE < cam.x + visibleWidth() + margin && at.x * CHUNK_SIZE + CHUNK_SIZE > cam.x - margin
+    && at.y * CHUNK_SIZE < cam.y + visibleHeight() + margin && at.y * CHUNK_SIZE + CHUNK_SIZE > cam.y - margin;
+}
+
+let lastTurnAt = -Infinity;
+
+// A building, pen or fence as it stands on the turned view: sides swapped, door moved round.
+const turnedBoxes = new WeakMap();
+const SIDE_ORDER = ["north", "east", "south", "west"];
+function turnedBox(thing) {
+  const turn = turnNow();
+  if (!turn) return thing;
+  const kept = turnedBoxes.get(thing);
+  if (kept?.turn === turn && kept.of.x === thing.x && kept.of.y === thing.y) return kept.box;
+  const box = Object.create(thing);
+  const corner = { x: turn === 2 || turn === 3 ? thing.x + thing.w : thing.x, y: turn === 1 || turn === 2 ? thing.y + thing.h : thing.y };
+  Object.assign(box, { x: corner.x, y: corner.y, w: turn % 2 ? thing.h : thing.w, h: turn % 2 ? thing.w : thing.h, sprite: undefined });
+  box.id = thing.id || `${thing.x},${thing.y}`;
+  if (thing.doorSide || thing.entryX !== undefined) box.doorSide = SIDE_ORDER[(SIDE_ORDER.indexOf(thing.doorSide || "south") + turn) % 4];
+  if (thing.entryX !== undefined) {
+    const door = toView(thing.entryX, thing.entryY);
+    const from = toView(corner.x, corner.y);
+    box.entryX = corner.x + door.x - from.x;
+    box.entryY = corner.y + door.y - from.y;
+  }
+  if (thing.gate) box.gate = spinFacing(thing.gate, turn);
+  turnedBoxes.set(thing, { turn, box, of: { x: thing.x, y: thing.y } });
+  return box;
+}
+
+const boxInView = (box, cam, side, above, below) => {
+  const x = atX(box, cam);
+  const y = atY(box, cam);
+  return x < visibleWidth() + side && x + box.w > -side && y < visibleHeight() + below && y + box.h > -above;
+};
+
+// How far down the screen something stands, for deciding what's in front.
+function drawDepth(entry) {
+  if (!turnNow()) return entry.y;
+  if (entry.kind === "structure") return atY(entry.item, { y: 0 }) + entry.item.h;
+  if (entry.kind === "tree") return atY(entry, { y: 0 });
+  return toView(entry.item.x, entry.item.y).y + entry.y - entry.item.y;
+}
+
+// Somebody facing north has their back to you only if you're looking north.
+function drawTurned(ent, draw) {
+  const turn = turnNow();
+  if (!turn || !ent?.facing) return draw();
+  const { facing } = ent;
+  ent.facing = spinFacing(facing, turn);
+  try {
+    draw();
+  } finally {
+    ent.facing = facing;
+  }
+  return undefined;
 }
 
 function drawChunksGround(cam, now, firstFrame) {
@@ -3739,7 +3862,7 @@ function drawChunksGround(cam, now, firstFrame) {
     if (!chunk) continue;
     if (chunkOnScreen(chunk, cam)) {
       if (!bakeIsCurrent(chunk)) stale.push(chunk);
-    } else if (!chunk.bake && chunkNearView(chunk, cam, 320)) {
+    } else if (!chunk.bake && chunkNearView(chunk, cam, 620)) {
       nearby.push(chunk);
     }
   }
@@ -3757,13 +3880,21 @@ function drawChunksGround(cam, now, firstFrame) {
     stale.sort((a, b) => distance(a) - distance(b));
     for (const chunk of stale) {
       if (chunk.bake && settling && !firstFrame) continue;
-      if (!firstFrame && performance.now() - started > 5) break;
-      bakeChunk(chunk, now);
+      if (firstFrame) {
+        bakeChunk(chunk);
+        continue;
+      }
+      // Bare ground on screen is worth more of the frame than sharpening what's there.
+      const left = (now - lastTurnAt < 2500 || !chunk.bake ? 10 : 4) - landWorkMs - (performance.now() - started);
+      if (left <= 0.2 && !(started - lastGroundAt > 60)) break;
+      lastGroundAt = started;
+      if (!workOnGround(chunk, Math.max(1, left))) break;
     }
-  } else if (nearby.length > 0 && renderState.frame % 5 === 0) {
+  } else if (nearby.length > 0) {
     // Nothing urgent: prepare the next chunks before they scroll into view.
     nearby.sort((a, b) => distance(a) - distance(b));
-    bakeChunk(nearby[0], now);
+    // Whatever has been started is finished first, unless you've gone the other way.
+    workOnGround(nearby.includes(groundCrew.job?.chunk) ? groundCrew.job.chunk : nearby[0], Math.max(0.8, 5 - landWorkMs));
   }
   evictBakes(renderState.frame - 2);
 
@@ -3776,10 +3907,20 @@ function drawChunksGround(cam, now, firstFrame) {
     bake.lastUsed = renderState.frame;
     // Both edges land on whole device pixels, so neighbours meet exactly: no seam
     // and no overlap, in any browser, at any zoom.
-    const left = Math.round((chunk.cx * CHUNK_SIZE - cam.x) * snap) / snap;
-    const top = Math.round((chunk.cy * CHUNK_SIZE - cam.y) * snap) / snap;
-    const right = Math.round(((chunk.cx + 1) * CHUNK_SIZE - cam.x) * snap) / snap;
-    const bottom = Math.round(((chunk.cy + 1) * CHUNK_SIZE - cam.y) * snap) / snap;
+    const at = viewChunk(chunk.cx, chunk.cy);
+    const left = Math.round((at.x * CHUNK_SIZE - cam.x) * snap) / snap;
+    const top = Math.round((at.y * CHUNK_SIZE - cam.y) * snap) / snap;
+    const right = Math.round(((at.x + 1) * CHUNK_SIZE - cam.x) * snap) / snap;
+    const bottom = Math.round(((at.y + 1) * CHUNK_SIZE - cam.y) * snap) / snap;
+    if (bake.turn !== turnNow()) {
+      // Not painted from this side yet: the old picture, turned, will do for a moment.
+      ctx.save();
+      ctx.translate((left + right) / 2, (top + bottom) / 2);
+      ctx.rotate(((turnNow() - bake.turn) * Math.PI) / 2);
+      ctx.drawImage(bake.canvas, (left - right) / 2, (top - bottom) / 2, right - left, bottom - top);
+      ctx.restore();
+      continue;
+    }
     ctx.drawImage(bake.canvas, left, top, right - left, bottom - top);
   }
 }
@@ -3794,8 +3935,8 @@ function drawWaterShimmer(cam, now) {
     const chunk = chunks.get(key);
     if (!chunk || !chunkOnScreen(chunk, cam)) continue;
     for (const tile of chunkVisuals(chunk).water) {
-      const sx = tile.x - cam.x;
-      const sy = tile.y - cam.y;
+      const sx = atX(tile, cam);
+      const sy = atY(tile, cam);
       if (sx < -TILE || sy < -TILE || sx > vw || sy > vh) continue;
       const wave = Math.sin(t * tile.drift + tile.phase);
       ctx.globalAlpha = (0.2 + 0.32 * (wave * 0.5 + 0.5)) * tile.strength;
@@ -3841,8 +3982,8 @@ function drawCloudShadows(cam, now) {
 
 function drawStructure(structure, cam, now, detail) {
   const sprite = buildingSprite(structure);
-  const sx = structure.x - cam.x;
-  const sy = structure.y - cam.y;
+  const sx = atX(structure, cam);
+  const sy = atY(structure, cam);
   ctx.drawImage(sprite.canvas, sx - sprite.padLeft, sy - sprite.padTop, sprite.w, sprite.h);
 
   if (sprite.sails) {
@@ -3868,13 +4009,13 @@ function drawStructure(structure, cam, now, detail) {
     ctx.globalAlpha = 1;
     renderState.frameLights.push({ x: sx + sprite.forge.x, y: sy + sprite.forge.y + 6, r: 130, color: "#ff9a4d", a: glow });
     if (!prefersReducedMotion && Math.random() < 0.05) {
-      addParticle({ type: "ember", color: "#ffb65a", x: structure.x + sprite.forge.x, y: structure.y + sprite.forge.y, vx: (Math.random() - 0.5) * 20, vy: -30 - Math.random() * 22, life: 0.9, size: 1.2 });
+      addParticle({ type: "ember", color: "#ffb65a", pin: { x: structure.x, y: structure.y }, x: structure.x + sprite.forge.x, y: structure.y + sprite.forge.y, vx: (Math.random() - 0.5) * 20, vy: -30 - Math.random() * 22, life: 0.9, size: 1.2 });
     }
   }
   // Chimney smoke drifts east with the clouds.
   if (detail > 0 && !prefersReducedMotion && Math.random() < 0.09) {
     for (const chimney of sprite.chimneys) {
-      addParticle({ type: "smoke", color: "#d6d3cb", x: structure.x + chimney.x, y: structure.y + chimney.y, vx: 7 + Math.random() * 6, vy: -15 - Math.random() * 7, life: 2 + Math.random(), size: 3.6, alpha: 0.42 });
+      addParticle({ type: "smoke", color: "#d6d3cb", pin: { x: structure.x, y: structure.y }, x: structure.x + chimney.x, y: structure.y + chimney.y, vx: 7 + Math.random() * 6, vy: -15 - Math.random() * 7, life: 2 + Math.random(), size: 3.6, alpha: 0.42 });
     }
   }
   // Lit windows at dusk and after dark.
@@ -3893,8 +4034,8 @@ function drawStructure(structure, cam, now, detail) {
 }
 
 function drawPen(pen, cam, detail = 2) {
-  const x = pen.x - cam.x;
-  const y = pen.y - cam.y;
+  const x = atX(pen, cam);
+  const y = atY(pen, cam);
   const rails = (y1) => {
     strokeLine(x, y1 - 7, x + pen.w, y1 - 7, "#8d6c43", 2);
     strokeLine(x, y1 - 2, x + pen.w, y1 - 2, "#7a5b36", 2);
@@ -3923,8 +4064,8 @@ function drawPen(pen, cam, detail = 2) {
 
 function drawTree(tree, cam, now) {
   const sprite = tree.sprite;
-  const sx = tree.x - cam.x;
-  const sy = tree.y - cam.y;
+  const sx = atX(tree, cam);
+  const sy = atY(tree, cam);
   const skew = prefersReducedMotion ? 0 : Math.sin(now / 1300 + tree.phase) * tree.sway;
   if (skew === 0) {
     ctx.drawImage(sprite.canvas, sx - sprite.ax, sy - sprite.ay, sprite.w, sprite.h);
@@ -3962,21 +4103,22 @@ function renderWorld(now, delta, firstFrame) {
     for (const structure of chunk.structures) {
       if (structure.drawFrame === frame) continue;
       structure.drawFrame = frame;
-      if (structure.x - cam.x > vw + 80 || structure.x + structure.w - cam.x < -80
-        || structure.y - cam.y > vh + 90 || structure.y + structure.h - cam.y < -60) continue;
-      drawables.push({ kind: "structure", y: structure.y + structure.h, item: structure });
+      const box = turnedBox(structure);
+      if (!boxInView(box, cam, 80, 60, 90)) continue;
+      drawables.push({ kind: "structure", y: structure.y + structure.h, item: box });
     }
     for (const pen of chunk.pens || []) {
       if (pen.drawFrame === frame) continue;
       pen.drawFrame = frame;
-      drawPen(pen, cam, detail);
+      drawPen(turnedBox(pen), cam, detail);
     }
     for (const fence of chunk.lifeFences || []) {
       if (fence.drawFrame === frame) continue;
       fence.drawFrame = frame;
-      if (fence.x - cam.x > vw + 40 || fence.x + fence.w - cam.x < -40 || fence.y - cam.y > vh + 40 || fence.y + fence.h - cam.y < -40) continue;
+      const box = turnedBox(fence);
+      if (!boxInView(box, cam, 40, 40, 40)) continue;
       if (detail > 0) drawFieldCrops(fence, cam, now);
-      drawFieldFence(fence, cam, detail);
+      drawFieldFence(box, cam, detail);
     }
     // Animals can stray outside the chunk they belong to, so they're checked one by one.
     if (actorDetail > 0) {
@@ -3997,7 +4139,7 @@ function renderWorld(now, delta, firstFrame) {
     }
     if (treeSprites3d) {
       for (const tree of chunkVisuals(chunk).trees) {
-        if (tree.x - cam.x < -70 || tree.x - cam.x > vw + 70 || tree.y - cam.y < -10 || tree.y - cam.y > vh + 100) continue;
+        if (atX(tree, cam) < -70 || atX(tree, cam) > vw + 70 || atY(tree, cam) < -10 || atY(tree, cam) > vh + 100) continue;
         drawables.push(tree);
       }
     }
@@ -4017,8 +4159,10 @@ function renderWorld(now, delta, firstFrame) {
     if (site.mode === "world" && actorOnScreen(site, cam, TILE * 2)) drawables.push({ kind: "skillSite", y: site.y, item: site });
   }
   if (typeof storyDrawables === "function") drawables.push(...storyDrawables(cam));
-  drawables.sort((a, b) => a.y - b.y);
-  for (const entry of drawables) guardDraw(entry, () => {
+  if (turnNow()) for (const entry of drawables) entry.depth = drawDepth(entry);
+  drawables.sort(turnNow() ? (a, b) => a.depth - b.depth : (a, b) => a.y - b.y);
+  drawBodies(cam);
+  for (const entry of drawables) guardDraw(entry, () => drawTurned(entry.item?.person || entry.item, () => {
     switch (entry.kind) {
       case "tree": drawTree(entry, cam, now); break;
       case "structure": drawStructure(entry.item, cam, now, detail); break;
@@ -4034,7 +4178,7 @@ function renderWorld(now, delta, firstFrame) {
       case "prop": drawLifeProp(entry.item, cam, now, detail); break;
       default: break;
     }
-  });
+  }));
   for (const objective of activeQuests) drawQuestObjective(objective, cam);
   if (typeof drawTestAreaLabels === "function") drawTestAreaLabels(cam);
 
@@ -4043,7 +4187,7 @@ function renderWorld(now, delta, firstFrame) {
 
   const ambient = ambientFor(worldClock);
   if (ambient.dark > 0.32) {
-    renderState.frameLights.push({ x: player.x - cam.x, y: player.y - cam.y, r: 170 * darkvisionRange(), color: "#ffd79b", a: 0.85 * torchFlicker(now) });
+    renderState.frameLights.push({ x: atX(player, cam), y: atY(player, cam), r: 170 * darkvisionRange(), color: "#ffd79b", a: 0.85 * torchFlicker(now) });
   }
   applyLighting(ambient.color, ambient.dark, now);
   drawWaryMarks(cam);
@@ -4088,10 +4232,14 @@ function renderTavern(now, delta) {
   const actorDetail = actorDetailLevel();
   ctx.fillStyle = "#1c1410";
   ctx.fillRect(-8, -8, visibleWidth() + 16, visibleHeight() + 16);
-  ctx.drawImage(tavernInterior(), -cam.x, -cam.y, tavernSize.w * TILE, tavernSize.h * TILE);
+  ctx.drawImage(room ? roomInterior() : tavernInterior(), -cam.x, -cam.y, tavernSize.w * TILE, tavernSize.h * TILE);
   if (combatState) drawCombatGround(cam, now);
   else drawGrid(cam, "rgba(10,6,2,0.1)", "rgba(10,6,2,0.14)");
 
+  if (room) {
+    renderRoom(cam, now, delta, actorDetail);
+    return;
+  }
   // The hearth: fire, embers and the room's main light.
   const fireX = 13.1 * TILE - cam.x;
   const fireY = 1.96 * TILE - cam.y;
@@ -4113,14 +4261,15 @@ function renderTavern(now, delta) {
     ...tavernFurnitureSprites().map((item) => ({ kind: "furniture", y: item.sortY, item })),
   ];
   drawables.sort((a, b) => a.y - b.y);
-  for (const entry of drawables) {
+  drawBodies(cam);
+  for (const entry of drawables) guardDraw(entry, () => {
     if (entry.kind === "npc") drawNpc(entry.item, cam, now, actorDetail);
     else if (entry.kind === "player") drawPlayer(cam);
     else if (entry.kind === "companion") drawCompanion(entry.item, cam, now, actorDetail);
     else if (entry.kind === "skillSite") drawSkillSite(entry.item, cam, now);
     else if (entry.kind === "hostile") drawHostile(entry.item, cam, now, actorDetail);
-    else ctx.drawImage(entry.item.canvas, entry.item.x - cam.x, entry.item.y - cam.y, entry.item.w, entry.item.h);
-  }
+    else ctx.drawImage(entry.item.canvas, atX(entry.item, cam), atY(entry.item, cam), entry.item.w, entry.item.h);
+  });
   drawParticles(cam, false);
 
   // Lamps hang over each table; the bar keeps a lantern of its own.
@@ -4158,15 +4307,16 @@ function renderDungeon(now, delta) {
     ...(typeof companionDrawables === "function" ? companionDrawables(cam) : []),
   ];
   drawables.sort((a, b) => a.y - b.y);
-  for (const entry of drawables) {
+  drawBodies(cam);
+  for (const entry of drawables) guardDraw(entry, () => {
     if (entry.kind === "chest") drawDungeonChest(entry.item, cam);
     else if (entry.kind === "player") drawPlayer(cam);
     else if (entry.kind === "companion") drawCompanion(entry.item, cam, now, actorDetail);
     else if (entry.kind === "skillSite") drawSkillSite(entry.item, cam, now);
     else if (entry.kind === "hostile") drawHostile(entry.item, cam, now, actorDetail);
     else {
-      const bx = entry.item.x - cam.x;
-      const by = entry.item.y - cam.y;
+      const bx = atX(entry.item, cam);
+      const by = atY(entry.item, cam);
       fillEllipse(bx, by + 8, 11, 4, "rgba(0,0,0,0.5)");
       ctx.fillStyle = "#39332e";
       ctx.fillRect(bx - 2.5, by - 3, 5, 11);
@@ -4184,11 +4334,11 @@ function renderDungeon(now, delta) {
         addParticle({ type: "ember", color: "#ffb65a", x: entry.item.x, y: entry.item.y - 12, vx: (Math.random() - 0.5) * 16, vy: -24 - Math.random() * 16, life: 1, size: 1.2 });
       }
     }
-  }
+  });
   drawParticles(cam, false);
-  renderState.frameLights.push({ x: player.x - cam.x, y: player.y - cam.y - 6, r: 215, color: "#ffd9a6", a: 0.92 * torchFlicker(now, 3) });
+  renderState.frameLights.push({ x: atX(player, cam), y: atY(player, cam) - 6, r: 215, color: "#ffd9a6", a: 0.92 * torchFlicker(now, 3) });
   const entrance = dungeonState.entrance;
-  renderState.frameLights.push({ x: entrance.x - cam.x, y: entrance.y - cam.y + 8, r: 130, color: "#a6d4ee", a: 0.8 });
+  renderState.frameLights.push({ x: atX(entrance, cam), y: atY(entrance, cam) + 8, r: 130, color: "#a6d4ee", a: 0.8 });
   applyLighting("rgb(44,42,58)", 0.8, now);
   drawWaryMarks(cam);
   drawVisionCones(cam, now);
@@ -4211,8 +4361,8 @@ function drawScreenEffects(now) {
   const irisAge = (now - renderState.irisStart) / 620;
   if (irisAge < 1) {
     const cam = camera();
-    const cx = player.x - cam.x;
-    const cy = player.y - cam.y;
+    const cx = atX(player, cam);
+    const cy = atY(player, cam);
     const t = clamp(irisAge, 0, 1);
     const eased = t * t * (3 - 2 * t);
     const radius = eased * Math.hypot(vw, vh);

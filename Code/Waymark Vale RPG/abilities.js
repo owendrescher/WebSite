@@ -257,6 +257,8 @@ async function heroWeaponAttack(target, style, options = {}) {
     if (smite) spec.groups.push(smite);
   }
   const roll = await rollDamageTray(spec);
+  // The fight can end while the dice are still tumbling.
+  if (!combatState || combatState.resolved || target.hp <= 0) return;
   const typed = typedWeaponDamage(target, spec, roll, weapon, shot);
   gearHitFx(target, weapon, shot, crit);
   if (typed.total > 0) await hurtFoe(target, typed.total, { crit, label });
@@ -299,6 +301,7 @@ async function heroUnarmedStrike(target, label, o = {}) {
   blow.spec.groups.push(...heroHitExtras(target, "weapon", result.crit).groups);
   await featHitChoices(blow);
   const roll = await rollDamageTray(blow.spec);
+  if (!combatState) return;
   const typed = typedWeaponDamage(target, blow.spec, roll, { dmg: type, bonus: player.level >= 6 ? 1 : 0 }, null);
   if (typed.total > 0) await hurtFoe(target, typed.total, { crit: result.crit, label });
   else fxFloat("Immune", "#d8d2c0", target.x, target.y - 72, 14);
@@ -346,6 +349,7 @@ function enemySavingThrow(saveName, dc, label, enemy = combatState.enemy) {
 async function castAreaSave(label, save, dc, spec, victims, look = {}) {
   breakHiding();
   const roll = await rollDamageTray(spec);
+  if (!combatState) return;
   const parts = [];
   for (const foe of victims) {
     if (foe.hp <= 0) continue;
@@ -503,6 +507,9 @@ async function foeAttack(f, options = {}) {
   const dis = [];
   const edge = foeAttackEdge(foe);
   if (edge.pack) adv.push("Pack Tactics");
+  const own = foeKitEdge(f, targetF, ranged);
+  adv.push(...own.adv.filter((why) => !adv.includes(why)));
+  dis.push(...own.dis);
   if (onHero) {
     if (c.recklessActive) adv.push("Reckless");
     if (c.dodging) dis.push("Dodge");
@@ -532,14 +539,16 @@ async function foeAttack(f, options = {}) {
   let crit = roll === 20 || (hit && !ranged && statusMods(victim).meleeCrit);
   if (ranged) {
     await lungeAt(f, targetF, 4);
-    await launchProjectile(f, targetF, { kind: /Slinger/.test(foe.kind) ? "stone" : "arrow", hit });
+    await launchProjectile(f, targetF, { kind: /Slinger/.test(foe.kind) ? "stone" : "arrow", ...(strikeOf(foe)?.shot || {}), hit });
   } else {
     await lungeAt(f, targetF, 13);
   }
   const edgeNote = hasAdv === hasDis ? "" : `${hasAdv ? "Advantage" : "Disadvantage"} (${(hasAdv ? adv : dis).join(", ")}) ${first}/${second}: `;
-  const label = options.opportunity ? `${foe.kind}: opportunity attack` : `${foe.kind} attack${onHero ? "" : ` on ${victim.kind}`}`;
-  showDiceRoll({ roll, bonus: attackBonus, total, dc: ac, success: onHero ? hit : !hit, label }, {
+  const how = strikeOf(foe)?.name;
+  const label = options.opportunity ? `${foe.kind}: opportunity attack` : `${foe.kind}: ${how || "attack"}${onHero ? "" : ` on ${victim.kind}`}`;
+  showDiceRoll({ roll, bonus: attackBonus, total, dc: ac, success: !hit, label }, {
     reason: label,
+    hit,
     breakdown: `${edgeNote}${roll}+${attackBonus}${edge.note ? ` (${edge.note})` : ""}${extra.parts.length ? ` (${extra.parts.join(" ")})` : ""} = ${total} vs AC ${ac}`,
   });
   await combatWait(0.48);
@@ -555,7 +564,7 @@ async function foeAttack(f, options = {}) {
   if (!hit) {
     combatSound("miss");
     actorDodge(victim);
-    appendCombatLog(`${foe.kind} ${options.opportunity ? "lashes out as you pass, and " : ""}misses${onHero ? "" : ` ${victim.kind}`}.`);
+    appendCombatLog(`${foe.kind} ${options.opportunity ? "lashes out as you pass, and " : ""}misses ${onHero ? "you" : victim.kind}${how ? ` with its ${how.toLowerCase()}` : ""}.`);
     return;
   }
   const dice = foe.damage;
@@ -570,19 +579,22 @@ async function foeAttack(f, options = {}) {
   }
   if (!onHero) {
     const dealt = await hurtCreature(victim, roll2.total, type, { crit, label: foe.kind });
-    appendCombatLog(`${crit ? "Critical! " : ""}${foe.kind} hits ${victim.kind} for ${dealt}.`);
-    if (fighterAlive(targetF)) await applyFoeRiders(foe, victim);
+    appendCombatLog(`${crit ? "Critical! " : ""}${foe.kind} hits ${victim.kind}${how ? ` with its ${how.toLowerCase()}` : ""} for ${dealt} ${type}.`);
+    await foeBlowLands(f, targetF, { crit, ranged, edge: hasAdv && !hasDis });
+    if (combatState === c && fighterAlive(targetF)) await applyFoeRiders(foe, victim);
     return;
   }
   const taken = heroTakesHit(roll2.total, type);
   heroHurtFx(taken.damage, crit, f);
-  appendCombatLog(`${crit ? "Critical! " : ""}${foe.kind} hits you for ${taken.damage}${taken.note}.`);
+  appendCombatLog(`${crit ? "Critical! " : ""}${foe.kind} hits you${how ? ` with its ${how.toLowerCase()}` : ""} for ${taken.damage} ${type}${taken.note}.`);
   updateHud();
   if (player.hp <= 0) {
     endConcentration(null);
     await heroFalls();
     return;
   }
+  await foeBlowLands(f, targetF, { crit, ranged, edge: hasAdv && !hasDis });
+  if (combatState !== c || c.resolved || player.hp <= 0) return;
   await applyFoeRiders(foe, player);
   if (taken.damage > 0) await afterHeroDamaged(taken.damage, f, { melee: !ranged });
   updateCombatPanel();

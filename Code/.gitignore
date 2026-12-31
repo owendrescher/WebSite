@@ -14,3 +14,7 @@ __pycache__/
 .runtime/
 .venv/
 node_modules/
+
+# Videos brought in by the media helper, and the leader test's working copy
+tools/media-helper/files/
+tools/leader-test/raw.json
