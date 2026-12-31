@@ -5,46 +5,46 @@
       "Ketel Marte",
       "Gabriel Moreno",
       "Geraldo Perdomo",
-      "Pavin Smith",
       "Nolan Arenado",
       "Corbin Carroll",
-      "Jesus Sanchez",
-      "Tim Tawa"
+      "Jose Fernandez",
+      "Adrian Del Castillo",
+      "Jordan Lawlar"
     ],
     "LHP": [
-      "Ildemaro Vargas",
       "Ketel Marte",
       "Gabriel Moreno",
       "Geraldo Perdomo",
       "Corbin Carroll",
       "Nolan Arenado",
-      "James McCann",
       "Jordan Lawlar",
-      "Ryan Waldschmidt"
+      "Ryan Waldschmidt",
+      "Jose Fernandez",
+      "Henry Davis"
     ]
   },
   "ATH": {
     "RHP": [
       "Henry Bolte",
-      "Jeff McNeil",
+      "Nick Kurtz",
       "Shea Langeliers",
-      "Lawrence Butler",
+      "Tyler Soderstrom",
+      "Brent Rooker",
       "Zack Gelof",
-      "Donovan Walton",
-      "Carlos Cortes",
-      "Jonah Heim",
-      "Alika Williams"
+      "Jacob Wilson",
+      "Lawrence Butler",
+      "Joshua Kuroda-Grauer"
     ],
     "LHP": [
       "Henry Bolte",
+      "Nick Kurtz",
       "Shea Langeliers",
-      "Lawrence Butler",
+      "Brent Rooker",
+      "Tyler Soderstrom",
       "Zack Gelof",
-      "Tommy White",
-      "Joshua Kuroda-Grauer",
-      "Jonah Heim",
-      "Alika Williams",
-      "Denzel Clarke"
+      "Jacob Wilson",
+      "Lawrence Butler",
+      "Joshua Kuroda-Grauer"
     ]
   },
   "ATL": {
@@ -52,12 +52,12 @@
       "Drake Baldwin",
       "Ronald Acuna",
       "Matt Olson",
-      "Michael Harris",
-      "Mauricio Dubon",
-      "Austin Riley",
-      "Mike Yastrzemski",
       "Ozzie Albies",
-      "Ha-Seong Kim"
+      "Michael Harris",
+      "Mike Yastrzemski",
+      "Austin Riley",
+      "Sean Murphy",
+      "Mauricio Dubon"
     ],
     "LHP": [
       "Ronald Acuna",
@@ -65,10 +65,10 @@
       "Matt Olson",
       "Ozzie Albies",
       "Michael Harris",
-      "Mauricio Dubon",
       "Austin Riley",
+      "Mauricio Dubon",
       "Sean Murphy",
-      "Ha-Seong Kim"
+      "Brewer Hicklen"
     ]
   },
   "BAL": {
@@ -77,106 +77,106 @@
       "Pete Alonso",
       "Gunnar Henderson",
       "Coby Mayo",
-      "Christian Encarnacion-Strand",
-      "Colton Cowser",
-      "Jeremiah Jackson",
-      "Leody Taveras",
-      "Carlos Narvaez"
+      "Samuel Basallo",
+      "Luis Robert",
+      "Jordan Westburg",
+      "Jackson Holliday",
+      "Tyler O'Neill"
     ],
     "LHP": [
-      "Rece Hinds",
       "Pete Alonso",
       "Coby Mayo",
       "Christian Encarnacion-Strand",
       "Gunnar Henderson",
-      "Jeremiah Jackson",
+      "Luis Robert",
+      "Tyler O'Neill",
       "Carlos Narvaez",
-      "Leody Taveras",
-      "Jose Barrero"
+      "Blaze Alexander",
+      "Jeremiah Jackson"
     ]
   },
   "BOS": {
     "RHP": [
       "Roman Anthony",
-      "Mickey Gasper",
-      "Adley Rutschman",
+      "Jake Bauers",
+      "Willson Contreras",
       "Wilyer Abreu",
-      "Trevor Story",
       "Ceddanne Rafaela",
-      "Jarren Duran",
-      "Caleb Durbin",
-      "Nick Sogard"
+      "Adley Rutschman",
+      "Curtis Mead",
+      "Trevor Story",
+      "Caleb Durbin"
     ],
     "LHP": [
       "Roman Anthony",
-      "Nick Sogard",
-      "Jahmai Jones",
-      "Wilyer Abreu",
       "Adley Rutschman",
+      "Willson Contreras",
+      "Wilyer Abreu",
       "Ceddanne Rafaela",
-      "Caleb Durbin",
+      "Jake Bauers",
+      "Curtis Mead",
       "Trevor Story",
-      "Andruw Monasterio"
+      "Caleb Durbin"
     ]
   },
   "CHC": {
     "RHP": [
       "Pete Crow-Armstrong",
-      "Seiya Suzuki",
-      "Michael Busch",
       "Alex Bregman",
-      "Ian Happ",
+      "Michael Busch",
+      "Teruaki Sato",
       "Nico Hoerner",
-      "Michael Conforto",
-      "Carson Kelly",
-      "Dansby Swanson"
+      "Pedro Ramirez",
+      "Dansby Swanson",
+      "Matt Shaw",
+      "Miguel Amaya"
     ],
     "LHP": [
       "Pete Crow-Armstrong",
       "Alex Bregman",
-      "Seiya Suzuki",
-      "Tyrone Taylor",
       "Nico Hoerner",
       "Michael Busch",
       "Matt Shaw",
       "Dansby Swanson",
-      "Miguel Amaya"
+      "Teruaki Sato",
+      "Joey Bart",
+      "Pedro Ramirez"
     ]
   },
   "CIN": {
     "RHP": [
-      "Carlos Jorge",
+      "Blake Dunn",
       "Elly De La Cruz",
       "Sal Stewart",
-      "JJ Bleday",
+      "Spencer Steer",
       "Tyler Stephenson",
-      "Eugenio Suarez",
+      "JJ Bleday",
       "Hector Rodriguez",
       "Matt McLain",
-      "Ke'Bryan Hayes"
+      "Carlos Jorge"
     ],
     "LHP": [
       "Dane Myers",
       "Elly De La Cruz",
       "Sal Stewart",
       "Tyler Stephenson",
-      "Eugenio Suarez",
+      "Spencer Steer",
       "Juan Brito",
       "JJ Bleday",
-      "Jose Trevino",
-      "Matt McLain"
+      "Matt McLain",
+      "Hector Rodriguez"
     ]
   },
   "CLE": {
     "RHP": [
       "Steven Kwan",
-      "Chase DeLauter",
       "Jose Ramirez",
+      "Chase DeLauter",
       "Jo Adell",
       "Travis Bazzana",
-      "Nathaniel Lowe",
-      "Angel Martinez",
+      "Kyle Manzardo",
       "Patrick Bailey",
+      "Petey Halpin",
       "Brayan Rocchio"
     ],
     "LHP": [
@@ -185,10 +185,10 @@
       "Chase DeLauter",
       "Jo Adell",
       "Angel Martinez",
-      "David Fry",
       "Angel Genao",
-      "Austin Hedges",
-      "Brayan Rocchio"
+      "Kyle Manzardo",
+      "Brayan Rocchio",
+      "Patrick Bailey"
     ]
   },
   "COL": {
@@ -223,44 +223,44 @@
       "Munetaka Murakami",
       "Andrew Benintendi",
       "Tristan Peters",
-      "Colson Montgomery",
+      "Braden Montgomery",
       "Chase Meidroth",
-      "Braden Montgomery"
+      "Colson Montgomery"
     ],
     "LHP": [
       "Chase Meidroth",
-      "Randal Grichuk",
       "Miguel Vargas",
-      "Tommy Pham",
+      "Munetaka Murakami",
       "Brenton Doyle",
+      "Tyrone Taylor",
+      "Kyle Teel",
+      "Braden Montgomery",
       "Colson Montgomery",
-      "Jake Rogers",
-      "Luisangel Acuna",
-      "Tristan Peters"
+      "Luisangel Acuna"
     ]
   },
   "DET": {
     "RHP": [
       "Kevin McGonigle",
-      "Gleyber Torres",
       "Hao-Yu Lee",
       "Riley Greene",
       "Dillon Dingler",
       "Max Clark",
       "Spencer Torkelson",
-      "Brett Callahan",
-      "John Peck"
+      "Kerry Carpenter",
+      "Eduardo Valencia",
+      "Ha-Seong Kim"
     ],
     "LHP": [
-      "Gleyber Torres",
       "Kevin McGonigle",
       "Hao-Yu Lee",
       "Dillon Dingler",
       "Riley Greene",
       "Ben Malgeri",
       "Spencer Torkelson",
+      "Eduardo Valencia",
       "Max Clark",
-      "John Peck"
+      "Ha-Seong Kim"
     ]
   },
   "HOU": {
@@ -269,9 +269,9 @@
       "Yordan Alvarez",
       "Isaac Paredes",
       "Jose Altuve",
+      "Carlos Correa",
       "Yainer Diaz",
       "Christian Walker",
-      "Taylor Trammell",
       "Cam Smith",
       "Lucas Spence"
     ],
@@ -280,11 +280,11 @@
       "Yordan Alvarez",
       "Isaac Paredes",
       "Jose Altuve",
+      "Carlos Correa",
       "Yainer Diaz",
       "Christian Walker",
       "Cam Smith",
-      "Lucas Spence",
-      "Nelson Velazquez"
+      "Jorge Barrosa"
     ]
   },
   "KC": {
@@ -293,22 +293,22 @@
       "Bobby Witt",
       "Jac Caglianone",
       "Salvador Perez",
-      "Maikel Garcia",
       "Vinnie Pasquantino",
+      "Alec Bohm",
       "Michael Massey",
       "John Rave",
-      "Kyle Isbel"
+      "Isaac Collins"
     ],
     "LHP": [
       "Carter Jensen",
       "Bobby Witt",
       "Jac Caglianone",
       "Salvador Perez",
-      "Maikel Garcia",
+      "Alec Bohm",
       "Vinnie Pasquantino",
+      "Myles Straw",
       "Isaac Collins",
-      "Tyler Tolbert",
-      "Kyle Isbel"
+      "Matthew Lugo"
     ]
   },
   "LAA": {
@@ -332,31 +332,31 @@
       "Oswald Peraza",
       "Denzer Guzman",
       "Bryce Teodosio",
-      "Travis d'Arnaud"
+      "Tyler Heineman"
     ]
   },
   "LAD": {
     "RHP": [
-      "Shohei Ohtani",
       "Mookie Betts",
       "Freddie Freeman",
-      "Max Muncy",
       "Will Smith",
-      "Kyle Tucker",
+      "Shohei Ohtani",
       "Teoscar Hernandez",
+      "Max Muncy",
       "Andy Pages",
+      "Kyle Tucker",
       "Tommy Edman"
     ],
     "LHP": [
-      "Mookie Betts",
       "Shohei Ohtani",
-      "Will Smith",
+      "Mookie Betts",
       "Freddie Freeman",
       "Teoscar Hernandez",
+      "Will Smith",
       "Kyle Tucker",
       "Andy Pages",
-      "Enrique Hernandez",
-      "Tommy Edman"
+      "Tommy Edman",
+      "Royce Lewis"
     ]
   },
   "MIA": {
@@ -374,61 +374,61 @@
     "LHP": [
       "Heriberto Hernandez",
       "Otto Lopez",
-      "Kyle Stowers",
-      "Agustin Ramirez",
+      "Randal Grichuk",
+      "Gary Sanchez",
       "Xavier Edwards",
       "Javier Sanoja",
+      "Ildemaro Vargas",
       "Jakob Marsee",
-      "Esteury Ruiz",
-      "Brian Navarreto"
+      "Deyvison De Los Santos"
     ]
   },
   "MIL": {
     "RHP": [
-      "Garrett Mitchell",
       "Jackson Chourio",
-      "Brice Turang",
-      "William Contreras",
-      "Jake Bauers",
       "Christian Yelich",
-      "Joey Ortiz",
-      "Luis Lara",
-      "Cooper Pratt"
+      "William Contreras",
+      "Brice Turang",
+      "Sal Frelick",
+      "Cooper Pratt",
+      "Garrett Mitchell",
+      "Andrew Vaughn",
+      "David Hamilton"
     ],
     "LHP": [
       "Jackson Chourio",
       "Brice Turang",
       "William Contreras",
       "Andrew Vaughn",
-      "Gary Sanchez",
-      "Luis Lara",
-      "Cooper Pratt",
       "Garrett Mitchell",
+      "Cooper Pratt",
+      "Luis Lara",
+      "Christian Yelich",
       "Joey Ortiz"
     ]
   },
   "MIN": {
     "RHP": [
       "Luke Keaschall",
-      "Brooks Lee",
+      "Byron Buxton",
       "Kody Clemens",
       "Ryan Jeffers",
-      "Josh Bell",
       "Emmanuel Rodriguez",
-      "Aaron Sabato",
-      "Walker Jenkins",
-      "Ben Ross"
+      "Victor Caratini",
+      "Kaelen Culpepper",
+      "Brooks Lee",
+      "Alan Roden"
     ],
     "LHP": [
       "Luke Keaschall",
-      "Austin Martin",
+      "Byron Buxton",
       "Ryan Jeffers",
-      "Josh Bell",
-      "Kody Clemens",
-      "Royce Lewis",
+      "Austin Martin",
       "Brooks Lee",
-      "Emmanuel Rodriguez",
-      "Ryan Kreidler"
+      "Kody Clemens",
+      "Kaelen Culpepper",
+      "Victor Caratini",
+      "Edmundo Sosa"
     ]
   },
   "NYM": {
@@ -437,166 +437,166 @@
       "Juan Soto",
       "Bo Bichette",
       "Carson Benge",
-      "Brett Baty",
+      "Jared Young",
       "Marcus Semien",
       "A.J. Ewing",
-      "Francisco Alvarez",
-      "Nick Morabito"
+      "Jorge Polanco",
+      "Francisco Alvarez"
     ],
     "LHP": [
       "Francisco Lindor",
       "Juan Soto",
       "Bo Bichette",
       "Carson Benge",
+      "Paul Goldschmidt",
       "Mark Vientos",
-      "Marcus Semien",
       "Francisco Alvarez",
-      "A.J. Ewing",
-      "Nick Morabito"
+      "Marcus Semien",
+      "A.J. Ewing"
     ]
   },
   "NYY": {
     "RHP": [
+      "Luis Arraez",
+      "Aaron Judge",
       "Ben Rice",
       "Cody Bellinger",
       "Luis Garcia",
       "Spencer Jones",
       "George Lombard",
-      "Jazz Chisholm",
-      "Heliot Ramos",
       "Austin Wells",
       "Ryan McMahon"
     ],
     "LHP": [
-      "Paul Goldschmidt",
+      "Luis Arraez",
+      "Aaron Judge",
       "Cody Bellinger",
-      "Heliot Ramos",
       "Ben Rice",
-      "Amed Rosario",
-      "Spencer Jones",
+      "Heliot Ramos",
       "George Lombard",
-      "Jazz Chisholm",
+      "Spencer Jones",
+      "Anthony Volpe",
       "Austin Wells"
     ]
   },
   "PHI": {
     "RHP": [
-      "Kyle Schwarber",
       "Trea Turner",
+      "Kyle Schwarber",
       "Bryce Harper",
-      "Luis Arraez",
-      "Alec Bohm",
-      "Bryson Stott",
-      "J.T. Realmuto",
       "Brandon Marsh",
-      "Justin Crawford"
+      "Gleyber Torres",
+      "Bryson Stott",
+      "Ramon Laureano",
+      "Daulton Varsho",
+      "J.T. Realmuto"
     ],
     "LHP": [
       "Kyle Schwarber",
       "Trea Turner",
       "Bryce Harper",
-      "Luis Arraez",
-      "Alec Bohm",
-      "Edmundo Sosa",
+      "Gleyber Torres",
       "J.T. Realmuto",
-      "Bryson Stott",
-      "Derek Hill"
+      "Ramon Laureano",
+      "Derek Hill",
+      "Otto Kemp",
+      "Bryson Stott"
     ]
   },
   "PIT": {
     "RHP": [
       "Konnor Griffin",
-      "Brandon Lowe",
       "Bryan Reynolds",
       "Oneil Cruz",
       "Nick Gonzales",
       "Ryan O'Hearn",
-      "Rafael Flores",
+      "Esmerlyn Valdez",
       "Spencer Horwitz",
-      "Jake Mangum"
+      "Rafael Flores",
+      "Jacob Gonzalez"
     ],
     "LHP": [
       "Konnor Griffin",
       "Oneil Cruz",
       "Bryan Reynolds",
       "Nick Gonzales",
-      "Brandon Lowe",
-      "Rafael Flores",
+      "Esmerlyn Valdez",
+      "Tim Tawa",
       "Jake Mangum",
       "Jared Triolo",
-      "Henry Davis"
+      "Connor Wong"
     ]
   },
   "SD": {
     "RHP": [
       "Fernando Tatis",
-      "Dustin Harris",
       "Manny Machado",
-      "Ty France",
       "Jackson Merrill",
+      "Seiya Suzuki",
+      "Jarren Duran",
+      "Ty France",
+      "Ethan Salas",
       "Xander Bogaerts",
-      "Luis Campusano",
-      "Jake Cronenworth",
-      "Samad Taylor"
+      "Gavin Sheets"
     ],
     "LHP": [
       "Fernando Tatis",
-      "Austin Hays",
       "Manny Machado",
-      "Ty France",
       "Jackson Merrill",
-      "Xander Bogaerts",
+      "Seiya Suzuki",
+      "Ty France",
       "Luis Campusano",
-      "Samad Taylor",
-      "Jake Cronenworth"
+      "Xander Bogaerts",
+      "Jarren Duran",
+      "Ethan Salas"
     ]
   },
   "SEA": {
     "RHP": [
-      "J.P. Crawford",
-      "Randy Arozarena",
       "Dominic Canzone",
       "Cal Raleigh",
       "Julio Rodriguez",
       "Josh Naylor",
-      "Cole Young",
+      "Brendan Donovan",
+      "Maikel Garcia",
       "Lazaro Montes",
-      "Weston Wilson"
+      "Cole Young",
+      "Colt Emerson"
     ],
     "LHP": [
-      "J.P. Crawford",
-      "Randy Arozarena",
       "Dominic Canzone",
       "Cal Raleigh",
       "Julio Rodriguez",
       "Josh Naylor",
+      "Maikel Garcia",
       "Michael Arroyo",
       "Cole Young",
-      "Weston Wilson"
+      "Michael Toglia",
+      "Jose Caballero"
     ]
   },
   "SF": {
     "RHP": [
-      "Drew Gilbert",
-      "Turner Hill",
-      "Jonah Cox",
-      "Bo Davidson",
-      "Marcelo Mayer",
-      "Brett Harris",
+      "Casey Schmitt",
+      "Bryce Eldridge",
+      "Jung Hoo Lee",
+      "Rafael Devers",
+      "Willy Adames",
+      "Matt Chapman",
       "Drew Cavanaugh",
-      "Shay Whitcomb",
-      "Christian Koss"
+      "Jonah Cox",
+      "Harrison Bader"
     ],
     "LHP": [
+      "Casey Schmitt",
+      "Bryce Eldridge",
+      "Matt Chapman",
+      "Rafael Devers",
+      "Willy Adames",
+      "Harrison Bader",
       "Jonah Cox",
-      "Victor Bericoto",
-      "Brett Harris",
-      "Andrew Knizner",
-      "Turner Hill",
-      "Shay Whitcomb",
-      "Scott Bandura",
-      "Osleivis Basabe",
-      "Christian Koss"
+      "Drew Cavanaugh",
+      "Jesus Rodriguez"
     ]
   },
   "STL": {
@@ -609,7 +609,7 @@
       "Bryan Torres",
       "Thomas Saggese",
       "Nathan Church",
-      "Masyn Winn"
+      "Blaze Jordan"
     ],
     "LHP": [
       "JJ Wetherholt",
@@ -619,8 +619,8 @@
       "Jose Fermin",
       "Leo Bernal",
       "Thomas Saggese",
-      "Masyn Winn",
-      "Nathan Church"
+      "Nathan Church",
+      "Blaze Jordan"
     ]
   },
   "TB": {
@@ -629,10 +629,10 @@
       "Jonathan Aranda",
       "Junior Caminero",
       "Liam Hicks",
-      "Victor Mesa",
+      "Jonny DeLuca",
       "Chandler Simpson",
       "Richie Palacios",
-      "Cedric Mullins",
+      "Victor Mesa",
       "Taylor Walls"
     ],
     "LHP": [
@@ -642,32 +642,32 @@
       "Ryan Vilade",
       "Jonny DeLuca",
       "Chandler Simpson",
-      "Nick Fortes",
-      "Jorge Mateo",
+      "Ben Williamson",
+      "Liam Hicks",
       "Taylor Walls"
     ]
   },
   "TEX": {
     "RHP": [
-      "Ezequiel Duran",
-      "Corey Seager",
-      "Josh Jung",
-      "Brandon Nimmo",
       "Wyatt Langford",
-      "Nicky Lopez",
+      "Corey Seager",
+      "Brandon Nimmo",
+      "Josh Jung",
       "Jake Burger",
+      "Ezequiel Duran",
+      "Luke Raley",
       "Danny Jansen",
-      "Evan Carter"
+      "Cody Freeman"
     ],
     "LHP": [
       "Justin Foscue",
       "Corey Seager",
+      "Wyatt Langford",
       "Josh Jung",
       "Jake Burger",
       "Brandon Nimmo",
-      "Wyatt Langford",
       "Ezequiel Duran",
-      "Elias Diaz",
+      "Cody Freeman",
       "Danny Jansen"
     ]
   },
@@ -676,23 +676,23 @@
       "Brett Bateman",
       "Vladimir Guerrero",
       "Alejandro Kirk",
-      "George Springer",
-      "Nathan Lukes",
+      "Jazz Chisholm",
       "Kazuma Okamoto",
-      "Josh Smith",
-      "Andres Gimenez",
-      "Ernie Clement"
+      "Nathan Lukes",
+      "Addison Barger",
+      "Sean Keys",
+      "Andres Gimenez"
     ],
     "LHP": [
       "Brett Bateman",
-      "George Springer",
       "Vladimir Guerrero",
       "Alejandro Kirk",
       "Kazuma Okamoto",
+      "Sean Keys",
       "Charles McAdoo",
       "Ernie Clement",
-      "Nathan Lukes",
-      "Myles Straw"
+      "Anthony Santander",
+      "Nathan Lukes"
     ]
   },
   "WSH": {
@@ -702,10 +702,10 @@
       "Abimelec Ortiz",
       "CJ Abrams",
       "Dylan Crews",
-      "Jorbit Vivas",
       "Brady House",
       "Keibert Ruiz",
-      "Jacob Young"
+      "Jacob Young",
+      "Nasim Nunez"
     ],
     "LHP": [
       "James Wood",
