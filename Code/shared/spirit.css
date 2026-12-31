@@ -205,3 +205,5 @@ body.gc-nfl.gc-site.gc-site.gc-site .starter-unit-panel > header strong { -webki
   .arena .player-name strong { font-size: 17px; } .arena .player-card .card-body { padding-top: 6px; padding-bottom: 6px; } .arena .player-card .card-body h4 { font-size: 14px !important; }
   .gc-mlb.gc-site.gc-site .lineup-live-details :is(.ticker, .ticker *, .status) { font-size: 11px !important; }
 }
+body.gc-nfl.gc-site.gc-site.gc-site .dialog-unit-hero > article > strong { -webkit-text-stroke: 0 !important; text-shadow: none !important; color: #fff !important; }
+.gc-nfl.gc-site.gc-site .game-detail-tab-panel.forecast-stage-panel { min-height: 0 !important; }

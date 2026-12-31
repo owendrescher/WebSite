@@ -57,3 +57,19 @@ Loaded last on all four main sites. The labs do not load them.
 - `spirit.js` turns a team's real colors into four safe ones: `--t` (fill), `--td` (deep), `--t2` (trim), `--tx` (text on dark). Near-black colors are lifted so they stay visible. NHL and NBA get them through `A.palette` in `core.js`; MLB and NFL elements are tagged `.tm` by the logo inside them. To color a new element, add its selector to `TEAMS`.
 - `spirit.css` sets the type: condensed bold for team codes and numbers, condensed italic capitals for headings, bold Segoe UI for names, regular Segoe UI for details.
 - After changing either file, raise its `?v=` number in the five main HTML files.
+
+## Phones: `shared/phone.css`
+
+Loaded after `spirit.css`; applies at 1000px and under. The page scrolls as one piece. An open card fills the screen, is the only scroller, and locks the page behind it. The phone header itself is a grid in `header.css`: give every new header button a cell there, never `position: absolute`. Never put `overscroll-behavior: contain` on a box inside a card: it swallows swipes even when it has nothing to scroll.
+
+## Labs menu: `shared/labs.js`
+
+Any `<button data-labs>` opens the menu of the three labs. On a lab page the same file adds links between the labs. New labs go in its `LABS` list.
+
+## Emojis
+
+Only on player badges, where each one has a meaning and a reason, and on the highlight feed. Never in tabs, headings, game results, rankings or empty messages.
+
+## Player cards in HR Lab
+
+HR Lab opens the Game Center's own card in a frame: `light_mlb.html?embedPlayers=1&date=...`, then `openEmbeddedPlayerCard()` in `mlb/live-dashboard-prototype.js`. Season totals and game logs stop at that day, the left/right splits come from HR Lab, and that day's result stays out until a call is made.

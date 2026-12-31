@@ -289,16 +289,17 @@ function rowHTML(r, index) {
       <span class="prob-label">chance of 1+ HR</span>
       <div class="ftags">${factorTags(r)}</div>
       ${evidence(r)}
+      <button class="why link" data-detail="${index}">Why this number</button>
     </td>
     <td class="hitter-cell" data-label="Hitter">
       <div class="who"><span class="jersey">${r.jersey ? escape(r.jersey) : '–'}</span><div>
-        <span class="name-line"><button class="player-name link" data-detail="${index}">${escape(r.name)}</button>${heatTag(r.form?.batter?.heat)}</span>
+        <span class="name-line"><button class="player-name link" title="Open player card" data-card="${index}">${escape(r.name)}</button>${heatTag(r.form?.batter?.heat)}</span>
         <small>${escape(r.team)} ${r.side === 'home' ? 'vs' : '@'} ${escape(r.opponent)} · bats ${escape(r.bats)} · hitting ${ordinal(r.slot)} · ${r.recentStarts} starts in 30 days</small></div></div>
       ${hitterStats(r, L)}
     </td>
     <td class="pitcher-cell" data-label="Opposing starter">
       <div class="who"><span class="hand-badge" title="Throws">${r.pitcherHand === 'U' ? '?' : r.pitcherHand}HP</span><div>
-        <span class="pitcher-name">${escape(r.pitcherName)}${r.pitcherJersey ? ` <span class="jersey-inline">#${escape(r.pitcherJersey)}</span>` : ''}</span>
+        ${r.pitcherId ? `<button class="pitcher-name link" title="Open player card" data-card="${index}" data-role="pitcher">` : '<span class="pitcher-name">'}${escape(r.pitcherName)}${r.pitcherJersey ? ` <span class="jersey-inline">#${escape(r.pitcherJersey)}</span>` : ''}${r.pitcherId ? '</button>' : '</span>'}
         <small>${escape(r.opponent)} · ${escape(r.venue)}</small></div></div>
       ${pitcherStats(r, L)}
     </td>
@@ -534,8 +535,8 @@ function render(result, context, audit, elapsed) {
     const s = r.profile?.batter?.split || {};
     return `<article class="top-card">
       <div class="tc-head"><span class="tc-rank">${i+1}</span><span>${escape(r.team)} ${r.side === 'home' ? 'vs' : '@'} ${escape(r.opponent)}</span></div>
-      <h3><button class="link" data-detail="${i}">${escape(r.name)}</button></h3>
-      <p class="tc-vs">vs ${escape(r.pitcherName)}, ${r.pitcherHand}HP · ${escape(r.venue)}</p>
+      <h3><button class="link" title="Open player card" data-card="${i}">${escape(r.name)}</button></h3>
+      <p class="tc-vs">vs ${r.pitcherId ? `<button class="link" title="Open player card" data-card="${i}" data-role="pitcher">${escape(r.pitcherName)}</button>` : escape(r.pitcherName)}, ${r.pitcherHand}HP · ${escape(r.venue)}</p>
       <div class="probability">${pct(r.probability)}</div>
       <div class="tc-stats">${cell('HR', r.profile?.batter?.all?.hr ?? 0)}${cell('ISO', avg(s.iso), tone(s.iso, L.iso, true))}${cell('Barrel', pct(s.barrel), tone(s.barrel, L.barrel, true))}${cell('EV', num(s.ev), tone(s.ev, L.ev, true, 0.02))}</div>
       <div class="card-bottom">${evidence(r)}<button class="secondary small" data-detail="${i}">Full breakdown</button></div></article>`;
@@ -618,7 +619,52 @@ function showDetail(index) {
   $('detailDialog').showModal();
 }
 
+// ---------- player cards: the Game Center's own card, in a frame set to this day ----------
+let cardFrame = null, cardCall = 0;
+function cardFrameFor(date) {
+  if (cardFrame?.dataset.date === date) return cardFrame;
+  cardFrame?.remove();
+  cardFrame = Object.assign(document.createElement('iframe'), {className: 'player-card-frame', title: 'Player card', hidden: true,
+    src: `light_mlb.html?embedPlayers=1&date=${encodeURIComponent(date)}`});
+  cardFrame.dataset.date = date;
+  cardFrame.ready = new Promise(resolve => cardFrame.addEventListener('load', resolve, {once: true}));
+  document.body.append(cardFrame);
+  return cardFrame;
+}
+async function openCard(index, role) {
+  const r = current?.result.rows[index];
+  if (!r) return;
+  const call = ++cardCall, frame = cardFrameFor(current.result.date), pitcher = role === 'pitcher';
+  frame.hidden = false;
+  document.documentElement.classList.add('card-open');
+  await frame.ready;
+  if (call !== cardCall || frame !== cardFrame || frame.hidden) return;
+  frame.focus();
+  frame.contentWindow.openEmbeddedPlayerCard({playerId: pitcher ? r.pitcherId : r.id, role: pitcher ? 'pitcher' : 'hitter', gamePk: r.gameId,
+    team: pitcher ? r.opponent : r.team, opponent: pitcher ? r.team : r.opponent, side: pitcher === (r.side === 'home') ? 'away' : 'home', jersey: pitcher ? r.pitcherJersey : r.jersey,
+    pitcher: pitcher || !r.pitcherId ? null : {id: r.pitcherId, name: r.pitcherName, hand: r.pitcherHand},
+    hideResult: !current.state.picks[rowKey(r)] && !revealVisible,
+    splits: {hitting: {[r.id]: bothHands(r.profile?.batter, r.pitcherHand)}, pitching: {[r.pitcherId]: bothHands(r.profile?.pitcher, r.stand)}}});
+}
+// The model keeps the split for this matchup; the other hand is what is left of the season.
+function bothHands(side, hand) {
+  if (!side?.split || !side.all || !['L', 'R'].includes(hand)) return null;
+  const rest = Object.fromEntries(Object.entries(side.all).map(([k, v]) => [k, typeof v === 'number' ? v - (side.split[k] || 0) : v]));
+  return {[hand]: side.split, [hand === 'L' ? 'R' : 'L']: rest};
+}
+function hideCard() {
+  if (cardFrame) cardFrame.hidden = true;
+  document.documentElement.classList.remove('card-open');
+}
+addEventListener('message', event => {
+  if (event.origin === location.origin && event.source === cardFrame?.contentWindow && event.data?.type === 'player-card-closed') hideCard();
+});
+addEventListener('keydown', event => { if (event.key === 'Escape' && cardFrame && !cardFrame.hidden) hideCard(); });
+// Start loading as soon as someone reaches for a name, so the card opens sooner.
+document.addEventListener('pointerover', event => { if (current && event.target.closest?.('[data-card]')) cardFrameFor(current.result.date); });
+
 async function run(date) {
+  hideCard();
   clearTimeout(dateTimer);
   const token = ++generation;
   controller?.abort(); worker?.terminate();
@@ -701,6 +747,8 @@ document.addEventListener('click', event => {
   }
   const pick = event.target.closest('[data-pick]');
   if (pick) { makePick(pick.dataset.key, pick.dataset.pick); return; }
+  const card = event.target.closest('[data-card]');
+  if (card) { openCard(Number(card.dataset.card), card.dataset.role); return; }
   const button = event.target.closest('[data-detail]');
   if (button) showDetail(Number(button.dataset.detail));
 });

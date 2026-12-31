@@ -1,0 +1,46 @@
+/* Phones and tablets (1000px and under), all four Game Centers. Loaded last.
+   The rules: the page scrolls as one piece; an open card fills the screen, holds the only scroller, and the page behind
+   stays put; anything too wide wraps, or scrolls sideways inside its own box. */
+@media (max-width: 1000px) {
+  /* ---------- one scroller at a time ---------- */
+  html:has(:is(.lineup-overlay, .player-stat-overlay, .arena .layer):not([hidden])), html:has(dialog[open]) { overflow: hidden !important; }
+  html:has(:is(.lineup-overlay, .player-stat-overlay, .arena .layer):not([hidden])) ot-corner, html:has(dialog[open]) ot-corner { display: none !important; }
+  /* A box marked "contain" swallows a swipe even when it has nothing to scroll. Only the outer box of a card may do that. */
+  .gc-mlb :is(.lineup-modal-body, .player-stat-modal) *, .gc-mlb #lineupTicker, .gc-mlb .player-stat-modal { overscroll-behavior-y: auto !important; }
+  .panel-header { touch-action: auto !important; } :is(.panel-list, .touchdown-feed) { overscroll-behavior: auto !important; } .gc-mlb :is(#betDisplay, #hrDisplay, .utility-panel), .gc-mlb .utility-panel .panel-list { height: auto !important; max-height: none !important; overflow: visible !important; }
+  .arena .game-card, .arena .card-body, dialog { overscroll-behavior: contain; }
+
+  /* ---------- MLB game and team cards ---------- */
+  .gc-mlb.gc-site.gc-site .lineup-overlay { padding: 0 !important; } .gc-mlb.gc-site.gc-site .lineup-modal { width: 100% !important; max-width: none !important; height: 100vh !important; height: 100dvh !important; max-height: none !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; }
+  .gc-mlb.gc-site.gc-site .lineup-modal-header { padding: 8px 10px !important; } .gc-mlb.gc-site.gc-site .lineup-modal-header .lineup-close-btn { top: 6px !important; right: 8px !important; }
+  .gc-mlb.gc-site.gc-site .lineup-series-strip { height: auto !important; max-height: none !important; overflow: visible !important; } .gc-mlb.gc-site.gc-site .lineup-series-games { height: auto !important; max-height: none !important; } .gc-mlb.gc-site.gc-site .lineup-series-game { max-width: none !important; grid-template-rows: 18px auto auto auto !important; height: auto !important; padding-bottom: 3px !important; }
+  .gc-mlb.gc-site.gc-site .lineup-live-details:not([hidden]) { grid-template: auto / minmax(0, 1fr) 66px 84px !important; height: auto !important; min-height: 0 !important; max-height: 92px !important; padding-bottom: env(safe-area-inset-bottom); } .gc-mlb.gc-site.gc-site .lineup-live-details .detail-col { grid-column: auto !important; max-height: 92px; } .gc-mlb.gc-site.gc-site .lineup-live-details .ticker { height: auto !important; }
+  .gc-mlb.gc-site.gc-site .lineup-pitching-panel { overflow: visible !important; } .gc-mlb.gc-site.gc-site .lineup-pitching-panel :is(.pitcher-identity, .pitcher-identity-name, .bullpen-meta, .pitching-card-meta, .bullpen-today, .relief-prediction-line, li > div) { max-width: 100% !important; overflow: visible !important; text-overflow: clip !important; white-space: normal !important; }
+
+  /* ---------- MLB player card: the title bar stays, so the close button is always in reach ---------- */
+  .gc-mlb.gc-site.gc-site .player-stat-overlay:not([hidden]) { display: block !important; padding: 0 !important; background: var(--sk-bg) !important; } .gc-mlb.gc-site.gc-site .player-stat-modal { width: 100% !important; max-width: none !important; height: auto !important; min-height: 100% !important; max-height: none !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; overflow: visible !important; grid-template: auto auto auto / minmax(0, 1fr) !important; align-content: start !important; } .gc-mlb.gc-site.gc-site .player-stat-modal > *, .gc-mlb.gc-site.gc-site .player-stat-body > *, .gc-mlb.gc-site.gc-site .player-stat-body > * > * { min-width: 0 !important; max-width: 100% !important; }
+  .gc-mlb.gc-site.gc-site .player-stat-header { position: sticky !important; top: 0 !important; z-index: 8 !important; border-radius: 0 !important; }
+  .gc-mlb.gc-site.gc-site .player-stat-modal :is(.player-stat-table th, .player-stat-table td) { font-size: 12.5px !important; }
+
+  .gc-mlb.gc-site.gc-site .player-stat-modal table:has(tr > :nth-child(8)) { display: block !important; max-width: 100% !important; overflow-x: auto !important; } .gc-mlb.gc-site.gc-site .player-stat-modal table:has(tr > :nth-child(8)) :is(th, td) { width: auto !important; min-width: 34px !important; padding: 5px 7px !important; white-space: nowrap !important; overflow-wrap: normal !important; word-break: normal !important; }
+
+  .gc-mlb.gc-site.gc-site .handed-splits-table { table-layout: auto !important; } .gc-mlb.gc-site.gc-site .handed-splits-table :is(th, td) { width: auto !important; min-width: 0 !important; padding: 5px 4px !important; white-space: nowrap !important; overflow-wrap: normal !important; word-break: normal !important; }
+  .gc-mlb.gc-site.gc-site .pitcher-opponent-history-grid { grid-template-columns: repeat(5, minmax(124px, 1fr)) !important; overflow-x: auto !important; padding-bottom: 6px !important; }
+
+  /* ---------- NFL cards ---------- */
+  #gameDialogBody, #playerDialogBody { overflow: visible !important; }
+  .gc-nfl.gc-site.gc-site.gc-site :is(#gameDialog, .game-dialog, .player-dialog)[open] { inset: 0 !important; width: 100% !important; max-width: none !important; height: 100vh !important; height: 100dvh !important; max-height: none !important; margin: 0 !important; padding: 0 6px 16px !important; border: 0 !important; border-radius: 0 !important; }
+  .gc-nfl.gc-site.gc-site .dialog-head h2 { overflow: visible !important; font-size: 21px !important; line-height: 1.1 !important; text-overflow: clip !important; white-space: normal !important; }
+  .gc-nfl.gc-site.gc-site .madden-dialog-tabs { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto !important; scrollbar-width: none; } .gc-nfl.gc-site.gc-site .madden-dialog-tabs button { flex: none !important; width: auto !important; min-width: 0 !important; min-height: 40px !important; padding: 0 12px !important; white-space: nowrap !important; } .gc-nfl.gc-site.gc-site .madden-dialog-tabs button > span { display: none !important; }
+  .gc-nfl.gc-site.gc-site .forecast-dialog-head { position: sticky !important; top: 0 !important; z-index: 9 !important; grid-template-columns: 38px minmax(0, 1fr) 38px 38px !important; margin: 0 -6px !important; border-radius: 0 !important; } .gc-nfl.gc-site.gc-site .dialog-head > button { width: 38px !important; height: 38px !important; }
+}
+@media (max-width: 720px) {
+  .gc-nfl.gc-site.gc-site .forecast-head-matchup { gap: 4px !important; } .gc-nfl.gc-site.gc-site .dialog-team-pick { width: 34px !important; min-width: 0 !important; height: 38px !important; padding: 2px !important; } .gc-nfl.gc-site.gc-site .dialog-head h2 { font-size: 17px !important; } .gc-nfl.gc-site.gc-site .dialog-head .eyebrow { display: block !important; font-size: 11.5px !important; white-space: nowrap; }
+  .gc-nfl.gc-site.gc-site .score-build { grid-template-columns: minmax(0, 1fr) !important; } .gc-nfl.gc-site.gc-site .score-build > * { grid-column: 1 !important; grid-row: auto !important; } .gc-nfl.gc-site.gc-site .score-build > header { padding: 7px !important; writing-mode: horizontal-tb !important; transform: none !important; } .gc-nfl.gc-site.gc-site .score-build-row { grid-template-columns: 26px 62px repeat(5, minmax(0, 1fr)) !important; gap: 3px !important; padding: 8px 6px !important; overflow: visible !important; } .gc-nfl.gc-site.gc-site .score-build-row > strong { font-size: 17px !important; } .gc-nfl.gc-site.gc-site .score-build-row span { font-size: 10px !important; letter-spacing: 0 !important; } .gc-nfl.gc-site.gc-site .baseline-math { grid-template-columns: minmax(0, 1fr) !important; } .gc-nfl.gc-site.gc-site .baseline-math > b { max-width: none !important; } .gc-nfl.gc-site.gc-site .baseline-math-row small { white-space: normal !important; }
+  .hd .hd-tabs button { font-size: 14px !important; padding: 0 7px !important; }
+  .gc-nfl.gc-site.gc-site .matchup-line { grid-template-columns: minmax(0, 1fr) !important; gap: 3px !important; } .gc-nfl.gc-site.gc-site .matchup-line .matchup-rating { justify-self: center !important; } .gc-nfl.gc-site.gc-site .matchup-line > i { display: none !important; } .gc-nfl.gc-site.gc-site .team-comparison tbody td.matchup-cell { padding: 7px 4px !important; }
+  .gc-nfl.gc-site.gc-site .team-comparison .matchup-team-head strong { font-size: 13px !important; } .gc-nfl.gc-site.gc-site .matchup-table tr.matchup-row th { font-size: 13px !important; letter-spacing: 0 !important; }
+}
+@media (max-width: 1000px) { .arena .layer, .arena #optionsLayer, .arena #searchLayer { inset: 0 !important; } .arena .card { height: 100vh !important; height: 100dvh !important; } }
+/* a phone on its side: the lineup needs the height more than the last play does */
+@media (max-width: 1000px) and (max-height: 430px) { .gc-mlb.gc-site.gc-site .lineup-live-details { display: none !important; } }

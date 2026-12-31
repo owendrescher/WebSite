@@ -5708,3 +5708,46 @@ body.in-combat .sneak-badge { display: none; }
   .doll-column.below { grid-template-columns: repeat(4, 58px); }
   .kit-belt { flex-wrap: wrap; }
 }
+
+/* ---------------------------------------------------------------- Looking about in a fight */
+
+.look-back {
+  position: fixed;
+  top: 112px;
+  left: 50%;
+  z-index: 22;
+  min-height: 34px;
+  padding: 0 14px;
+  color: #2a1b0c;
+  font-family: var(--serif);
+  font-weight: 700;
+  background: linear-gradient(180deg, #f0cf80, #c9983f);
+  border: 1px solid var(--brass-bright);
+  border-radius: 18px;
+  transform: translateX(-50%);
+  cursor: pointer;
+}
+.look-back.hidden { display: none; }
+.look-back kbd { margin-left: 6px; padding: 0 5px; font-size: 0.72rem; background: rgba(42, 27, 12, 0.2); border-radius: 3px; }
+.init-chip { cursor: pointer; }
+
+/* On a phone the fight keeps most of the screen: one row of actions, and a short target card above it. */
+@media (max-width: 760px) {
+  .combat-hud-top { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; }
+  .combat-hud-top .combat-hero { grid-column: 1; grid-row: 1; }
+  .combat-hud-top .end-turn { grid-column: 2; grid-row: 1; }
+  .combat-hud-top .economy { grid-column: 1 / -1; grid-row: 2; }
+  .combat-hud-top .economy .move-meter { flex: 1; min-width: 60px; }
+  .combat-hud-top .combat-status { grid-column: 1 / -1; grid-row: 3; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .combat-hud .combat-actions { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .combat-hud .combat-actions > * { flex: none; }
+  .combat-target { right: 10px; bottom: calc(var(--fight-panel, 220px) + 16px); left: 10px; width: auto; padding: 8px 10px; }
+  .combat-target header canvas { width: 32px; height: 32px; }
+  .combat-target .intent,
+  .combat-target .odds small,
+  .combat-target .stats ~ p { display: none; }
+  .look-back { right: 10px; left: auto; transform: none; }
+}
+@media (max-width: 760px) {
+  .combat-log-panel:not(.collapsed) .combat-log { max-height: 46px; }
+}

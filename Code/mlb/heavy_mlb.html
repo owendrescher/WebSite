@@ -19,16 +19,18 @@
     <link rel="icon" type="image/svg+xml" href="../shared/icons/mlb.svg?v=a37c55">
     <link rel="apple-touch-icon" href="baseball.png" />
     <link rel="stylesheet" href="styles.css?v=20260826teamPalette2" />
-    <link rel="stylesheet" href="dashboard.css?v=20261222a" />
+    <link rel="stylesheet" href="dashboard.css?v=20261231c" />
     <link rel="stylesheet" href="live-prototype.css?v=20260826teamAdornment3" />
     <link rel="stylesheet" href="postseason.css?v=20261016postseason2" />
     <link rel="stylesheet" href="../shared/game-center.css?v=20261230e" />
     <link rel="stylesheet" href="../shared/skin.css?v=17" />
-    <link rel="stylesheet" href="../shared/header.css?v=6" />
-    <link rel="stylesheet" href="../shared/pages.css?v=1" />
-    <link rel="stylesheet" href="../shared/spirit.css?v=9">
+    <link rel="stylesheet" href="../shared/header.css?v=8" />
+    <link rel="stylesheet" href="../shared/pages.css?v=2" />
+    <link rel="stylesheet" href="../shared/spirit.css?v=11">
+    <link rel="stylesheet" href="../shared/phone.css?v=6">
+    <script src="../shared/labs.js?v=1" defer></script>
     <script src="../shared/spirit.js?v=5"></script>
-    <script src="../shared/pages.js?v=11" defer></script>
+    <script src="../shared/pages.js?v=13" defer></script>
     <meta name="theme-color" content="#071522" />
     <style>
       @media (hover: none), (pointer: coarse), (max-width: 760px) {
@@ -370,7 +372,7 @@
               </div>
               <button id="clearPendingPicksBtn" class="toolbar-btn clear-picks-btn hd-clear" type="button" aria-label="Clear selected bet teams" title="Clear selected bet teams">Clear picks</button>
               <nav class="gc-league-switch hd-leagues" aria-label="Switch league"><span class="is-current" aria-current="page"><i aria-hidden="true">&#9918;</i><b>MLB</b></span><a href="../nfl/database.html" title="Open NFL Game Center"><i aria-hidden="true">&#127944;</i><b>NFL</b></a><a href="../nhl/index.html" title="Open NHL Game Center"><b>NHL</b></a><a href="../nba/index.html" title="Open NBA Game Center"><b>NBA</b></a></nav>
-              <a class="toolbar-btn hd-lab" href="hr-projections.html" title="Historical home-run projections using prior-day statistics">HR Lab</a>
+              <button class="toolbar-btn hd-lab" type="button" data-labs aria-haspopup="true" aria-expanded="false" title="HR Lab, Goal Lab and Bucket Lab">Labs</button>
               <div class="dashboard-page-tabs hd-tabs" role="tablist" aria-label="Dashboard pages">
                 <button type="button" data-page-nav="scoreboard" aria-selected="true">Scoreboard</button>
                 <button type="button" data-page-nav="leaders" aria-selected="false">Leaders</button>
@@ -974,8 +976,8 @@
     <script src="mlb-contracts-data.js?v=20260708liveSearchFix1"></script>
     <script>window.MLB_DASHBOARD_BUILD_ID="20260711-tooltip-cleanup2";</script>
     <script src="data/savant/savant_aggregates_2026.js?v=20260818armAngle1"></script>
-    <script src="postseason.js?v=20261016postseason1"></script>
-    <script src="live-dashboard-prototype.js?v=20261230d"></script>
+    <script src="postseason.js?v=20261231"></script>
+    <script src="live-dashboard-prototype.js?v=20261231b"></script>
   <script src="../shared/ot-corner.js?v=9" defer></script>
   </body>
 </html>

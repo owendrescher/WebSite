@@ -680,11 +680,13 @@ function updateCameraMotion(delta) {
   const follow = 1 - Math.exp(-delta * (combatState ? 6 : 11));
   cameraFollow.x += (focus.x - cameraFollow.x) * follow;
   cameraFollow.y += (focus.y - cameraFollow.y) * follow;
+  cameraFreedom += ((combatState ? 1 : 0) - cameraFreedom) * (1 - Math.exp(-delta * 5));
 }
 
 function snapCamera() {
   cameraFollow.x = player.x;
   cameraFollow.y = player.y;
+  cameraFreedom = 0;
 }
 
 function visibleWidth() {
@@ -697,6 +699,7 @@ function visibleHeight() {
 
 function setZoom(nextZoom) {
   targetZoom = nextZoom;
+  if (combatState) combatState.userZoom = true;
   clampZoom();
   showPrompt(`Zoom: ${Math.round(window.innerHeight / targetZoom / TILE)} tiles high`);
 }
@@ -2705,20 +2708,24 @@ function movePlayer(delta) {
   }
 }
 
+// Indoors the view rests on the room. In a fight it comes loose and follows the action.
+let cameraFreedom = 0;
+
+function easedCamera(x, y) {
+  return {
+    x: x + (cameraFollow.x - visibleWidth() / 2 - x) * cameraFreedom,
+    y: y + (cameraFollow.y - visibleHeight() / 2 - y) * cameraFreedom,
+  };
+}
+
 function camera() {
   if (gameMode === "tavern") {
-    return {
-      x: (tavernSize.w * TILE - visibleWidth()) / 2,
-      y: (tavernSize.h * TILE - visibleHeight()) / 2,
-    };
+    return easedCamera((tavernSize.w * TILE - visibleWidth()) / 2, (tavernSize.h * TILE - visibleHeight()) / 2);
   }
   if (gameMode === "dungeon" && dungeonState) {
     const maxX = Math.max(0, dungeonState.size.w * TILE - visibleWidth());
     const maxY = Math.max(0, dungeonState.size.h * TILE - visibleHeight());
-    return {
-      x: clamp(cameraFollow.x - visibleWidth() / 2, 0, maxX),
-      y: clamp(cameraFollow.y - visibleHeight() / 2, 0, maxY),
-    };
+    return easedCamera(clamp(cameraFollow.x - visibleWidth() / 2, 0, maxX), clamp(cameraFollow.y - visibleHeight() / 2, 0, maxY));
   }
   // Snap to device pixels so the baked terrain stays crisp while panning.
   const snap = cameraZoom * pixelScale();
@@ -4572,7 +4579,7 @@ document.querySelectorAll("[data-collapse]").forEach((button) => {
 canvas.addEventListener("pointerdown", (event) => {
   if (lootState || worldMapOpen) return;
   if (combatState) {
-    combatPointerDown(event);
+    fightPress(event);
     return;
   }
   // A click outside a conversation closes it.

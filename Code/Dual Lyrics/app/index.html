@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=20261223">
+  <link rel="stylesheet" href="./styles.css?v=20261231">
   <style>
   </style>
 </head>
@@ -78,6 +78,7 @@
           </h2>
         </div>
         <div class="panel-actions">
+          <button class="ghost-button browser-only" id="song-toggle" type="button" aria-expanded="false" aria-controls="song-panel">Find a song</button>
           <button class="ghost-button" id="manual-toggle" type="button" aria-expanded="false">Manual lyrics</button>
           <button class="ghost-button" id="jump-button" type="button">Following active line</button>
           <button class="ghost-button" id="fullscreen-button" type="button" aria-pressed="false">Fullscreen lyrics</button>
@@ -113,6 +114,28 @@
           <kbd>[</kbd><kbd>]</kbd> timing <kbd>+</kbd><kbd>-</kbd> text size <kbd>D</kbd> this panel <kbd>Esc</kbd> close
         </p>
       </div>
+      <div class="song-panel browser-only hidden" id="song-panel">
+        <form id="song-form" role="search">
+          <input id="song-search" type="search" placeholder="Song and artist" aria-label="Find a song" autocomplete="off" spellcheck="false">
+        </form>
+        <p class="song-note" id="song-note" role="status"></p>
+        <ul id="song-results"></ul>
+        <div class="spotify-row">
+          <button class="ghost-button" id="spotify-button" type="button">Follow my Spotify</button>
+          <button class="ghost-button small" id="spotify-out" type="button" hidden>Sign out</button>
+          <span id="spotify-note" role="status"></span>
+          <button class="text-button" id="spotify-change" type="button">Setup</button>
+        </div>
+        <form class="spotify-setup" id="spotify-setup" hidden>
+          <p>Spotify only lets an app read what you play if you have registered it. That takes a few minutes, once, and a Premium account.</p>
+          <ol>
+            <li>Open your <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">Spotify developer dashboard</a> and create an app. Pick Web API when it asks which one you will use.</li>
+            <li>Give it this redirect address: <code id="spotify-redirect"></code> <button class="text-button" id="spotify-copy" type="button">Copy</button></li>
+            <li>Paste its Client ID here. Leave the Client Secret where it is.</li>
+          </ol>
+          <div><input id="spotify-id" type="text" placeholder="Client ID" aria-label="Client ID" autocomplete="off" spellcheck="false"><button class="ghost-button attention" type="submit">Sign in with Spotify</button></div>
+        </form>
+      </div>
       <div class="manual-panel hidden" id="manual-panel">
         <div class="manual-grid">
           <label>
@@ -123,7 +146,7 @@
             Artist
             <input id="manual-artist" type="text" placeholder="Artist">
           </label>
-          <label>
+          <label class="local-only">
             Source
             <select id="manual-source">
               <option value="auto">Auto detect</option>
@@ -139,11 +162,11 @@
               <option value="zh">Chinese</option>
             </select>
           </label>
-          <label>
+          <label class="local-only">
             YouTube URL
             <input id="youtube-url" type="text" placeholder="https://www.youtube.com/watch?v=...">
           </label>
-          <label>
+          <label class="local-only">
             Captions
             <input id="youtube-language" type="text" value="en.*" placeholder="en.*, ru, es">
           </label>
@@ -151,7 +174,7 @@
         <textarea id="manual-lyrics" placeholder="Paste lyrics here, or import a .txt/.lrc file."></textarea>
         <div class="manual-actions">
           <input id="manual-file" type="file" accept=".txt,.lrc,text/plain">
-          <button class="ghost-button" id="youtube-import" type="button">Import YouTube captions</button>
+          <button class="ghost-button local-only" id="youtube-import" type="button">Import YouTube captions</button>
           <button class="ghost-button attention" id="manual-translate" type="button">Translate pasted lyrics</button>
         </div>
         <p class="manual-note" id="manual-note">This part works in the browser. Following Spotify needs the Dual Lyrics program running on this computer.</p>
@@ -169,7 +192,8 @@
   <script src="./romanize.js"></script>
   <script src="./pipeline.js"></script>
   <script src="./word-links.js"></script>
-  <script src="./app.js?v=20261223"></script>
+  <script src="./source.js?v=1"></script>
+  <script src="./app.js?v=20261231"></script>
 <script src="../../shared/ot-corner.js?v=9" defer></script>
 </body>
 </html>

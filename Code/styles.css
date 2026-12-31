@@ -89,8 +89,8 @@ a { color: inherit; text-decoration: none; }
 .core p {
   display: grid;
   place-items: center;
-  min-height: 2.7em;
-  max-width: 34ch;
+  width: 100%;
+  max-width: 46ch;
   margin: 0;
   font-size: 1rem;
   line-height: 1.35;
@@ -98,6 +98,8 @@ a { color: inherit; text-decoration: none; }
   text-wrap: balance;
 }
 
+.core p span { grid-area: 1 / 1; }
+.core p .room { visibility: hidden; }
 .core.is-showing p { color: #f5f8fb; }
 
 .pages { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
@@ -235,7 +237,7 @@ body:not(.is-wheel) .wheel {
 }
 
 body:not(.is-wheel) .core { grid-column: 1 / -1; padding: 44px 20px 22px; }
-body:not(.is-wheel) .core p { min-height: 0; }
+body:not(.is-wheel) .core p .room { display: none; }
 
 body:not(.is-wheel) .panel {
   border-radius: 20px;

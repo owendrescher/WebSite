@@ -184,7 +184,9 @@ const hrCollapseBtnEl = document.getElementById('hrCollapseBtn');
 const hrRatingDialogEl = document.getElementById('hrRatingDialog');
 
 const lineupUrlParams = new URLSearchParams(window.location.search);
-const lineupEmbedMode = lineupUrlParams.get('embedLineup') === '1';
+// Another page (HR Lab) can load this one in a frame just to show player cards.
+const playerEmbedMode = lineupUrlParams.get('embedPlayers') === '1' && window.parent !== window;
+const lineupEmbedMode = playerEmbedMode || lineupUrlParams.get('embedLineup') === '1';
 const lineupEmbedGamePk = String(lineupUrlParams.get('gamePk') || '');
 const lineupEmbedDate = String(lineupUrlParams.get('date') || '');
 const lineupEmbedView = ['lineups', 'pitching', 'roster', 'live'].includes(lineupUrlParams.get('view'))
@@ -872,7 +874,7 @@ const PREDICTION_STADIUM_COORDINATES = {
 const LEADER_SECTIONS = [
   {
     key: 'hitting',
-    title: '💥 Batting Leaders',
+    title: 'Batting Leaders',
     subtitle: 'Who is hitting it hard, often and far',
     categories: [
       { key: 'hits', label: 'Hits', valueType: 'count', group: 'hitting', sortStat: 'hits' },
@@ -886,7 +888,7 @@ const LEADER_SECTIONS = [
   },
   {
     key: 'pitching',
-    title: '🔥 Pitching Leaders',
+    title: 'Pitching Leaders',
     subtitle: 'Who is making hitters miserable',
     categories: [
       { key: 'strikeOuts', label: 'K', valueType: 'count', group: 'pitching', sortStat: 'strikeOuts' },
@@ -1347,6 +1349,7 @@ try {
 if (lineupEmbedMode) {
   dateInput.value = parseFlexibleDateInput(lineupEmbedDate) || dateInput.value || formatDate(new Date());
   document.body.classList.add('lineup-embed-page');
+  document.body.classList.toggle('player-embed-page', playerEmbedMode);
 }
 manualStateInMemoryDate = dateInput.value || formatDate(new Date());
 
@@ -10117,6 +10120,7 @@ function hydratedSeasonStatSplit(response, group = '') {
 }
 
 async function getPlayerSeasonStatSplit(playerId, group, season) {
+  if (playerEmbedMode) return embeddedSeasonStat(playerId, group, season);
   const id = Number(playerId);
   const cacheKey = `${id}:${String(group || '').toLowerCase()}:${season || ''}:season:v1`;
   if (playerSeasonStatSplitCache.has(cacheKey)) {
@@ -10684,6 +10688,7 @@ async function getPlayerHandedBattingSplit(playerId, sitCode, season = seasonFor
 }
 
 async function getPlayerHandedBattingSplits(playerId, season = seasonForDate(dateInput.value || formatDate(new Date()))) {
+  if (playerEmbedMode) return embeddedHandSplits(playerId, 'hitting');
   const [vsLeft, vsRight] = await Promise.all([
     getPlayerHandedBattingSplit(playerId, 'vl', season).catch(() => null),
     getPlayerHandedBattingSplit(playerId, 'vr', season).catch(() => null),
@@ -14716,6 +14721,7 @@ async function getPitcherOpponentHandSplitsFromGameLogs(profile, season = season
 }
 
 async function getPitcherOpponentHandSplits(profile, season = seasonForDate(dateInput.value || formatDate(new Date()))) {
+  if (playerEmbedMode) return embeddedHandSplits(profile?.id, 'pitching');
   const targetSeason = pitcherOpponentHandSeasonForProfile(profile, season);
   const [apiLeft, apiRight] = await Promise.all([
     getPitcherOpponentHandSplit(profile?.id, 'vl', targetSeason).catch(() => null),
@@ -25240,7 +25246,7 @@ function renderPlayerTrackerList(games = latestRenderedGames) {
   if (!tracked.length) {
     const empty = document.createElement('div');
     empty.className = 'lineup-empty';
-    empty.textContent = '👀 Nobody tracked yet. Open a player and press Track to follow their day here.';
+    empty.textContent = 'Nobody tracked yet. Open a player and press Track to follow their day here.';
     fragment.appendChild(empty);
   }
   for (const row of rows) {
@@ -41879,16 +41885,16 @@ const CLUB_NAMES = { AZ: 'Diamondbacks', ARI: 'Diamondbacks', ATL: 'Braves', BAL
 function finalGameStory(game) {
   const away = Number(game?.awayScore), home = Number(game?.homeScore);
   if (!Number.isFinite(away) || !Number.isFinite(home)) return '';
-  if (away === home) return '🤝 Finished level';
+  if (away === home) return 'Finished level';
   const abbrev = away > home ? game.away : game.home;
   const who = CLUB_NAMES[abbrev] || abbrev, margin = Math.abs(away - home), low = Math.min(away, home), total = away + home;
   if (/postponed|suspended|cancel/i.test(String(game?.status || ''))) return '';
-  if (low === 0) return `🧱 ${who} throw a shutout`;
-  if (margin === 1) return `😱 ${who} win it by a run`;
-  if (margin >= 7) return `💥 ${who} win big, by ${margin}`;
-  if (total >= 16) return `🎆 ${who} win a slugfest`;
-  if (total <= 5) return `🥊 ${who} win a pitchers' duel`;
-  return `🏆 ${who} win by ${margin}`;
+  if (low === 0) return `${who} throw a shutout`;
+  if (margin === 1) return `${who} win it by a run`;
+  if (margin >= 7) return `${who} win big, by ${margin}`;
+  if (total >= 16) return `${who} win a slugfest`;
+  if (total <= 5) return `${who} win a pitchers' duel`;
+  return `${who} win by ${margin}`;
 }
 
 function renderScorePlaySummary(card, game) {
@@ -45365,6 +45371,7 @@ function renderLineupScoreboardInto(board, game) {
 function closePlayerStatOverlay() {
   holdPassiveScoreboardRefresh(20000);
   if (!playerStatOverlayEl) return;
+  if (playerEmbedMode && !playerStatOverlayEl.hidden) window.parent.postMessage({ type: 'player-card-closed' }, window.location.origin);
   const shouldReturnToSearch = returnToGlobalSearchOnPlayerClose;
   returnToGlobalSearchOnPlayerClose = false;
   const closedToken = `closed:${Date.now()}`;
@@ -45387,6 +45394,58 @@ function closePlayerStatOverlay() {
     renderGlobalPlayerSearchResults(globalPlayerSearchInputEl?.value || '');
     window.setTimeout(() => globalPlayerSearchInputEl?.focus(), 0);
   }
+}
+
+/**
+ * Opens a player's card for the page that holds this one in a frame, as it stood on the date in the address:
+ * season totals stop at that day, and the splits come from the caller (MLB only publishes full-season ones).
+ * With `hideResult`, that day's own game is left out altogether.
+ */
+let embeddedCard = null;
+async function openEmbeddedPlayerCard(request) {
+  const { playerId, role, side, team, opponent, pitcher, gamePk, hideResult } = request;
+  const id = Number(playerId), date = dateInput.value, home = side === 'home' ? team : opponent, away = side === 'home' ? opponent : team;
+  const token = {};
+  embeddedCard = { ...request, token, cutoff: hideResult ? addDaysToDateValue(date, -1) : date };
+  [playerOutcomeViewerCache, playerBattingSeasonBlockCache, betPlayerLastFiveCache].forEach((cache) => cache.clear());
+  playerStatBackStack = [];
+  playerStatNameEl.textContent = 'Loading player...';
+  const starter = pitcher?.id ? { id: Number(pitcher.id), fullName: pitcher.name, pitchHand: { code: pitcher.hand } } : null;
+  const facing = side === 'home' ? 'away' : 'home';
+  const game = {
+    gamePk, officialDate: date, away: canonicalTeamAbbrev(away), home: canonicalTeamAbbrev(home), status: 'Scheduled', playerLookup: {},
+    awayLogo: getLogoPath(away), homeLogo: getLogoPath(home), awayColor: getTeamColor(away), homeColor: getTeamColor(home),
+    probablePitchers: starter ? { [facing]: starter } : {}, teams: starter ? { [facing]: { probablePitcher: starter } } : {},
+  };
+  const seen = { gamePk, away: game.away, home: game.home, playerLookup: {} };
+  const [profile] = await Promise.all([fetchMlbPlayerProfile(id, game, { role }).catch(() => null), hideResult ? null : hydratePlayerLookupForGame(seen)]);
+  if (embeddedCard?.token !== token) return;
+  if (profile) {
+    const played = seen.playerLookup[String(id)] || {};
+    const line = (value) => hideResult ? 'Make your call to see it' : cleanSummary(value) || 'No game detail available';
+    game.playerLookup[String(id)] = { ...profile, jersey: played.jersey || request.jersey || profile.jersey, teamAbbrev: canonicalTeamAbbrev(team),
+      todayBatting: line(played.todayBatting), todayPitching: line(played.todayPitching) };
+  }
+  await openPlayerStatOverlay(id, game, { forceRole: role });
+}
+
+/** The splits the holding page sent, in the shape of MLB's own. */
+function embeddedHandSplits(playerId, group) {
+  const sent = embeddedCard?.splits?.[group]?.[String(playerId)];
+  const stat = (line) => line && line.ab ? {
+    atBats: line.ab, hits: line.hits, doubles: line.xbh - line.hr, triples: 0, homeRuns: line.hr, strikeOuts: line.k, baseOnBalls: line.bb, plateAppearances: line.pa,
+    avg: (line.hits / line.ab).toFixed(3).replace(/^0/, ''), slg: (line.tb / line.ab).toFixed(3).replace(/^0/, ''), homeRunsPer9: line.outs ? (line.hr * 27 / line.outs).toFixed(2) : undefined,
+  } : null;
+  return { vsLeft: stat(sent?.L), vsRight: stat(sent?.R), source: 'Season to this day' };
+}
+
+/** Season totals up to the embedded card's day. */
+async function embeddedSeasonStat(playerId, group, season) {
+  const url = new URL(`${MLB_API_BASE}/people/${Number(playerId)}/stats`);
+  Object.entries({ stats: 'byDateRange', group, season, gameType: 'R', startDate: `${season}-01-01`, endDate: embeddedCard?.cutoff || dateInput.value }).forEach(([key, value]) => url.searchParams.set(key, String(value)));
+  const splits = listify((await getJson(url.toString()))?.stats?.[0]?.splits);
+  // A traded player has a row for each team and one for all of them.
+  return splits.map((split) => split?.stat || {}).sort((a, b) => statNumber(b.gamesPlayed) - statNumber(a.gamesPlayed))[0] || {};
 }
 
 function updatePlayerStatBackButton() {
@@ -45437,6 +45496,7 @@ function isPitcherProfile(profile) {
 function persistPlayerLookupForGame(game, lookup) {
   if (!game?.gamePk || !lookup || !Object.keys(lookup).length) return;
   game.playerLookup = { ...(game.playerLookup || {}), ...lookup };
+  if (playerEmbedMode) return; // these are as of one day, and the Game Center shares this storage
 
   const rendered = latestRenderedGames.find((g) => String(g.gamePk) === String(game.gamePk));
   if (rendered) rendered.playerLookup = { ...(rendered.playerLookup || {}), ...lookup };
@@ -45682,7 +45742,7 @@ async function fetchMlbPlayerProfile(playerId, game, options = {}) {
   const selectedDate = playerStatTargetDate(game);
   const roleKey = cleanSummary(options.role || options.forceRole || 'auto').toLowerCase() || 'auto';
   const allowFirstAppearanceFallback = options.allowFirstAppearanceFallback === true;
-  const cacheKey = `${Number(playerId)}:${season}:${selectedDate}:${String(game?.gamePk || 'none')}:profile:${roleKey}:${allowFirstAppearanceFallback ? 'fb' : 'nofb'}:v5`;
+  const cacheKey = `${Number(playerId)}:${season}:${selectedDate}:${embeddedCard?.cutoff || ''}:${String(game?.gamePk || 'none')}:profile:${roleKey}:${allowFirstAppearanceFallback ? 'fb' : 'nofb'}:v5`;
   if (mlbPlayerProfileCache.has(cacheKey)) {
     statsProfilerRecord({ kind: 'cache', label: 'fetchMlbPlayerProfile', status: 'hit', targetPlayerId: String(playerId), targetGamePk: String(game?.gamePk || ''), ms: 0 });
     return mlbPlayerProfileCache.get(cacheKey);
@@ -46481,6 +46541,11 @@ function playerStatCalendarWindowSplits(splits = [], endDate = '', days = 14) {
 }
 
 async function playerStatGameLogSplits(playerId, group, game = null, seasonOverride = null) {
+  const splits = await loadPlayerStatGameLogSplits(playerId, group, game, seasonOverride);
+  return playerEmbedMode && embeddedCard ? splits.filter((split) => String(split?.date || '') <= embeddedCard.cutoff) : splits;
+}
+
+async function loadPlayerStatGameLogSplits(playerId, group, game = null, seasonOverride = null) {
   const id = Number(playerId);
   if (!Number.isFinite(id) || id <= 0) return [];
   const targetDate = playerStatTargetDate(game);

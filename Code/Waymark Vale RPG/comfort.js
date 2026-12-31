@@ -666,6 +666,7 @@ function compareWithEquipped(item) {
     ["G, + and \u2212", "Tile grid, zoom"],
     ["Esc", "Close what's open"],
     ["In a fight", "Move with W A S D, Space to attack, Tab for the next target, E to end your turn"],
+    ["Looking around a fight", "Drag the ground to look about, scroll to zoom, F to come back to yourself"],
   ];
   const list = document.getElementById("helpList");
   for (const [key, text] of rows) {

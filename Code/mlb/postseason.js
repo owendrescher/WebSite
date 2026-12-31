@@ -1624,11 +1624,17 @@ function psPlayerGroupHtml(group, data, season, profile) {
     const result = entry.isWin === true ? 'W' : entry.isWin === false ? 'L' : '';
     return `<tr><td>${psEsc(psDateLabel(calendarDateOnly(entry.date), { weekday: false }))}</td><td>${psEsc(`${round.short}${round.gameNumber ? ` G${round.gameNumber}` : ''}`)}</td><td>${entry.isHome ? 'vs' : '@'} ${psEsc(psTeamShort(opp))}</td><td class="${result === 'W' ? 'is-w' : result === 'L' ? 'is-l' : ''}">${psEsc(result)}</td><td>${psEsc(psGameLogLine(entry, group))}</td></tr>`;
   }).join('');
-  const yearRows = data.years
+  // On an earlier date, later playoffs have not happened yet: count this one up to that day, and no others after it.
+  const sum = group === 'pitching' ? psSumPitching : psSumHitting;
+  const years = fullSeasonShown ? data.years : data.years
+    .filter((row) => Number(row.season) <= Number(season) && (Number(row.season) !== Number(season) || log.length))
+    .map((row) => Number(row.season) === Number(season) ? { ...row, stat: sum(log.map((entry) => entry.stat)) } : row);
+  const career = fullSeasonShown ? data.career : years.length ? sum(years.map((row) => row.stat)) : null;
+  const yearRows = years
     .slice()
     .sort((a, b) => String(b.season).localeCompare(String(a.season)))
     .map((row) => ({ label: `${row.season}${row.team?.name ? ` ${psTeamShort(psTeamFromApi(row.team))}` : ''}`, stat: row.stat }));
-  if (data.career) yearRows.push({ label: 'Career', stat: data.career, className: 'is-total' });
+  if (career) yearRows.push({ label: 'Career', stat: career, className: 'is-total' });
   const noneThisYear = !log.length;
   return `
     <section class="ps-player-group">

@@ -488,8 +488,10 @@ function spellTipText(at) {
     const name = fighter.hero ? "yourself" : fighter.ent.kind;
     let odds = "";
     if (!problem && mode.kind === "spell" && spell.attack && !fighter.hero) {
-      const p = hitChance(spellAttackBonusFor(mode.entry.ability), foeEffectiveAc(fighter.ent), 0, 0);
-      odds = `<br>+${spellAttackBonusFor(mode.entry.ability)} vs AC ${foeEffectiveAc(fighter.ent)} · <b>${Math.round(p * 100)}%</b>`;
+      const cover = spell.attack.ranged === false ? 0 : coverBonus(c.heroF, fighter);
+      const ac = foeEffectiveAc(fighter.ent) + cover;
+      const p = hitChance(spellAttackBonusFor(mode.entry.ability), ac, 0, 0);
+      odds = `<br>+${spellAttackBonusFor(mode.entry.ability)} vs AC ${ac} · <b>${Math.round(p * 100)}%</b>${coverText(cover)}`;
     } else if (!problem && mode.kind === "spell" && spell.save && !fighter.hero && entSide(fighter.ent) === "foe") {
       const bonus = abilityModOf(fighter.ent, spell.save.ability);
       const fail = clamp((spellSaveDcFor(mode.entry.ability) - bonus - 1) / 20, 0.05, 0.95);
@@ -511,7 +513,7 @@ function drawSpellTargeting(cam, now) {
   const spell = modeSpell(mode);
   const origin = fighterTile(c.heroF);
   const range = mode.kind === "spell" ? spellRangeFeet(spell, mode.meta) : spell.rangeFeet;
-  const b = c.bounds;
+  const b = squaresInView(cam);
   if (range > 0 && ["creature", "creatures", "point", "tile", "wall"].includes(spell.target)) {
     const squares = Math.max(1, range / GRID_FEET);
     ctx.fillStyle = "rgba(160,140,255,0.09)";

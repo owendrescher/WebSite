@@ -11,11 +11,13 @@
     <link rel="stylesheet" href="scoreboard.css?v=20261018-announcer2" />
     <link rel="stylesheet" href="../shared/game-center.css?v=20261230e" />
     <link rel="stylesheet" href="../shared/skin.css?v=17" />
-    <link rel="stylesheet" href="../shared/header.css?v=6" />
-    <link rel="stylesheet" href="../shared/pages.css?v=1" />
-    <link rel="stylesheet" href="../shared/spirit.css?v=9">
+    <link rel="stylesheet" href="../shared/header.css?v=8" />
+    <link rel="stylesheet" href="../shared/pages.css?v=2" />
+    <link rel="stylesheet" href="../shared/spirit.css?v=11">
+    <link rel="stylesheet" href="../shared/phone.css?v=6">
+    <script src="../shared/labs.js?v=1" defer></script>
     <script src="../shared/spirit.js?v=5"></script>
-    <script src="../shared/pages.js?v=11" defer></script>
+    <script src="../shared/pages.js?v=13" defer></script>
     <link rel="icon" type="image/svg+xml" href="../shared/icons/nfl.svg?v=abb8be">
     <meta name="theme-color" content="#071522" />
   </head>
@@ -43,6 +45,7 @@
           <button class="hd-today" id="todayBtn" type="button">Today</button>
           <button class="hd-second" id="refreshBtn" type="button">Refresh</button>
           <button class="hd-clear" id="clearSlipBtn" type="button">Clear picks</button>
+          <button class="hd-lab" type="button" data-labs aria-haspopup="true" aria-expanded="false" title="HR Lab, Goal Lab and Bucket Lab">Labs</button>
         </div>
         <nav class="tabs hd-tabs" aria-label="NFL dashboard pages">
           <button type="button" class="active" data-page="scoreboard">Scoreboard</button>
@@ -65,7 +68,7 @@
               <header class="forecast-page-head">
                 <div>
                   <span class="eyebrow">Forecast Lab</span>
-                  <h1>🔮 So, who wins this one?</h1>
+                  <h1>So, who wins this one?</h1>
                   <p>Pick a game. See who should win it, how they like to play, and where the mismatch is.</p>
                 </div>
                 <div class="forecast-toolbar">
@@ -100,7 +103,7 @@
             <div class="section-head">
               <div>
                 <span class="eyebrow">NFL Teams</span>
-                <strong>📊 Who is rolling, and who is in trouble</strong>
+                <strong>Who is rolling, and who is in trouble</strong>
               </div>
               <button id="divisionToggle" type="button" class="soft-btn">Divisions On</button>
             </div>
@@ -110,7 +113,7 @@
             <div class="section-head">
               <div>
                 <span class="eyebrow">League Leaders</span>
-                <strong>👑 The best in the league, stat by stat</strong>
+                <strong>The best in the league, stat by stat</strong>
               </div>
               <select id="leaderSeasonType">
                 <option value="2">Regular season</option>
@@ -123,7 +126,7 @@
             <div class="section-head">
               <div>
                 <span class="eyebrow">Coverage Lab</span>
-                <strong>⚔️ Who is covering whom</strong>
+                <strong>Who is covering whom</strong>
               </div>
               <div class="matchup-toolbar">
                 <label>Game <select id="matchupGameSelect"></select></label>
@@ -148,7 +151,7 @@
               <section class="tool-card">
                 <header>
                   <span class="eyebrow">Watched Games</span>
-                  <strong>👀 Your games. Press + on any game to keep it here</strong>
+                  <strong>Your games. Press + on any game to keep it here</strong>
                 </header>
                 <div id="watchList" class="watch-list"></div>
               </section>
@@ -188,7 +191,7 @@
 
     <script src="nfl-evidence-snapshot.js?v=20260903-team-highlights"></script>
     <script src="nfl-position-tds.js?v=20261018"></script>
-    <script src="app.js?v=20261230e"></script>
+    <script src="app.js?v=20261231"></script>
   <script src="../shared/ot-corner.js?v=9" defer></script>
   </body>
 </html>

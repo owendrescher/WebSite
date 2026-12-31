@@ -316,3 +316,15 @@ body.shake main{animation:shake .45s}
 
 /* Room for the owentools corner buttons (shared/ot-corner.js), so they never cover a control. */
 @media (hover: hover) { .topbar { padding-right: max(3vw, 96px); } }
+/* phones: each hitter folds to the essentials; tap the hitter or pitcher for every stat */
+@media (max-width:900px){
+  .matchup-row:not(.is-open) .statgrid>.sg-label~.sg-label,.matchup-row:not(.is-open) .statgrid>.sg-label~.sg-label~*,.matchup-row:not(.is-open) .statgrid>.win-btn,.matchup-row:not(.is-open) .statgrid>.win-btn~*,.matchup-row:not(.is-open) .pitcher-cell :is(.statgrid,.mix){display:none}
+  .matchup-row .hitter-cell,.matchup-row .pitcher-cell{padding-top:4px;cursor:pointer}
+  .matchup-row .pitcher-cell::after{content:"Show all stats";display:block;margin-top:8px;color:var(--gold);font-size:14px;font-weight:600}
+  .matchup-row.is-open .pitcher-cell::after{content:"Show fewer stats"}
+}
+/* the Game Center player card, over this page */
+.player-card-frame{position:fixed;inset:0;z-index:60;width:100%;height:100%;border:0;background:#000a;color-scheme:dark}
+.player-card-frame[hidden]{display:none}
+.card-open{overflow:hidden}
+.why{color:var(--gold);font-size:13px;font-weight:600}

@@ -1063,9 +1063,8 @@ defineSpells([
         s3_flavor(ctx, "You bless the soil. For a year the fields within half a mile will bear twice their usual harvest.");
         return;
       }
-      const b = combatState.bounds;
       const spared = [player, ...allyFighters().map((f) => f.ent)].map((ent) => entTile(ent));
-      const tiles = ctx.tiles.filter((tile) => (!b || (tile.tx >= b.x0 && tile.tx <= b.x1 && tile.ty >= b.y0 && tile.ty <= b.y1)) && !spared.some((spot) => tileGap(spot, tile) <= 1));
+      const tiles = ctx.tiles.filter((tile) => !spared.some((spot) => tileGap(spot, tile) <= 1));
       ctx.zone({ tiles, difficult: true, style: "thorns", color: "#4f8a32", glow: "#c8f090", name: "Overgrowth" });
       ctx.log("Brush and briar erupt across the field.");
     },

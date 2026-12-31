@@ -5120,3 +5120,26 @@ body.dashboard-page .lineup-state-scoreboard .lineup-ou-btn.is-locked {
 @media (max-width: 1100px) {
   body.dashboard-page #overlay.overlay { align-content: start; }
 }
+
+/* Only the player card, over the page that holds this one in a frame. */
+html:has(> body.player-embed-page),
+body.dashboard-page.player-embed-page,
+body.dashboard-page.player-embed-page :is(.dashboard-shell, .dashboard-main, .overlay) {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+body.dashboard-page.player-embed-page::before,
+body.dashboard-page.player-embed-page::after,
+body.dashboard-page.player-embed-page :is(.lineup-overlay, .hd, .pg) {
+  display: none !important;
+}
+
+html body.dashboard-page.player-embed-page.player-embed-page .overlay.overlay {
+  background: transparent !important;
+}
+
+html body.dashboard-page.player-embed-page.player-embed-page .player-stat-overlay {
+  inset: 0 !important;
+}

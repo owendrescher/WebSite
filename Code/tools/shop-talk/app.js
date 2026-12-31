@@ -108,7 +108,7 @@ function showPerson(name, open) {
   history.replaceState(null, "", `#${encodeURIComponent(name)}`);
 }
 
-fetch("craft.json?v=2").then((reply) => reply.json()).then((data) => {
+fetch("craft.json?v=3").then((reply) => reply.json()).then((data) => {
   ({ quotes, people } = data);
   for (const quote of quotes) { const person = people[quote.p]; quote.find = plain([quote.p, quote.q, quote.w, craftOf(quote), person.g, person.t.join(" "), person.d].join(" ")); }
   const count = (list) => list.reduce((map, one) => map.set(one, (map.get(one) || 0) + 1), new Map());

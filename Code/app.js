@@ -24,7 +24,7 @@ const PAGES = {
     { title: "Vocab Exposure", icon: "eye", url: "vocab/", href: "tools/vocab-exposure/index.html", about: "New words drifting past until they stick" },
     { title: "Keyboard Practice", icon: "keyboard", url: "keyboard/", href: "tools/keyboard-practice/index.html", about: "Typing practice on keyboards from nine languages" },
     { title: "Article Reader", icon: "paper", url: "reader/", href: "tools/article-reader/index.html", about: "Read the foreign press, and click any word you don’t know" },
-    { title: "Dual Lyrics", icon: "lyrics", url: "dual-lyrics/", href: "Dual Lyrics/app/index.html", about: "Song lyrics with a translation beside them", local: "Following Spotify" },
+    { title: "Dual Lyrics", icon: "lyrics", url: "dual-lyrics/", href: "Dual Lyrics/app/index.html", about: "Song lyrics with a translation beside them" },
   ],
   library: [
     { title: "Shakespeare", icon: "folio", url: "shakespeare/", href: "tools/shakespeare/index.html", about: "Every play and poem in full, to page through or search" },
@@ -118,6 +118,8 @@ const wheel = document.getElementById("wheel");
 const core = document.getElementById("core");
 const about = document.getElementById("about");
 const idle = about.textContent;
+const line = document.createElement("span"); // the one line of #about that shows
+line.textContent = idle;
 const isLocal = ["localhost", "127.0.0.1", ""].includes(location.hostname);
 
 for (const [name, from] of [["--ot-accent", "--accent"], ["--ot-high", "--high"]]) {
@@ -181,8 +183,8 @@ function wire(panel, tool) {
   if (tool.href) panel.href = root + (location.protocol === "file:" ? tool.href : tool.url);
   // On the wheel the middle panel describes whatever you point at.
   // The tiles carry their own description, and changing the panel there would move them.
-  const show = () => { if (!document.body.classList.contains("is-wheel")) return; about.textContent = describe(tool); core.classList.add("is-showing"); };
-  const hide = () => { about.textContent = idle; core.classList.remove("is-showing"); };
+  const show = () => { if (!document.body.classList.contains("is-wheel")) return; line.textContent = describe(tool); core.classList.add("is-showing"); };
+  const hide = () => { line.textContent = idle; core.classList.remove("is-showing"); };
   // A minimized tool opens where you left it.
   panel.addEventListener("click", (event) => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -222,6 +224,15 @@ const panels = tools.map((tool, index) => {
 });
 
 wire(document.querySelector(".owen"), PORTFOLIO);
+
+// Every description from all five pages sits unseen behind the one showing, so the middle panel
+// always has room for the longest and stays the same size whatever is pointed at.
+about.replaceChildren(line, ...[idle, ...[...Object.values(PAGES).flat(), PORTFOLIO].map(describe)].map((text) => {
+  const room = document.createElement("span");
+  room.className = "room";
+  room.textContent = text;
+  return room;
+}));
 
 function describe(tool) {
   if (!tool.href) return `${tool.about}. Coming soon`;

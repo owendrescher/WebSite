@@ -166,10 +166,12 @@ function attackPreview(target, style) {
   const bonus = weaponAttackBonus(weapon, style);
   const dice = weaponDice(weapon, style);
   const flat = (dice[2] || 0) + abilityMod(weaponAttackAbility(weapon, style));
+  const cover = style === "ranged" ? coverBonus(combatState.heroF, foeFighter(target)) : 0;
   return {
+    cover, ac: foeEffectiveAc(target) + cover,
     name: weapon?.name || "Unarmed Strike",
     bonus,
-    chance: hitChance(bonus + heroAttackBonusFromStatuses("weapon").bonus, foeEffectiveAc(target), edges.adv.length, edges.dis.length),
+    chance: hitChance(bonus + heroAttackBonusFromStatuses("weapon").bonus, foeEffectiveAc(target) + cover, edges.adv.length, edges.dis.length),
     damage: dice[1] <= 1 ? `${Math.max(1, 1 + flat)}` : diceText(dice[0], dice[1], flat),
     adv: edges.adv.length && !edges.dis.length,
     dis: edges.dis.length && !edges.adv.length,
@@ -218,7 +220,8 @@ async function heroWeaponAttack(target, style, options = {}) {
   else await lungeAt(c.heroF, targetF, 13);
   const boost = heroAttackBonusFromStatuses("weapon");
   const boostDice = rollStatusDice(boost.dice);
-  const result = rollD20(ability, foeEffectiveAc(target), options.offhand ? `Off Hand: ${label}` : options.reaction ? `Opportunity Attack: ${label}` : label, {
+  const cover = style === "ranged" ? coverBonus(c.heroF, targetF) : 0;
+  const result = rollD20(ability, foeEffectiveAc(target) + cover, options.name ? `${options.name}: ${label}` : options.offhand ? `Off Hand: ${label}` : options.reaction ? `Opportunity Attack: ${label}` : label, {
     attack: true,
     bonus: boost.bonus + boostDice.total,
     proficient: weaponIsProficient(weapon) || (player.magic?.pactBoon === "blade" && player.classId === "warlock"),
@@ -231,9 +234,13 @@ async function heroWeaponAttack(target, style, options = {}) {
   }
   if (style === "ranged") await launchProjectile(c.heroF, targetF, { kind: weapon.improvised || /sling/.test(weapon.baseId || weapon.id) ? "stone" : "arrow", hit: result.success, tip: shot?.elem ? DAMAGE_COLORS[shot.elem.type] : weapon.elem && itemActive(weapon) ? DAMAGE_COLORS[weapon.elem.type] : null });
   await combatWait(0.42);
+  const blow = { target, style, weapon, ability, label, hadAdv, result, ranged: style === "ranged", spec: null, crit: false };
+  await featAttackRolled(blow);
+  await closeupOutcome(c.heroF, targetF, { hit: result.success, crit: result.crit, ranged: style === "ranged", total: result.total, ac: result.dc });
   if (!result.success) {
     combatSound("miss");
     actorDodge(target);
+    await featMissed(blow);
     appendCombatLog(`${label} misses ${target.kind}${result.fumble ? " (natural 1)" : ""}.`);
     combatState.status = result.fumble ? "A clumsy swing that finds only air." : "The attack goes wide.";
     return;
@@ -243,6 +250,8 @@ async function heroWeaponAttack(target, style, options = {}) {
   const spec = weaponDamageSpec(weapon, ability, style, target, crit, hadAdv);
   const extras = heroHitExtras(target, "weapon", crit);
   spec.groups.push(...extras.groups);
+  Object.assign(blow, { spec, crit });
+  await featHitChoices(blow);
   if (style === "melee") {
     const smite = await offerDivineSmite(target, crit);
     if (smite) spec.groups.push(smite);
@@ -255,27 +264,47 @@ async function heroWeaponAttack(target, style, options = {}) {
   wakeOnDamage(target);
   appendCombatLog(`${crit ? "Critical! " : ""}${label} hits ${target.kind} for ${typed.total}${roll.extras}${typed.note}.`);
   await gearAfterHit(target, weapon, shot, typed.total);
+  await featAfterHit(blow, typed.total);
   for (const after of extras.after) await after.run(makeSpellContext({ spell: SPELLS[after.status.data?.spellId] || { id: "rider", name: after.status.name, fx: {} }, ability: spellAbility() || "cha" }, 1), target, after.status);
 }
 
-async function heroUnarmedStrike(target, label) {
-  const ability = betterOf("str", "dex");
+// `o` can change the strike: { ability, dice, type, bonus, ranged }.
+async function heroUnarmedStrike(target, label, o = {}) {
+  const ability = o.ability || betterOf("str", "dex");
   const targetF = foeFighter(target);
+  if (!targetF || target.hp <= 0) return;
+  const edges = heroAttackEdges(target, o.ranged ? "ranged" : "melee", null);
+  const hadAdv = edges.adv.length > 0 && !edges.dis.length;
   breakHiding();
-  await lungeAt(combatState.heroF, targetF, 12);
-  const result = rollD20(ability, target.ac, label, { attack: true, proficient: true });
+  await lungeAt(combatState.heroF, targetF, o.ranged ? 4 : 12);
+  const boost = heroAttackBonusFromStatuses("weapon");
+  const result = rollD20(ability, foeEffectiveAc(target), label, { attack: true, proficient: true, bonus: (o.bonus || 0) + boost.bonus + rollStatusDice(boost.dice).total, adv: edges.adv.join(", ") || undefined, dis: edges.dis.join(", ") || undefined });
+  if (o.ranged) await launchProjectile(combatState.heroF, targetF, { kind: "bolt", color: o.color || "#ffe9a8", glow: "#ffffff", hit: result.success });
   await combatWait(0.42);
+  const blow = { target, style: o.ranged ? "ranged" : "melee", weapon: null, ability, label, hadAdv, result, ranged: !!o.ranged, unarmed: true, spec: null, crit: result.crit, flurry: /Flurry/.test(label) };
+  await featAttackRolled(blow);
+  await closeupOutcome(combatState.heroF, targetF, { hit: result.success, crit: result.crit, ranged: !!o.ranged, total: result.total, ac: result.dc });
   if (!result.success) {
     combatSound("miss");
     actorDodge(target);
+    await featMissed(blow);
     appendCombatLog(`${label}: the strike misses ${target.kind}.`);
     return;
   }
   const mult = result.crit ? 2 : 1;
   const flat = abilityMod(ability) ? [{ value: abilityMod(ability), label: ability.toUpperCase() }] : [];
-  const roll = await rollDamageTray({ title: `${label} damage`, groups: [{ count: mult, sides: martialArtsDie(), label: "Martial Arts", color: "#6d4a24" }], flat, crit: result.crit, min: 1 });
-  await hurtFoe(target, roll.total, { crit: result.crit, label });
-  appendCombatLog(`${label} hits ${target.kind} for ${roll.total}.`);
+  const dice = o.dice || [1, martialArtsDie()];
+  const type = o.type || "bludgeoning";
+  blow.spec = { title: `${label} damage`, groups: [{ count: dice[0] * mult, sides: dice[1], label: o.dice ? label : "Martial Arts", color: "#6d4a24", type }], flat, crit: result.crit, min: 1 };
+  blow.spec.groups.push(...heroHitExtras(target, "weapon", result.crit).groups);
+  await featHitChoices(blow);
+  const roll = await rollDamageTray(blow.spec);
+  const typed = typedWeaponDamage(target, blow.spec, roll, { dmg: type, bonus: player.level >= 6 ? 1 : 0 }, null);
+  if (typed.total > 0) await hurtFoe(target, typed.total, { crit: result.crit, label });
+  else fxFloat("Immune", "#d8d2c0", target.x, target.y - 72, 14);
+  wakeOnDamage(target);
+  appendCombatLog(`${label} hits ${target.kind} for ${typed.total}${roll.extras}${typed.note}.`);
+  await featAfterHit(blow, typed.total);
 }
 
 // ------------------------------------------------------------- Resources
@@ -497,9 +526,10 @@ async function foeAttack(f, options = {}) {
   const attackBonus = foe.attackBonus + edge.bonus + extra.total + (foeMods.attackBonus || 0);
   const total = roll + attackBonus;
   for (const status of statusesOf(foe).filter((entry) => entry.data?.consumeOnAttack)) removeStatus(foe, status, { quiet: true });
-  const ac = onHero ? heroEffectiveAc() : foeEffectiveAc(victim);
+  const cover = ranged ? coverBonus(f, targetF) : 0;
+  const ac = (onHero ? heroEffectiveAc() : foeEffectiveAc(victim)) + cover;
   let hit = roll !== 1 && (roll === 20 || total >= ac);
-  const crit = roll === 20 || (hit && !ranged && statusMods(victim).meleeCrit);
+  let crit = roll === 20 || (hit && !ranged && statusMods(victim).meleeCrit);
   if (ranged) {
     await lungeAt(f, targetF, 4);
     await launchProjectile(f, targetF, { kind: /Slinger/.test(foe.kind) ? "stone" : "arrow", hit });
@@ -514,9 +544,14 @@ async function foeAttack(f, options = {}) {
   });
   await combatWait(0.48);
   if (hit && onHero && roll !== 20 && (await offerShield(total, ac, foe))) {
-    hit = total >= heroEffectiveAc();
+    hit = total >= heroEffectiveAc() + cover;
     if (!hit) appendCombatLog("Your Shield flares and turns the blow.");
   }
+  const guard = await featDefend(f, targetF, { hit, crit, roll, total, ac, ranged, attackBonus, options });
+  if (!combatState || combatState !== c || c.resolved || foe.hp <= 0) return;
+  hit = guard.hit;
+  crit = guard.crit;
+  await closeupOutcome(f, targetF, { hit, crit, ranged, total, ac });
   if (!hit) {
     combatSound("miss");
     actorDodge(victim);
@@ -527,6 +562,12 @@ async function foeAttack(f, options = {}) {
   const flat = dice[2] ? [{ value: dice[2], label: foe.kind }] : [];
   const type = foeDamageType(foe);
   const roll2 = await rollDamageTray({ title: `${foe.kind} damage (${type})`, groups: [{ count: dice[0] * (crit ? 2 : 1), sides: dice[1], label: foe.kind, color: "#3b2a2a" }], flat, crit, auto: true, foe: true, min: 1 });
+  if (guard.cut) {
+    const cut = Math.min(roll2.total, guard.cut === "half" ? Math.ceil(roll2.total / 2) : guard.cut);
+    roll2.total -= cut;
+    appendCombatLog(`${guard.why}: ${cut} damage turned aside.`);
+    if (guard.after) await guard.after(cut, roll2.total);
+  }
   if (!onHero) {
     const dealt = await hurtCreature(victim, roll2.total, type, { crit, label: foe.kind });
     appendCombatLog(`${crit ? "Critical! " : ""}${foe.kind} hits ${victim.kind} for ${dealt}.`);

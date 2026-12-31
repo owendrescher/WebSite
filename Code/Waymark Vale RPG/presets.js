@@ -69,16 +69,21 @@ const PRESETS = {
     stats: { str: 8, dex: 13, con: 14, int: 15, wis: 12, cha: 10 }, classSkills: ["investigation", "medicine"],
     asi: ["int", "con", "dex"], gear: { weapon: "quarterstaff", ranged: "light_crossbow", trinket: "seeker_lens" },
   },
+  artificer: {
+    name: "Tamsin Cogwell", gender: "Woman", pronouns: "she/her", raceId: "gnome", subraceId: "rock", background: "sage", alignment: "Neutral Good",
+    stats: { str: 8, dex: 14, con: 13, int: 15, wis: 12, cha: 10 }, classSkills: ["investigation", "perception"],
+    asi: ["int", "con", "dex"], gear: { weapon: "quarterstaff", ranged: "light_crossbow", armor: "scale_mail", shield: "shield", trinket: "seeker_lens" },
+  },
 };
 
 // Magic weapons stand in for the plain ones they're based on.
 const PRESET_BASE_IDS = { oathkeeper: "longsword", thornbite: "rapier", stormdraw: "longbow", widows_kiss: "dagger" };
 
-function presetRecord(classId) {
+function presetRecord(classId, subclassId) {
   const p = PRESETS[classId];
   const record = {
     name: p.name, gender: p.gender, pronouns: p.pronouns, raceId: p.raceId, subraceId: p.subraceId, draconic: p.draconic || "red",
-    classId, backgroundId: p.background, alignment: p.alignment === "Neutral" ? "True Neutral" : p.alignment, method: "standard",
+    classId, subclassId: subclassId || PRESET_SUBCLASSES[classId], picks: {}, backgroundId: p.background, alignment: p.alignment === "Neutral" ? "True Neutral" : p.alignment, method: "standard",
     baseStats: { ...p.stats }, rolled: null, bonusChoices: [...(p.bonusChoices || [])],
     classSkills: [...p.classSkills], raceSkills: [...(p.raceSkills || [])], expertise: [...(p.expertise?.[1] || [])],
     look: randomLookFor(p.raceId, p.subraceId),
@@ -120,12 +125,12 @@ function backupRealHero() {
   }
 }
 
-function applyPreset(classId, level = 20) {
+function applyPreset(classId, level = 20, subclassId = null) {
   const p = PRESETS[classId];
   if (!p) return null;
   const L = clamp(Math.round(level) || 20, 1, 20);
   const backedUp = backupRealHero();
-  const record = presetRecord(classId);
+  const record = presetRecord(classId, subclassId);
   record.magic = completeDraftMagic(record);
   saveCharacterRecord(record);
   applyCharacter(record, { keepProgress: false });

@@ -51,13 +51,18 @@ const DEV_COMMANDS = {
     },
   },
   preset: {
-    usage: "/preset <class> [level]", text: "Become an optimal premade hero of that class (level 20 unless you give one).",
+    usage: "/preset <class> [subclass] [level]", text: "Become an optimal premade hero of that class (level 20 unless you give one), of any subclass.",
     args: () => Object.keys(PRESETS).map((value) => ({ value, note: `${PRESETS[value].name}` })),
     run: (arg) => {
-      const [classId, levelText] = arg.toLowerCase().split(/\s+/);
+      const [classId, ...rest] = arg.toLowerCase().split(/\s+/);
+      const levelText = rest.find((word) => /^\d+$/.test(word));
+      const wanted = rest.filter((word) => !/^\d+$/.test(word)).join(" ");
       if (!PRESETS[classId]) return devPrint(`Unknown class. Try: ${Object.keys(PRESETS).join(", ")}`, "warn");
       if (combatState) return devPrint("Not in the middle of a fight. /endfight first.", "warn");
-      const result = applyPreset(classId, levelText ? Number(levelText) : 20);
+      const paths = SUBCLASSES[classId];
+      const subclassId = wanted ? Object.keys(paths).find((id) => id === wanted.replace(/\s/g, "") || paths[id].name.toLowerCase().includes(wanted)) : null;
+      if (wanted && !subclassId) return devPrint(`Unknown subclass. Try: ${Object.keys(paths).join(", ")}`, "warn");
+      const result = applyPreset(classId, levelText ? Number(levelText) : 20, subclassId);
       devPrint(`You are now ${player.name}, level ${result.level} ${CLASSES[classId].name}.`, "ok");
       if (result.backedUp) devPrint("Your own hero was backed up first: /restore brings them back.");
     },

@@ -10,8 +10,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="hr-projections.css?v=20261223">
+  <link rel="stylesheet" href="hr-projections.css?v=20261231b">
 <style>/* Keep the room the results will need, so nothing below jumps when they arrive. */ #status:not([hidden]) { min-height: 100vh; } #results { animation: results-in .25s ease-out; } @keyframes results-in { from { opacity: 0; } }</style>
+    <script src="../shared/labs.js?v=1" defer></script>
+  <script>document.addEventListener("click", (e) => { if (innerWidth <= 900 && !e.target.closest("button, a, input, select")) e.target.closest(".hitter-cell, .pitcher-cell")?.closest(".matchup-row")?.classList.toggle("is-open"); });</script>
   </head>
 <body>
   <header class="topbar">
@@ -123,7 +125,7 @@
 
   <dialog id="detailDialog"><div class="dialog-heading"><span>Matchup breakdown</span><button id="closeDialog" class="secondary" type="button" aria-label="Close matchup details">Close</button></div><div id="detailBody"></div></dialog>
   <footer>HR Lab · model v1 <span>Pregame estimates with a fixed cutoff.</span></footer>
-  <script type="module" src="hr-projections.js?v=20261223"></script>
+  <script type="module" src="hr-projections.js?v=20261231b"></script>
 <script src="../shared/ot-corner.js?v=9" defer></script>
 </body>
 </html>

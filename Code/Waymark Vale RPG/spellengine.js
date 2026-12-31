@@ -324,8 +324,6 @@ function grantTempHp(ent, amount) {
 function tileFree(tile, except = null) {
   if (!combatState) return true;
   if (combatTerrain(tile.tx, tile.ty).blocked) return false;
-  const b = combatState.bounds;
-  if (tile.tx < b.x0 || tile.tx > b.x1 || tile.ty < b.y0 || tile.ty > b.y1) return false;
   return !occupantAt(tile.tx, tile.ty, except);
 }
 
@@ -701,6 +699,7 @@ async function allyAttack(f, targetF) {
   showDiceRoll({ roll, bonus: ent.attackBonus, total, dc: ac, success: hit, label: `${ent.kind} attack` }, { reason: `${ent.kind} attacks ${target.kind}`, breakdown: `${roll}${modText(ent.attackBonus)} = ${total} vs AC ${ac}` });
   if (ent.ranged && fighterGap(f, targetF) > 1) await launchProjectile(f, targetF, { kind: "bolt", color: ent.look.color, glow: ent.look.glow, hit });
   await combatWait(0.35);
+  await closeupOutcome(f, targetF, { hit, crit, ranged: !!ent.ranged && fighterGap(f, targetF) > 1, total, ac });
   if (!hit) {
     actorDodge(target);
     appendCombatLog(`${ent.kind} misses ${target.kind}.`);
@@ -1079,7 +1078,7 @@ function spellAttackRoll(ctx, target, options = {}) {
   if (options.adv) adv.push(options.adv);
   const extra = heroAttackBonusFromStatuses("spell");
   const dice = rollStatusDice(extra.dice);
-  const ac = target === player ? heroEffectiveAc() : foeEffectiveAc(target);
+  const ac = (target === player ? heroEffectiveAc() : foeEffectiveAc(target)) + (ranged ? coverBonus(heroF, targetF) : 0);
   const result = rollD20(null, ac, options.label || ctx.spell.name, {
     attack: true,
     bonus: ctx.attackBonus + extra.bonus + dice.total,
@@ -1088,7 +1087,8 @@ function spellAttackRoll(ctx, target, options = {}) {
   });
   let crit = result.crit;
   if (result.success && !ranged && statusMods(target).meleeCrit && squares <= 1) crit = true;
-  return { hit: result.success, crit, roll: result.roll };
+  closeupSpell(target, { hit: result.success, crit, total: result.total, ac });
+  return { hit: result.success, crit, roll: result.roll, result };
 }
 
 // Rolls damage or healing dice on the tray. Empowered Spell rerolls the lowest dice.

@@ -60,6 +60,8 @@ const RESET_POSITION_MS = 800;
 const DRIFT_RESYNC_MS = 5000;
 const LOCAL_API_BASE = "http://localhost:8974";
 const IS_LOCAL_APP = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+// On the hosted site there is no local program to ask, so source.js answers instead.
+const browserSource = !IS_LOCAL_APP && !new URLSearchParams(window.location.search).get("apiBase") ? window.DualLyricsSource : null;
 const OFFSET_STEP_MS = 250;
 const OFFSET_LIMIT_MS = 5000;
 const TEXT_SCALE_MIN = 0.7;
@@ -150,6 +152,7 @@ function normalizeApiBase(base) {
 }
 
 function getApiBaseCandidates() {
+  if (browserSource) return [browserSource.BASE];
   const params = new URLSearchParams(window.location.search);
   const candidates = [];
   const queryBase = normalizeApiBase(params.get("apiBase"));
@@ -171,6 +174,7 @@ function getApiUrl(path, base = state.apiBase) {
 }
 
 async function requestJson(url) {
+  if (browserSource && url.startsWith(browserSource.BASE)) return browserSource.request(url);
   const response = await fetch(url, { cache: "no-store" });
   if (!response.ok) {
     let errorMessage = `Request failed (${response.status})`;
@@ -845,7 +849,7 @@ function updateLanguageFlag(lyrics) {
 
 function currentControls() {
   const payload = state.payload;
-  if (!IS_LOCAL_APP || state.manualMode || payload?.status !== "active") return null;
+  if (!(IS_LOCAL_APP || browserSource) || state.manualMode || payload?.status !== "active") return null;
   return payload?.track?.controls || null;
 }
 
@@ -1027,7 +1031,8 @@ function startClientLookup(track) {
     if (!tKey.startsWith(`${key}|`)) client.translations.delete(tKey);
   });
 
-  pipeline.findLyrics(track)
+  // A picked song brings the lyrics it was found by.
+  (track.ownLyrics ? Promise.resolve(track.ownLyrics) : pipeline.findLyrics(track))
     .then((lyrics) => {
       if (client.trackKey !== key) return;
       client.lookup = { status: lyrics ? "found" : "notfound", lyrics, ms: Math.round(performance.now() - client.lookup.startedAt) };
@@ -1880,10 +1885,10 @@ function renderLyrics(payload) {
     els.empty.hidden = false;
     if (mode === "loading") {
       els.empty.querySelector("h3").textContent = "Loading lyrics";
-      els.emptyCopy.textContent = "Track sync stays live while lyrics continue loading in the background.";
+      els.emptyCopy.textContent = browserSource ? "" : "Track sync stays live while lyrics continue loading in the background.";
     } else {
       els.empty.querySelector("h3").textContent = "Lyrics not found for this track";
-      els.emptyCopy.textContent = "Spotify sync is still active, but the lyric source has not returned lines for this song.";
+      els.emptyCopy.textContent = browserSource ? "You can paste them under Manual lyrics." : "Spotify sync is still active, but the lyric source has not returned lines for this song.";
     }
     syncFullscreenSizing();
     return;
@@ -2034,6 +2039,23 @@ function updateHeader(payload) {
       return;
     }
 
+    if (browserSource) {
+      const following = browserSource.mode === "spotify";
+      els.statusLabel.textContent = following ? "Waiting for Spotify" : "No song yet";
+      els.modeChip.textContent = following ? "Nothing playing" : "No song yet";
+      setClampedText(els.titleText, "Dual Lyrics", TITLE_LIMIT);
+      setClampedText(els.artist, following ? "Play something in Spotify, on any device." : "Find a song to start.", 200);
+      els.progressBar.style.width = "0%";
+      els.elapsed.textContent = "00:00";
+      els.duration.textContent = "00:00";
+      els.empty.querySelector("h3").textContent = following ? "Press play in Spotify" : "Find a song";
+      els.emptyCopy.textContent = browserSource.problem || (following
+        ? "The lyrics and a translation appear here and follow the song."
+        : "Search for it above. Press play here as the song starts, or click the line being sung.");
+      updateAlbumArt(null);
+      return;
+    }
+
     els.statusLabel.textContent = "Waiting for Spotify";
     setClampedText(els.titleText, "Dual Lyrics", TITLE_LIMIT);
     setClampedText(els.artist, "Local-only detection, lyrics lookup, and translation.", 200);
@@ -2046,7 +2068,7 @@ function updateHeader(payload) {
     return;
   }
 
-  els.statusLabel.textContent = track.playbackStatus === "Playing" ? "Playing now" : "Detected locally";
+  els.statusLabel.textContent = (browserSource ? isPlayingNow() : track.playbackStatus === "Playing") ? "Playing now" : browserSource ? "Paused" : "Detected locally";
   setClampedText(els.titleText, track.title || "Spotify is open", TITLE_LIMIT);
   setClampedText(els.artist, track.artist
     ? `${track.artist}${track.album ? ` - ${track.album}` : ""}`
@@ -2197,6 +2219,10 @@ els.youtubeImport.addEventListener("click", async () => {
 els.manualTranslate.addEventListener("click", async () => {
   els.manualTranslate.disabled = true;
   try {
+    if (browserSource) {
+      showPastedLyrics();
+      return;
+    }
     const payload = await buildManualPayload();
     enableManualMode(payload);
   } catch (error) {
@@ -2428,7 +2454,7 @@ if (IS_LOCAL_APP) {
 
 // Tell a launcher-started server that this window is going away, so it can shut itself down.
 window.addEventListener("pagehide", () => {
-  if (!state.apiBase) return;
+  if (!state.apiBase || browserSource) return;
   try {
     fetch(getApiUrl("/api/goodbye"), { keepalive: true, cache: "no-store", mode: "no-cors" }).catch(() => {});
   } catch {
@@ -2478,7 +2504,134 @@ if (COMPACT_QUERY.addEventListener) COMPACT_QUERY.addEventListener("change", app
 else if (COMPACT_QUERY.addListener) COMPACT_QUERY.addListener(applyCompactLayout);
 applyCompactLayout();
 
+/* ---------- The hosted site: find a song, or sign in to Spotify (source.js) ---------- */
+
+/** Pasted lyrics run on the same clock, and through the same translation, as a found song. */
+function showPastedLyrics() {
+  const lines = parseManualLyrics(els.manualLyrics.value);
+  if (!lines.length) throw new Error("Paste lyrics or import a text file first.");
+  const timed = lines.some((line) => line.timed);
+  browserSource.pick({
+    title: els.manualTitle.value.trim() || "Pasted lyrics",
+    artist: els.manualArtist.value.trim(),
+    durationMs: Math.max(60000, lines.at(-1).timestampMs + 8000),
+    lyrics: {
+      mode: timed ? "synced" : "plain",
+      synced: timed ? lines.map(({ text, timestampMs }) => ({ text, timestampMs })) : [],
+      plain: timed ? [] : lines.map((line) => line.text),
+      provider: "pasted"
+    }
+  });
+  els.manualPanel.classList.add("hidden");
+  els.manualToggle.setAttribute("aria-expanded", "false");
+}
+
+function startBrowserSource() {
+  const get = (id) => document.getElementById(id);
+  const panel = get("song-panel"), toggle = get("song-toggle"), input = get("song-search"), results = get("song-results"), note = get("song-note");
+  document.body.classList.add("browser-source");
+  els.manualNote.textContent = "Lines with times like [01:23.45] follow the song. Others scroll at a steady pace.";
+  els.manualTranslate.textContent = "Show these lyrics";
+
+  const setOpen = (open) => {
+    panel.classList.toggle("hidden", !open);
+    toggle.setAttribute("aria-expanded", String(open));
+  };
+  toggle.addEventListener("click", () => {
+    setOpen(panel.classList.contains("hidden"));
+    if (!panel.classList.contains("hidden")) input.focus();
+  });
+
+  // Search as you type; a newer search cancels the one before it.
+  let waiting = 0, search = null;
+  const find = async () => {
+    const words = input.value.trim();
+    search?.abort();
+    if (words.length < 2) { results.replaceChildren(); note.textContent = ""; return; }
+    search = new AbortController();
+    const { signal } = search;
+    note.textContent = "Searching";
+    try {
+      const songs = await browserSource.search(words, signal);
+      if (signal.aborted) return;
+      note.textContent = songs.length ? "" : "No lyrics found. Try the title and the artist.";
+      results.replaceChildren(...songs.map((song) => {
+        const row = document.createElement("li"), button = document.createElement("button");
+        const title = document.createElement("b"), artist = document.createElement("span"), extra = document.createElement("small");
+        button.type = "button";
+        title.textContent = song.title;
+        artist.textContent = song.artist;
+        extra.textContent = song.lyrics.mode === "synced" ? formatMillis(song.durationMs) : "no timing";
+        button.append(title, artist, extra);
+        button.addEventListener("click", () => {
+          browserSource.pick(song);
+          setOpen(false);
+          showToast("Press play when the song starts");
+        });
+        row.append(button);
+        return row;
+      }));
+    } catch (error) {
+      if (!signal.aborted) note.textContent = "The search didn't answer. Try again in a moment.";
+    }
+  };
+  input.addEventListener("input", () => { window.clearTimeout(waiting); waiting = window.setTimeout(find, 350); });
+  get("song-form").addEventListener("submit", (event) => { event.preventDefault(); window.clearTimeout(waiting); find(); });
+
+  // Spotify
+  const button = get("spotify-button"), out = get("spotify-out"), setup = get("spotify-setup"), id = get("spotify-id"), said = get("spotify-note");
+  get("spotify-redirect").textContent = browserSource.redirectUri();
+  get("spotify-copy").addEventListener("click", () => {
+    navigator.clipboard.writeText(browserSource.redirectUri()).then(() => showToast("Copied"), () => showToast("Select it and copy"));
+  });
+  const drawSpotify = () => {
+    const { signedIn, mode, problem } = browserSource;
+    button.textContent = signedIn && mode === "spotify" ? "Following Spotify" : "Follow my Spotify";
+    button.disabled = signedIn && mode === "spotify";
+    out.hidden = !signedIn;
+    said.textContent = problem || (signedIn ? "" : "Shows whatever you play, on any device.");
+    if (signedIn) setup.hidden = true;
+  };
+  button.addEventListener("click", () => {
+    if (browserSource.signedIn) { browserSource.follow(); setOpen(false); return; }
+    if (!browserSource.canSignIn()) { said.textContent = "Signing in needs the https address of the site."; return; }
+    if (browserSource.clientId()) browserSource.signIn();
+    else { setup.hidden = !setup.hidden; }
+  });
+  out.addEventListener("click", () => browserSource.signOut());
+  get("spotify-change").addEventListener("click", () => { id.value = browserSource.clientId(); setup.hidden = !setup.hidden; });
+  setup.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const value = id.value.trim();
+    if (!/^[0-9a-f]{32}$/i.test(value)) { said.textContent = "A Client ID is 32 letters and numbers."; return; }
+    browserSource.signIn(value);
+  });
+
+  window.addEventListener("dual-lyrics-source", () => {
+    state.manualMode = false;
+    drawSpotify();
+    if (browserSource.mode === "spotify" && browserSource.signedIn) setOpen(false);
+    loadState();
+  });
+  window.setInterval(drawSpotify, 2000);
+
+  // Click the line being sung to line the lyrics up with the song.
+  els.list.addEventListener("click", (event) => {
+    const line = event.target.closest(".lyric-line")?._line;
+    if (!line || !Number.isFinite(line.timestampMs) || state.payload?.lyrics?.mode !== "synced" || !transportAvailable("seek") || String(window.getSelection())) return;
+    if (browserSource.mode === "picked" && !isPlayingNow()) els.ctlToggle.click();
+    // The timing setting moves the lyrics, so take it off again here.
+    seekTo(line.timestampMs - (Number(prefs.offsetMs) || 0));
+    centerActiveLine({ behavior: "smooth", forceFollow: true });
+  });
+
+  browserSource.start();
+  drawSpotify();
+  setOpen(browserSource.mode !== "spotify");
+}
+
 async function bootstrap() {
+  if (browserSource) startBrowserSource();
   applyPrefs({ rerender: false });
   await Promise.all([
     fetchConfig(),

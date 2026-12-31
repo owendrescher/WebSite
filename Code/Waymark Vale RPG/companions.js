@@ -667,14 +667,17 @@ async function companionStrike(f, targetF, mode, sneakReady) {
   const a = 1 + Math.floor(Math.random() * 20);
   const b = 1 + Math.floor(Math.random() * 20);
   const roll = adv === dis ? a : adv ? Math.max(a, b) : Math.min(a, b);
-  const total = roll + comp.attackBonus;
-  const ac = foeEffectiveAc(target);
+  const boon = rollStatusDice(statusMods(comp).attackDice);
+  for (const status of statusesOf(comp).filter((s) => s.data?.oneAttack)) removeStatus(comp, status, { quiet: true });
+  const total = roll + comp.attackBonus + boon.total;
+  const ac = foeEffectiveAc(target) + (mode === "melee" ? 0 : coverBonus(f, targetF));
   const hit = roll !== 1 && (roll === 20 || total >= ac);
   const crit = roll === 20;
   const label = weapon.name ? `${comp.name}: ${weapon.name}` : `${comp.name} attack`;
   showDiceRoll({ roll, bonus: comp.attackBonus, total, dc: ac, success: hit, label }, { reason: `${comp.name} attacks ${target.kind}`, breakdown: `${roll}${modText(comp.attackBonus)} = ${total} vs AC ${ac}` });
   if (isRanged && gap > 1) await launchProjectile(f, targetF, { kind: "bolt", color: weapon.color || comp.look.color, glow: weapon.glow || comp.look.glow, hit });
   await combatWait(0.3);
+  await closeupOutcome(f, targetF, { hit, crit, ranged: isRanged && gap > 1, total, ac });
   if (!hit) {
     actorDodge(target);
     appendCombatLog(`${comp.name} misses ${target.kind}.`);

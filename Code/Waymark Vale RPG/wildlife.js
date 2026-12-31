@@ -139,7 +139,7 @@ function preyGap(tile, threats) {
   return Math.min(...threats.map((other) => tileGap(tile, fighterTile(other))));
 }
 
-// Dash for open ground, and off the field the turn after that. Returns false when it's
+// Dash for open ground, and gone once it is far enough off or out of sight. Returns false when it's
 // cornered with someone beside it: then it fights like anything else.
 async function preyTurn(f, move, speed) {
   const fight = combatState;
@@ -148,9 +148,8 @@ async function preyTurn(f, move, speed) {
   if (!threats.length) return false;
   const here = fighterTile(f);
   const gap = preyGap(here, threats);
-  const b = fight.bounds;
-  const atEdge = (tile) => tile.tx <= b.x0 || tile.tx >= b.x1 || tile.ty <= b.y0 || tile.ty >= b.y1;
-  if (foe.bolted && gap > 1 && speed > 0 && (atEdge(here) || gap >= 14)) {
+  const seen = threats.some((other) => fightersSee(other, f));
+  if (foe.bolted && speed > 0 && (gap >= RUNAWAY_SQUARES || (!seen && gap >= 5))) {
     preyEscapes(foe);
     await combatWait(0.6);
     return true;
@@ -164,7 +163,7 @@ async function preyTurn(f, move, speed) {
       const tile = { tx, ty };
       const reach = preyGap(tile, threats);
       if (reach <= gap) continue;
-      const score = reach * 10 + (atEdge(tile) ? 12 : 0) - cost / 50;
+      const score = reach * 10 + (threats.some((other) => lineOfSight(fighterTile(other), tile)) ? 0 : 12) - cost / 50;
       if (!best || score > best.score) best = { tx, ty, score, field };
     }
   }

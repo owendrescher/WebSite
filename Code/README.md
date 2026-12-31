@@ -12,8 +12,13 @@ Needs Python 3.10+. Tasks link previews and Articles also need:
 
 ## Host it publicly
 Serve this folder with any static host. `server.py` is for this computer only; don't expose it.
-These parts only work locally: Score Studio scan recognition and Ogg export, Dual Lyrics following
-Spotify, full Articles screenshots, and Tasks link previews. Lexis saves in the browser when hosted.
+These parts only work locally: Score Studio scan recognition and Ogg export, full
+Articles screenshots, and Tasks link previews. Lexis saves in the browser when hosted.
+
+Hosted, Dual Lyrics finds songs by search, or follows Spotify after signing in there. Signing in needs a
+free app at developer.spotify.com with the redirect address `https://<your site>/dual-lyrics/spotify.html`.
+Its Client ID can be pasted on the page, or put in `CLIENT_ID` in `Dual Lyrics/app/source.js` to have it on
+every device. Never put the Client Secret in this folder.
 
 ## Where things are
 - `tools/` holds most of the tools. The larger and older ones have their own folder beside it.

@@ -2250,22 +2250,22 @@ function phaseHtml(game) {
 function finalStory(game) {
   const away = Number(game.away.score); const home = Number(game.home.score); const margin = Math.abs(away - home); const total = away + home;
   const winner = away > home ? game.away : home > away ? game.home : null;
-  if (!winner) return '🤝 A tie';
+  if (!winner) return 'A tie';
   const loser = winner === game.away ? game.home : game.away;
   const who = winner.shortName || winner.abbrev;
-  if (Number(loser.score) === 0) return `🧱 ${who} pitch a shutout`;
-  if (margin <= 3) return `😱 ${who} survive by ${margin}`;
-  if (margin >= 21) return `💥 ${who} win big, by ${margin}`;
-  if (total >= 60) return `🎆 ${who} win a ${total}-point shootout`;
-  if (total <= 27) return `🥊 ${who} grind it out by ${margin}`;
-  return `🏆 ${who} win by ${margin}`;
+  if (Number(loser.score) === 0) return `${who} pitch a shutout`;
+  if (margin <= 3) return `${who} survive by ${margin}`;
+  if (margin >= 21) return `${who} win big, by ${margin}`;
+  if (total >= 60) return `${who} win a ${total}-point shootout`;
+  if (total <= 27) return `${who} grind it out by ${margin}`;
+  return `${who} win by ${margin}`;
 }
 
 function scoreboardStateHtml(game) {
   if (gamePhase(game) === 'post') return `<button type="button" class="score-state-strip is-final" aria-label="Open ${escapeHtml(game.shortName || game.name)}"><strong>${escapeHtml(finalStory(game))}</strong><b aria-hidden="true">\u203a</b></button>`;
   if (gamePhase(game) === 'pre') {
     const forecast = quickGameForecast(game); const sure = forecast.favoriteWin;
-    const mood = sure < .55 ? '🪙 Coin flip' : sure >= .72 ? '🔒 Heavy favorite' : '📈 Leaning';
+    const mood = sure < .55 ? 'Coin flip' : sure >= .72 ? 'Heavy favorite' : 'Leaning';
     return `<button type="button" class="score-state-strip is-pre" style="--sure:${Math.round(sure * 100)}%" aria-label="Open ${escapeHtml(game.shortName || game.name)}"><strong>${mood}: ${escapeHtml(forecast.favorite.shortName || forecast.favorite.abbrev)} ${percent(sure)}</strong><b aria-hidden="true">\u203a</b></button>`;
   }
   const live = game.status?.type?.state === 'in';
@@ -2276,9 +2276,9 @@ function scoreboardStateHtml(game) {
 }
 
 function compactForecastHtml(game, forecast) {
-  if (gamePhase(game) === 'post') return `<div class="compact-pick final"><span>📍 ${escapeHtml(game.venue || 'Final')}</span></div>`;
-  const line = [game.broadcast ? `📺 ${game.broadcast}` : '', game.odds?.details, game.odds?.overUnder != null && game.odds?.overUnder !== '' ? `O/U ${game.odds.overUnder}` : ''].filter(Boolean).join(' \u00b7 ');
-  return `<div class="compact-pick" title="${escapeHtml(forecast.topEdge)}"><span>${escapeHtml(line || `📍 ${game.venue || 'Kickoff to come'}`)}</span></div>`;
+  if (gamePhase(game) === 'post') return `<div class="compact-pick final"><span>${escapeHtml(game.venue || 'Final')}</span></div>`;
+  const line = [game.broadcast ? `${game.broadcast}` : '', game.odds?.details, game.odds?.overUnder != null && game.odds?.overUnder !== '' ? `O/U ${game.odds.overUnder}` : ''].filter(Boolean).join(' \u00b7 ');
+  return `<div class="compact-pick" title="${escapeHtml(forecast.topEdge)}"><span>${escapeHtml(line || `${game.venue || 'Kickoff to come'}`)}</span></div>`;
 }
 
 function renderScoreboard() {
@@ -2445,7 +2445,7 @@ function displayPct(value) {
 
 function renderLeaders() {
   // Grouped so each tab is one part of the game.
-  const groups = [['🎯 Passing', ['passingYards', 'passingTouchdowns', 'quarterbackRating']], ['🏃 Rushing', ['rushingYards', 'rushingTouchdowns']], ['🙌 Receiving', ['receivingYards', 'receptions', 'receivingTouchdowns']], ['🛡️ Defense', ['totalTackles', 'sacks', 'interceptions', 'passesDefended']], ['🦶 Scoring and kicking', ['totalTouchdowns', 'totalPoints', 'kickoffYards', 'puntYards']]];
+  const groups = [['Passing', ['passingYards', 'passingTouchdowns', 'quarterbackRating']], ['Rushing', ['rushingYards', 'rushingTouchdowns']], ['Receiving', ['receivingYards', 'receptions', 'receivingTouchdowns']], ['Defense', ['totalTackles', 'sacks', 'interceptions', 'passesDefended']], ['Scoring and kicking', ['totalTouchdowns', 'totalPoints', 'kickoffYards', 'puntYards']]];
   const listed = groups.flatMap(([, keys]) => keys);
   const groupOf = (name) => (groups.find(([, keys]) => keys.includes(name)) || ['More'])[0];
   const buckets = Object.entries(state.leaders).sort((a, b) => ((listed.indexOf(a[0]) + 1) || 99) - ((listed.indexOf(b[0]) + 1) || 99)).map(([name, bucket]) => ({ ...bucket, group: groupOf(name) }));
@@ -2459,7 +2459,7 @@ function renderLeaders() {
       <div class="leader-list">
         ${(bucket.entries || []).length ? bucket.entries.map((entry, index) => `
           <div class="leader-row ${index ? '' : 'is-first'}" style="--row-color:${escapeHtml(entry.color || '#2a3a4c')}">
-            <strong>${['🥇', '🥈', '🥉'][index] || index + 1}</strong>${entry.logo ? `<img src="${escapeHtml(entry.logo)}" alt="" width="26" height="26">` : ''}
+            <strong>${index + 1}</strong>${entry.logo ? `<img src="${escapeHtml(entry.logo)}" alt="" width="26" height="26">` : ''}
             <div class="leader-main"><strong>${escapeHtml(entry.name)}</strong><span>${escapeHtml([entry.position, entry.team || 'NFL'].filter(Boolean).join(', '))}</span></div>
             <div class="leader-value">${escapeHtml(entry.value)}</div>
           </div>
@@ -2491,7 +2491,7 @@ function renderWatchList() {
       <div class="leader-main"><strong>${escapeHtml(game.shortName || game.name)}</strong><span>${escapeHtml(statusText(game))}</span></div>
       <span class="leader-value">${escapeHtml(game.away.score)}-${escapeHtml(game.home.score)}</span>
     </div>
-  `).join('') : '<div class="empty">👀 No games on your list this week. Press + on a game card to add one.</div>';
+  `).join('') : '<div class="empty">No games on your list this week. Press + on a game card to add one.</div>';
 }
 
 function renderSlateNotes() {
@@ -2515,7 +2515,7 @@ function renderTouchdownFeed() {
   if (!els.touchdownFeed) return;
   if (!state.touchdowns.length) {
     const watching = typeof liveState !== 'undefined' && liveState.timer;
-    els.touchdownFeed.innerHTML = `<div class="empty">🏈 No touchdowns yet this week.${watching ? '<br>New ones will appear here automatically.' : ''}</div>`;
+    els.touchdownFeed.innerHTML = `<div class="empty">No touchdowns yet this week.${watching ? '<br>New ones will appear here automatically.' : ''}</div>`;
     return;
   }
   const highlightSince = Date.now() - TD_HIGHLIGHT_MS;
@@ -3235,7 +3235,7 @@ function starterUnitPanel(team, title, rows) {
 
 function forecastStarterBoard(forecast, personnel) {
   const { game } = forecast; const starters = personnel?.starters;
-  if (!starters) return '<div class="empty">📋 Checking who is starting…</div>';
+  if (!starters) return '<div class="empty">Checking who is starting…</div>';
   return `<section class="verified-starter-board"><header><div><span class="eyebrow">Current starters</span><strong>22 vs 22</strong></div><small>${personnel.evidenceSeason} stats · current health</small></header><div>${starterUnitPanel(game.away,'Offense · 11',starters.away.offense)}${starterUnitPanel(game.away,'Defense · 11',starters.away.defense)}${starterUnitPanel(game.home,'Offense · 11',starters.home.offense)}${starterUnitPanel(game.home,'Defense · 11',starters.home.defense)}</div></section>`;
 }
 
@@ -4168,7 +4168,7 @@ function bindEvents() {
   });
   els.refreshBtn.addEventListener('click', () => loadAll({ silent: true }));
   els.refreshTdBtn?.addEventListener('click', async () => {
-    els.touchdownFeed.innerHTML = '<div class="empty">🏈 Looking for touchdowns...</div>';
+    els.touchdownFeed.innerHTML = '<div class="empty">Looking for touchdowns...</div>';
     state.touchdowns = await fetchTouchdownsForSlate(state.games).catch(() => []);
     const fresh = syncTouchdownBaseline(state.touchdowns);
     const now = Date.now();
