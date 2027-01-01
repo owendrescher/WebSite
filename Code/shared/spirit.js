@@ -48,16 +48,9 @@ window.OTSpirit = (() => {
   /** Boxes about one game: --at and --ht are the two teams. */
   const PAIRS = ".dialog-head, .forecast-matchup-card, .lineup-modal";
   const pair = (el) => { const teams = el.querySelectorAll(".tm"); if (teams.length < 2) return; for (const [name, one] of [["--at", teams[0]], ["--ht", [...teams].find((t) => t.dataset.tm !== teams[0].dataset.tm)]]) { const c = one?.style.getPropertyValue("--t"); if (c && el.style.getPropertyValue(name) !== c) el.style.setProperty(name, c); } };
-  /** The line under the header is the day's games in team colors, visitors then home. */
-  const slate = () => {
-    const head = document.querySelector(".hd"), rows = [...document.querySelectorAll(".score-row.tm, .nfl-score-row.tm, .game > .row")]; if (!head || !rows.length) return;
-    const wide = 100 / rows.length, bands = rows.map((row, i) => { const s = row.style, fill = s.getPropertyValue("--t") || s.getPropertyValue("--team-fill"), trim = s.getPropertyValue("--t2") || s.getPropertyValue("--team-trim"), at = (n) => `${((i + n) * wide).toFixed(2)}%`; return `${fill} ${at(0)} ${at(0.72)}, ${trim} ${at(0.72)} ${at(0.86)}, ${fill} ${at(0.86)} ${at(1)}`; });
-    const value = `linear-gradient(90deg, ${bands.join(", ")})`; if (head.dataset.slate !== value) { head.dataset.slate = value; head.style.setProperty("--slate", value); }
-  };
-  const run = () => { const list = TEAMS[Object.keys(TEAMS).find((name) => document.body.classList.contains(name))]; if (list) for (const el of document.querySelectorAll(list)) paint(el); if (list) for (const el of document.querySelectorAll(PAIRS)) pair(el); slate(); };
-  let waiting = 0;
-  const soon = () => { if (!waiting) waiting = setTimeout(() => { waiting = 0; run(); }, 60); };
-  const start = () => { run(); new MutationObserver(soon).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["src"] }); };
+  const run = () => { const list = TEAMS[Object.keys(TEAMS).find((name) => document.body.classList.contains(name))]; if (list) for (const el of document.querySelectorAll(list)) paint(el); if (list) for (const el of document.querySelectorAll(PAIRS)) pair(el); };
+  // Runs as soon as something is added, before the browser draws it, so nothing shows up first without its color.
+  const start = () => { run(); new MutationObserver(run).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["src"] }); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
   return { palette, run };
 })();

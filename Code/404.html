@@ -53,6 +53,7 @@
         ["owentools2/clubflow/", ""],
         ["owentools2/little-shop-of-laura/", ""],
         ["clubflow/", ""],
+        ["slots/", ""],
         ["laura/", ""],
         ["owentools2/index.html", ""],
         ["owentools3/index.html", ""],
@@ -97,7 +98,6 @@
         "plays/": "tools/curtain-up/index.html",
         "shop-talk/": "tools/shop-talk/index.html",
         "pingpong/": "tools/pingpong-3d/index.html",
-        "slots/": "tools/crazy-slots/index.html",
         "cost-of-capital/": "tools/cost-of-capital/index.html",
         "idioms/": "tools/idiom-collector/index.html",
         "flags/": "tools/flag-designer/index.html",
@@ -116,7 +116,7 @@
         "journal/": "tools/journal/index.html",
         "roman-scripts/": "older versions/Dual Lyrics/app/index.html"
       };
-      const HOME = {"journal/": "tools/journal/", "caption-helper/": "tools/caption-helper/", "video-finder/": "tools/video-finder/", "video-editor/": "tools/video-editor/", "universe/": "tools/universe/", "accents/": "tools/accents/", "leader-test/": "tools/leader-test/", "words/": "tools/word-climb/", "shakespeare/": "tools/shakespeare/", "reader/": "tools/article-reader/", "flag-test/": "tools/flag-test/", "lexis/": "Lexis/", "waymark-vale/": "Waymark Vale RPG/", "history-atlas/": "History Atlas/", "score-studio/": "Score Studio/", "tasks/": "Daily Task List/", "math-quiz/": "Math Quiz/", "hanyu/": "Hanyu/", "dual-lyrics/": "Dual Lyrics/app/", "long-gallery/": "The Long Gallery/", "scripts/": "Script Learning Studio/", "world-map/": "World Information Map/", "pdf-reader/": "PDF Reader/", "nutrition/": "tools/nutrition/", "animation/": "tools/animation-helper/", "articles/": "tools/article-screenshotter/3.1/", "solar-system/": "tools/solar-system/", "to-do/": "tools/to-do-list/", "rally-cutter/": "tools/rally-cutter/", "language-match/": "tools/language-match/", "portfolio/": "tools/portfolio/", "poetry/": "tools/poetry-archive/", "hits/": "tools/hit-parade/", "plays/": "tools/curtain-up/", "shop-talk/": "tools/shop-talk/", "pingpong/": "tools/pingpong-3d/", "slots/": "tools/crazy-slots/", "cost-of-capital/": "tools/cost-of-capital/", "idioms/": "tools/idiom-collector/", "flags/": "tools/flag-designer/", "sound-effects/": "tools/sound-effect-design/", "music-drills/": "tools/music-drills/", "power-scaling/": "tools/power-scaling-fights/", "keyboard/": "tools/keyboard-practice/", "time/": "tools/time-simulator/", "vocab/": "tools/vocab-exposure/", "roman-scripts/": "older versions/Dual Lyrics/app/"};
+      const HOME = {"journal/": "tools/journal/", "caption-helper/": "tools/caption-helper/", "video-finder/": "tools/video-finder/", "video-editor/": "tools/video-editor/", "universe/": "tools/universe/", "accents/": "tools/accents/", "leader-test/": "tools/leader-test/", "words/": "tools/word-climb/", "shakespeare/": "tools/shakespeare/", "reader/": "tools/article-reader/", "flag-test/": "tools/flag-test/", "lexis/": "Lexis/", "waymark-vale/": "Waymark Vale RPG/", "history-atlas/": "History Atlas/", "score-studio/": "Score Studio/", "tasks/": "Daily Task List/", "math-quiz/": "Math Quiz/", "hanyu/": "Hanyu/", "dual-lyrics/": "Dual Lyrics/app/", "long-gallery/": "The Long Gallery/", "scripts/": "Script Learning Studio/", "world-map/": "World Information Map/", "pdf-reader/": "PDF Reader/", "nutrition/": "tools/nutrition/", "animation/": "tools/animation-helper/", "articles/": "tools/article-screenshotter/3.1/", "solar-system/": "tools/solar-system/", "to-do/": "tools/to-do-list/", "rally-cutter/": "tools/rally-cutter/", "language-match/": "tools/language-match/", "portfolio/": "tools/portfolio/", "poetry/": "tools/poetry-archive/", "hits/": "tools/hit-parade/", "plays/": "tools/curtain-up/", "shop-talk/": "tools/shop-talk/", "pingpong/": "tools/pingpong-3d/", "cost-of-capital/": "tools/cost-of-capital/", "idioms/": "tools/idiom-collector/", "flags/": "tools/flag-designer/", "sound-effects/": "tools/sound-effect-design/", "music-drills/": "tools/music-drills/", "power-scaling/": "tools/power-scaling-fights/", "keyboard/": "tools/keyboard-practice/", "time/": "tools/time-simulator/", "vocab/": "tools/vocab-exposure/", "roman-scripts/": "older versions/Dual Lyrics/app/"};
       const path = decodeURIComponent(location.pathname);
       const bare = path.slice(1), front = Object.keys(HOME).find((one) => bare.startsWith(one));
       const real = SHORT[bare] ?? SHORT[bare + "/"] ?? (front && HOME[front] + bare.slice(front.length).replace(/(^|\/)([^/.]+)$/, "$1$2.html"));
@@ -130,8 +130,28 @@
   <body>
     <main>
       <h1>That page isn't here</h1>
+      <p id="near" hidden>Did you mean <span></span>?</p>
       <p><a href="/">Back to owentools</a></p>
     </main>
+    <script>
+      // Offer the tools whose names come closest to what was asked for. The list is the launcher's own.
+      (async () => {
+        const plain = (text) => text.toLowerCase().replace(/[^a-z0-9]/g, "");
+        const asked = plain(decodeURIComponent(location.pathname).split("/").filter(Boolean).pop()?.replace(/\.html$/, "") ?? "");
+        if (asked.length < 2) return;
+        const list = [...(await (await fetch("/app.js")).text()).matchAll(/title: "([^"]+)", icon: "[^"]+", url: "([^"]+)"/g)];
+        const apart = (a, b) => { // how many letters would have to change
+          let row = [...Array(b.length + 1).keys()];
+          for (let i = 1; i <= a.length; i++) row = row.reduce((next, up, j) => (next.push(j ? Math.min(up + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] !== b[j - 1])) : i), next), []);
+          return row[b.length];
+        };
+        const near = list.map(([, title, url]) => ({ title, url, far: Math.min(...[plain(title), plain(url)].map((name) => name.includes(asked) || asked.includes(name) ? 0 : apart(asked, name) / Math.max(asked.length, name.length))) }))
+          .filter((one) => one.far < .45).sort((a, b) => a.far - b.far).slice(0, 3);
+        if (!near.length) return;
+        document.querySelector("#near span").replaceChildren(...near.flatMap(({ title, url }, i) => [i ? (i === near.length - 1 ? " or " : ", ") : "", Object.assign(document.createElement("a"), { href: `/${url}`, textContent: title })]));
+        document.getElementById("near").hidden = false;
+      })().catch(() => {});
+    </script>
   <script src="/shared/ot-corner.js?v=9" defer></script>
 </body>
 </html>

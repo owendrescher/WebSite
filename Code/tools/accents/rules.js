@@ -7,8 +7,7 @@ const R_HOW = { tap: "Flick the tip of your tongue once against the ridge behind
 const NO_THE_SHE = new Set("fin est hun tur aze kaz uzb kir tuk pes kat hye cmn ind msa fil jav ben swh yor ibo twi ewe lin".split(" "));
 
 const TARGETS = {
-  English: { code: "en", self: ["eng"], lines: ["{DH:Th}e {W:w}ea{DH:th}er {W:w}as {V:v}e{R:r}y col{Dx:d}, so {W:w}e d{R:r}ank {H:h}ot tea.", "I {TH:th}ink my b{R:r}o{DH:th}er li{V:v}es in a {V:v}illage near {DH:th}e {R:r}i{V:v}er.", "{SH:Sh}e {S:s}tudies in {S:S}pain {W:w}i{THx:th} {TH:th}{R:r}ee good f{R:r}ien{Dz:ds}."],
-    swap: (p) => { const no = !p.has("T0"), nd = !p.has("D0"), v = !p.has("v") ? p.is("vb") ? "b" : "w" : p.is("vb") ? "b" : "v", w = p.is("wv") || !p.has("w") ? "v" : ["spa", "cat", "eus", "glg"].includes(p.id) ? "gw" : "w"; return { TH: no ? p.th : "th", THx: no ? p.th : "th", DH: nd ? { t: "d", s: "z", f: "d" }[p.th] : "th", W: w, V: v, R: { uvular: "gh", trill: "rr", tap: p.is("lr") ? "l" : "r", retro: "r", approx: "r" }[p.r], H: p.is("noh") || !p.has("h", "x") ? "'" : p.is("hx") && !p.has("h") ? "kh" : "h", SH: p.has("S") ? "sh" : p.is("vb") && p.has("tS") ? "ch" : "s", S: p.join === "e" ? "es" : p.join === "i" ? "is" : p.join === "u" ? "su" : "s", Dx: p.is("devoice") ? "t" : p.is("ends") ? "'" : p.join === "u" ? "do" : "d", Dz: p.is("devoice") ? "ts" : p.is("ends") ? "" : "ds" }; },
+  English: { code: "en", self: ["eng"],
     rules: (p) => [
       p.has("T0") && !p.has("D0") && [C, "Say D for the TH in this", "You have the soft TH of think at home, but not its buzzing twin. Use a D made against the teeth.", ["this = dis", "mother = mudder", "they = dey"]],
       !p.has("T0") && [C, p.th === "s" ? "Turn TH into S or Z" : p.th === "f" ? "Turn TH into F or D" : "Turn TH into T or D", p.th === "s" ? "Your own language has no TH, so the tongue stays behind the teeth and hisses. Use S in thin words, Z in the, this and that." : p.th === "f" ? "Touch your bottom lip to your top teeth for think and three. Use a plain D for the, this and that." : "Press the tongue tip right against the back of the top teeth and let go, instead of letting air leak through.", p.th === "s" ? ["think = sink", "three = sree", "this = zis", "mother = muzzer"] : p.th === "f" ? ["think = fink", "three = free", "this = dis", "mother = mudder"] : ["think = tink", "three = tree", "this = dis", "mother = mudder"]],
@@ -60,8 +59,7 @@ const TARGETS = {
       NO_THE_SHE.has(p.id) && [G, "Mix up he and she", "One word does both jobs at home, so the wrong one slips out.", ["My sister, he is a doctor"]],
       p.is("ends") && [G, "Lose the endings", "When final sounds vanish, so do plurals and the past tense.", ["two books = two book", "yesterday I walked = yesterday I walk"]],
     ] },
-  French: { code: "fr", self: ["fra"], lines: ["{J:J}e {V:v}ais à la {R:r}{U:u}e {T:t}ou{T:t}e seule.", "Un {P:p}{EU:eu} de {V:v}i{N:n} et du b{ON:on} {P:p}{IN:ain}."],
-    swap: (p) => ({ J: p.has("Z") ? "j" : p.has("dZ") ? "dj" : "z", V: p.is("vb") ? "b" : p.has("v") ? "v" : "w", R: p.r === "uvular" ? "r" : p.r === "trill" ? "rr" : "r̃", U: p.has("y") ? "u" : "ou", EU: p.has("oe") ? "eu" : "é", N: p.has("nasal") ? "n" : "nn", ON: p.has("nasal") ? "on" : "onn", IN: p.has("nasal") ? "ain" : "enn", T: p.plain ? "t" : "th", P: p.plain ? "p" : "ph" }),
+  French: { code: "fr", self: ["fra"],
     rules: (p) => [
       p.r !== "uvular" && [C, { tap: "Tap the R", trill: "Roll the R", approx: "Use an English R", retro: "Curl the tongue for R" }[p.r], `${R_HOW[p.r]} Parisians use the back of the throat instead.`, ["rouge", "Paris", "trois"]],
       !p.has("y") && [V, "Say U as OU", "French U needs an EE with tightly rounded lips. Leave the tongue back and it becomes OU.", ["tu = tou", "rue = roue", "dessus = dessous"]],
@@ -82,8 +80,7 @@ const TARGETS = {
       p.is("tone") && [M, "Step through the notes", "Give syllables separate pitches instead of one smooth line.", ["Je ne sais pas, on four notes"]],
       [G, "Get the genders wrong", "Choosing le or la is the last thing to come right for nearly everyone.", ["la table = le table", "le problème = la problème"]],
     ] },
-  Spanish: { code: "es", self: ["spa"], lines: ["El pe{RR:rr}o de {J:J}uan co{R:r}{R:r}e po{R:r} la {K:c}alle.", "{T:T}omamos {K:c}afé {K:c}on le{CH:ch}e en la {P:p}laza."],
-    swap: (p) => ({ RR: { uvular: "gh", approx: "r", retro: "r", tap: "r", trill: "rr" }[p.r], R: p.r === "uvular" ? "gh" : p.is("lr") ? "l" : "r", J: p.has("x") || p.is("hx") ? "J" : p.is("noh") ? "'" : "H", CH: p.has("tS") ? "ch" : p.has("S") ? "sh" : "ts", T: p.plain ? "T" : "Th", K: p.plain ? "c" : "kh", P: p.plain ? "p" : "ph" }),
+  Spanish: { code: "es", self: ["spa"],
     rules: (p) => [
       p.r !== "trill" && [C, { tap: "Use one tap for both kinds of R", uvular: "Say R in the throat", approx: "Use an English R", retro: "Curl the tongue for R" }[p.r], p.r === "tap" ? "Spanish tells pero from perro by the length of the roll. You use a single flick for both." : R_HOW[p.r], ["perro = pero", "Roma", "caro"]],
       !p.has("x") && !p.is("hx") && [C, "Soften J to a breath", p.is("noh") ? "With no H in your language, it may vanish or turn into R." : "Use your H instead of the scrape in the throat.", p.is("noh") ? ["jamón = 'amón", "gente = 'ente"] : ["jamón = hamón", "gente = hente"]],
@@ -107,8 +104,7 @@ const TARGETS = {
       p.is("noart") && [G, "Forget el and la", "Leave them out, or mix up which is which.", ["la mano = mano, or el mano"]],
       !p.is("noart") && [G, "Lean on yo and tú", "Spanish drops them because the verb already says who. You keep them.", ["Quiero agua = Yo quiero agua"]],
     ] },
-  German: { code: "de", self: ["deu"], lines: ["I{CH:ch} mö{CHT:cht}e {TS:z}wei B{R:r}ötchen und ein Stück K{UE:u}chen.", "{W:W}ir fah{R:r}en m{O:o}rgen fr{UE:ü}h na{X:ch} {H:H}amburg."],
-    swap: (p) => ({ CH: p.has("x") ? "sch" : p.has("S") ? "sch" : "k", CHT: p.has("x") ? "scht" : "kt", X: p.has("x") || p.is("hx") ? "ch" : "k", TS: p.has("ts") ? "z" : "s", R: p.r === "uvular" ? "r" : p.r === "trill" ? "rr" : "r", UE: p.has("y") ? "ü" : "u", W: p.is("vb") ? "B" : !p.has("v") || p.is("vw") ? "U" : "W", O: "o", H: p.is("noh") || !p.has("h", "x") ? "'" : "H" }),
+  German: { code: "de", self: ["deu"],
     rules: (p) => [
       [C, "Miss the soft CH", p.has("x") || p.is("hx") ? "Use the throaty CH of Bach everywhere, or SCH." : "Use K or SCH. The real one is a whispered Y.", ["ich = isch", "Milch = Milsch or Milk", "nicht = nischt"]],
       !p.has("x") && !p.is("hx") && [C, "Turn the CH of Bach into K", "Close the throat fully instead of letting it scrape.", ["Bach = Back", "Nacht = Nackt", "Buch = Buk"]],
@@ -132,8 +128,7 @@ const TARGETS = {
       [G, "Guess at der, die and das", "Three genders and four cases. Use die for everything and carry on.", ["das Auto = die Auto", "mit dem Bus = mit der Bus"]],
       p.is("noart") && [G, "Leave the article out", "Your language has none.", ["Ich gehe in die Schule = Ich gehe in Schule"]],
     ] },
-  Italian: { code: "it", self: ["ita"], lines: ["La mia fami{GL:gl}ia mangia una pi{ZZ:zz}a mo{LL:l}to bue{N:n}a.", "La no{NN:nn}a di Ma{R:r}io p{R:r}epa{R:r}a il ca{FF:ff}è."],
-    swap: (p) => ({ GL: p.has("ly") ? "gl" : "l", ZZ: p.has("ts") ? "zz" : "ss", LL: p.is("lr") ? "r" : "l", NN: p.is("long") ? "nn" : "n", FF: p.is("fp") ? "pp" : p.is("long") ? "ff" : "f", R: { uvular: "gh", trill: "rr" }[p.r] || (p.is("lr") ? "l" : "r"), N: "n" }),
+  Italian: { code: "it", self: ["ita"],
     rules: (p) => [
       !p.is("long") && [C, "Make double consonants single", "Italian holds them for twice as long and means it.", ["nonna = nona", "palla = pala", "anno = ano, which is a different word"]],
       p.r !== "trill" && [C, { tap: "Tap the R, never roll it", uvular: "Say R in the throat", approx: "Use an English R", retro: "Curl the tongue for R" }[p.r], R_HOW[p.r], ["Roma", "carro = caro", "amore"]],
@@ -154,8 +149,7 @@ const TARGETS = {
       p.is("tone") && [M, "Step through the notes", "Each syllable gets its own pitch.", ["Buongiorno, on three notes"]],
       [G, "Mix up il, lo and la", p.is("noart") ? "Or leave them out altogether." : "Lo studente catches everyone.", ["lo studente = il studente", "l'acqua = il acqua"]],
     ] },
-  Portuguese: { code: "pt-BR", self: ["por", "pob"], lines: ["{N:Não} sei onde está o {P:pão} da mi{NH:nh}a {R:}irmã.", "O {R:R}io de {J:J}aneiro é {V:v}erde e bonito."],
-    swap: (p) => ({ N: p.has("nasal") ? "Não" : "Naum", P: p.has("nasal") ? "pão" : "paum", NH: p.has("ny") ? "nh" : "ni", R: p.has("h") || p.has("x") ? "R" : "Rr", J: p.has("Z") ? "J" : p.has("dZ") ? "Dj" : "Y", V: p.is("vb") ? "b" : p.has("v") ? "v" : "w" }),
+  Portuguese: { code: "pt-BR", self: ["por", "pob"],
     rules: (p) => [
       !p.has("nasal") && [V, "Miss the nasal vowels", "Close the mouth on a real N or M instead of humming the vowel.", ["não = naum", "pão = pau, which means stick", "bem = beng"]],
       p.v <= 6 && [V, "Use one E and one O", "Portuguese has open and closed ones that change the meaning.", ["avó, grandmother = avô, grandfather", "pé"]],
@@ -176,8 +170,7 @@ const TARGETS = {
       p.is("tone") && [M, "Step through the notes", "Each syllable gets its own pitch.", ["Tudo bem?"]],
       [G, "Mix up ser and estar", "Both mean to be. Choose the wrong one with confidence.", ["estou cansado = sou cansado"]],
     ] },
-  Japanese: { code: "ja", self: ["jpn"], lines: ["{TS:Ts}ukue no ue ni {R:r}ingo ga a{R:r}ima{SU:s}.", "O{B:bā}san wa {R:r}ondon ni i{TT:tt}e kima{SH:sh}ita."],
-    swap: (p) => ({ TS: p.has("ts") ? "Ts" : "S", R: { approx: "r", uvular: "gh", trill: "rr" }[p.r] || "r", SU: "su", B: p.has("long") ? "bā" : "ba", TT: p.is("long") ? "tt" : "t", SH: p.has("S") ? "sh" : "s" }),
+  Japanese: { code: "ja", self: ["jpn"],
     rules: (p) => [
       !p.has("long") && [V, "Ignore long vowels", "A long vowel takes two beats and changes the word.", ["obāsan, grandmother = obasan, aunt", "yūki = yuki"]],
       !p.is("long") && [C, "Skip the small pause in double consonants", "Japanese stops for a full beat.", ["kitte = kite", "matte = mate"]],
@@ -194,8 +187,7 @@ const TARGETS = {
       p.is("tone") && [M, "Move the pitch too much", "Give each syllable its own note where Japanese has one step up and one down.", ["watashi wa"]],
       [G, "Say watashi wa too often", "Japanese leaves I and you out once they're clear.", ["Ikimasu = Watashi wa ikimasu"]],
     ] },
-  Mandarin: { code: "zh-CN", self: ["cmn"], lines: ["{W:Wǒ}{Tn: xiǎng} {Q:q}ù {ZH:Zh}ōngguó {X:x}ué{X2:x}í.", "{ZH:Zh}è ge {CH:ch}á hěn hǎo {H:h}ē."],
-    swap: (p) => ({ W: p.is("tone") ? "Wǒ" : "Wo", Tn: p.is("tone") ? " xiǎng" : " xiang", Q: "ch", ZH: p.has("retro") ? "Zh" : p.has("dZ") ? "J" : "Dz", X: p.has("S") ? "sh" : "s", X2: p.has("S") ? "sh" : "s", CH: p.has("tS") ? "ch" : "ts", H: p.is("noh") ? "'" : "h" }),
+  Mandarin: { code: "zh-CN", self: ["cmn"],
     rules: (p) => [
       !p.is("tone") && [M, "Lose the tones", "Say each syllable at a middle pitch, then let your voice fall at the end and rise for a question, as you would at home.", ["mā, má, mǎ, mà = ma, ma, ma, ma", "mǎi, buy = mài, sell"]],
       p.is("tone") && [M, "Use your own tones", "You have pitch, but a different set. High and low are easy; the dipping third tone isn't.", ["nǐ hǎo", "mǎ"]],
@@ -213,4 +205,3 @@ const TARGETS = {
       [G, "Forget the measure words", "Use ge for everything, or nothing at all.", ["sān běn shū = sān ge shū"]],
     ] },
 };
-const respell = (line, swap) => { const out = []; line.split(/(\{[^}]*\})/).forEach((x) => { const m = x.match(/^\{(\w*):?([^}]*)\}$/); if (!m) return x && out.push([x, 0]); const [, k, was] = m; if (!was) return out.push([k.length < 2 && !/^[A-Z]$/.test(k) ? k : "", 0]); const now = swap[k]; const s = now == null ? was : /^\p{Lu}/u.test(was) && now ? now[0].toUpperCase() + now.slice(1) : now; out.push([s, s === was ? 0 : 1]); }); return out; };

@@ -3,6 +3,12 @@
 // Needs run slowly: a meal and a full waterskin a day is plenty. Neglect costs you
 // comfort first, and only after a long while a level of exhaustion.
 
+// Shelved for now. Turn this back on and hunger, thirst, tiredness and exhaustion all return
+// where they left off; while it's off, food still mends you and nothing wears you down.
+const NEEDS_ON = false;
+const CONTENT = Object.freeze({ food: 90, water: 90, rest: 90 });
+if (!NEEDS_ON) Object.defineProperty(player, "exhaustion", { get: () => 0, set() {}, enumerable: true, configurable: true });
+
 const NEEDS = {
   food: { label: "Food", lasts: 60 * 60, words: ["Starving", "Hungry", "Peckish", "Fed", "Well fed"], color: "#d59a4e", icon: "M7 2h2v7h1V2h2v8c0 2-1 3-2 3.300V22H8v-8.700C7 13 6 12 6 10V2zM16 2c3 1 4 5 3 11h-1v9h-2z" },
   water: { label: "Water", lasts: 48 * 60, words: ["Parched", "Thirsty", "Dry", "Watered", "Refreshed"], color: "#6fb0d8", icon: "M12 2c4 6 7 9 7 13a7 7 0 0 1-14 0c0-4 3-7 7-13z" },
@@ -20,6 +26,7 @@ defineThing("consumable", "food", [
 ]);
 
 function heroNeeds() {
+  if (!NEEDS_ON) return { ...CONTENT };
   const gear = gearOf();
   gear.needs ||= { food: 90, water: 90, rest: 90, food0: 0, water0: 0, rest0: 0 };
   return gear.needs;
@@ -27,6 +34,7 @@ function heroNeeds() {
 
 let needsHudKey = "";
 function needsChanged(minutes) {
+  if (!NEEDS_ON) return;
   const needs = heroNeeds();
   for (const key of Object.keys(NEEDS)) {
     const before = needs[key];
@@ -55,6 +63,7 @@ function exhaustionText(level) {
 }
 
 function drawNeeds() {
+  if (!NEEDS_ON) return;
   const needs = heroNeeds();
   const level = player.exhaustion || 0;
   const key = `${Object.keys(NEEDS).map((id) => Math.round(needs[id] / 2)).join()}|${level}`;
@@ -67,6 +76,7 @@ function drawNeeds() {
 }
 
 function feedHero({ food = 0, water = 0, rest = 0 }) {
+  if (!NEEDS_ON) return;
   const needs = heroNeeds();
   needs.food = clamp(needs.food + food, 0, 100);
   needs.water = clamp(needs.water + water, 0, 100);
@@ -77,6 +87,7 @@ function feedHero({ food = 0, water = 0, rest = 0 }) {
 const isFood = (item) => item && itemCatalog[item.id]?.cat === "food";
 
 function eatItem(item, quiet = false) {
+  if (!NEEDS_ON) return eatToMend(item);
   const needs = heroNeeds();
   const food = FEEDS[item.id] ?? 15;
   const drinkable = (QUENCHES[item.id] || 0) > 5;
@@ -96,10 +107,30 @@ function eatItem(item, quiet = false) {
   return true;
 }
 
+// With hunger shelved, a bite to eat is simply a small way to heal.
+function eatToMend(item) {
+  if (player.hp >= player.maxHp) {
+    kitSay("You're not hurt. Save it for when you are.");
+    return false;
+  }
+  const bite = item.heal ? rollDicePlain(item.heal[0], item.heal[1]) + (item.heal[2] || 0) : 1 + Math.round((FEEDS[item.id] ?? 15) / 15);
+  const healed = Math.min(player.maxHp - player.hp, Math.max(1, bite));
+  player.hp += healed;
+  removeInventoryItem(item.uid);
+  logEvent("Food", `${item.name}, and ${healed} HP better.`);
+  fxFloat?.("Munch", NEEDS.food.color, player.x, player.y - 58, 13);
+  updateHud();
+  return true;
+}
+
 const waterskins = () => player.inventory.filter((item) => item.id === "waterskin");
 const skinSips = (item) => item.sips ?? 4;
 
 function drinkFromSkin(quiet = false) {
+  if (!NEEDS_ON) {
+    if (!quiet) kitSay("You take a sip. You don't need to keep an eye on water for now.");
+    return false;
+  }
   const skin = waterskins().find((item) => skinSips(item) > 0);
   if (!skin) {
     if (!quiet) kitSay("Your waterskin is empty. Fill it at a well, a stream or an inn.");
@@ -119,7 +150,7 @@ function drinkFromSkin(quiet = false) {
 
 let waterSpot = null;
 function nearbyWater() {
-  if (gameMode !== "world" || combatState || activeNpc || activeSite || player.moving) return null;
+  if (!NEEDS_ON || gameMode !== "world" || combatState || activeNpc || activeSite || player.moving) return null;
   if (heroNeeds().water > 85 && !waterskins().some((item) => skinSips(item) < 4)) return null;
   for (const key of visibleChunkKeys) for (const prop of chunks.get(key)?.lifeProps || []) if ((prop.kind === "well" || prop.kind === "fountain") && Math.hypot(prop.x - player.x, prop.y - player.y) < TILE * 1.8) return prop.kind;
   for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (terrainAtWorld(player.x + dx * TILE, player.y + dy * TILE) === "water") return "stream";
@@ -163,8 +194,8 @@ function drinkAtSpot() {
   const baseMeta = itemMetaText;
   itemMetaText = function itemMetaWithNeeds(item) {
     const base = baseMeta(item);
-    if (item.id === "waterskin") return `${base ? `${base} | ` : ""}${skinSips(item)} of 4 drinks`;
-    if (itemCatalog[item.id]?.cat === "food") return `${base ? `${base} | ` : ""}${(FEEDS[item.id] ?? 15) >= 40 ? "A good meal" : "A snack"}`;
+    if (NEEDS_ON && item.id === "waterskin") return `${base ? `${base} | ` : ""}${skinSips(item)} of 4 drinks`;
+    if (NEEDS_ON && itemCatalog[item.id]?.cat === "food") return `${base ? `${base} | ` : ""}${(FEEDS[item.id] ?? 15) >= 40 ? "A good meal" : "A snack"}`;
     return base;
   };
 
@@ -187,6 +218,7 @@ function drinkAtSpot() {
   };
   const baseLongRest = longRest;
   longRest = function longRestWithSupper(options = {}) {
+    if (!NEEDS_ON) return baseLongRest();
     const ate = options.fed ? [] : supper();
     baseLongRest();
     const bed = options.fed || countInventoryItems("bedroll") > 0;
@@ -211,7 +243,7 @@ function drinkAtSpot() {
   const baseDerive = syncPlayerDerived;
   syncPlayerDerived = function syncPlayerDerivedWithNeeds() {
     baseDerive();
-    if (player.gear?.needs && player.gear.needs.water < 20) player.speed = Math.max(5, player.speed - 5);
+    if (NEEDS_ON && player.gear?.needs && player.gear.needs.water < 20) player.speed = Math.max(5, player.speed - 5);
   };
 }
 
@@ -242,7 +274,7 @@ function serveHero(npc, entry) {
     for (const skin of waterskins()) skin.sips = 4;
     longRest({ fed: true });
     saveGame();
-    ui.npcText.textContent = `You sleep like a stone, and wake to bread and eggs. ${npc.name} has filled your waterskin. "${worldTimeLabel() === "Night" ? "You've slept the day round" : "Slept well"}, I hope."`;
+    ui.npcText.textContent = `You sleep like a stone, and wake to bread and eggs. ${NEEDS_ON ? `${npc.name} has filled your waterskin. ` : ""}"${worldTimeLabel() === "Night" ? "You've slept the day round" : "Slept well"}, I hope."`;
   }
 }
 
@@ -285,6 +317,7 @@ function drawPartyHud(force = false) {
       hp.textContent = text;
       row.querySelector("i").style.width = `${clamp(comp.hp / comp.maxHp, 0, 1) * 100}%`;
       row.classList.toggle("low", comp.hp / comp.maxHp <= 0.34);
+      row.classList.toggle("hurt", comp.hp / comp.maxHp <= 0.66);
       row.classList.toggle("down", comp.hp <= 0);
     }
   });

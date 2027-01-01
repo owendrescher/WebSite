@@ -1,5 +1,5 @@
 /* Nothing scrolls on a desktop window: a list or page that is taller than its space is split into tabs that each fit.
-   Shared by MLB, NFL, NHL and NBA. Phones and small tablets (1000px and under) keep normal scrolling.
+   Shared by MLB, NFL, NHL, NBA and UFC. Phones and small tablets (1000px and under) keep normal scrolling.
    A rule names a box, the units it is made of (an element, or a set shown together), and what to call them. */
 (() => {
   const WIDE = 1001, text = (e) => (e?.textContent || "").replace(/\s+/g, " ").trim(), all = (root, s) => [...root.querySelectorAll(s)];
@@ -11,11 +11,14 @@
 
   const STAGE = [[".percentage-guide, .dialog-forecast-hero, .score-build", "The pick"], [".roster-evolution-section", "Roster change"], [".matchup-equation-section", "Matchup math"], [".verified-starter-board", "Starters"], [".dialog-signal-grid", "Most likely"], [".dialog-unit-hero", "Unit grades"], [".forecast-personnel-panel, .forecast-personnel-grid", "Players"], [".matchup-source-strip, .alignment-row", "Receivers"], [".coverage-history", "Past meetings"], [".outclassed-section", "Mismatches"], [".defense-identity-grid", "Defense style"], [".offense-scheme-grid", "Man or zone"], [".scheme-direction-head, .scheme-signal-grid", "Scheme fit"], [".coordinator-layer", "Coaches"], [".dialog-layer-card", "Team stack"], [".coverage-availability", "Data"]];
   const RULES = [
+    /* UFC */
+    { box: ".arena-ufc #page", key: () => activeTab() + (document.querySelector("#bar")?.dataset.key || ""), units: (b) => all(b, ".bout, .event, .board, .forecast, tbody tr").filter((e) => !e.matches("tr") || !e.closest(".forecast")), name: (e) => e.matches(".event") ? "#Events" : e.matches("tr") ? "#Events" : e.dataset.part || e.dataset.group || "More", together: (e) => e.dataset.part || e.dataset.group || "x" },
+    { box: ".arena-ufc .card-body", units: (b) => { const c = all(b, ".form"); return c.length ? pairs(c.map((s) => all(s, "li"))) : all(b, ".history > li, .found"); }, key: () => document.querySelector("#searchText")?.value || "", name: (e) => e.matches(".found") ? "#Fighters" : "#Fights" },
     /* NHL and NBA */
-    { box: ".arena #page", heads: "h2.section", key: activeTab, units: (b) => { const wraps = all(b, ".table-wrap"); return wraps.length === 1 && !b.querySelector(".banner") ? all(b, "tbody tr") : all(b, ".game, .forecast, .person, .board, .banner, .power, #modelRecord, .play-in, .table-wrap").filter((e) => !e.closest("#modelRecord") || e.id); },
+    { box: ".arena:not(.arena-ufc) #page", heads: "h2.section", key: activeTab, units: (b) => { const wraps = all(b, ".table-wrap"); return wraps.length === 1 && !b.querySelector(".banner") ? all(b, "tbody tr") : all(b, ".game, .forecast, .person, .board, .banner, .power, #modelRecord, .play-in, .table-wrap").filter((e) => !e.closest("#modelRecord") || e.id); },
       name: (e) => e.matches(".game") ? "#Games" : e.matches(".forecast") ? "Forecasts" : e.matches(".person") ? "Players to watch" : e.matches(".banner") ? "Bracket" : e.matches(".power") ? "Power ranking" : e.matches(".play-in") ? "Play-in" : e.id ? "Model report card" : e.matches(".table-wrap") && document.querySelector(".arena .banner") ? "In the hunt" : e.matches("tr") ? "#Teams" : e.matches(".streaks") ? "Hot and cold" : text(e.querySelector("header b")) || own(e.querySelector("caption")),
       together: (e) => e.matches(".board") ? (e.matches(".streaks") ? "hot" : text(e.closest(".boards")?.previousElementSibling)) : e.matches(".table-wrap") && e.querySelector("caption small") ? text(e.querySelector("caption small")) : e.matches(".banner") ? "bracket" : e.id || e.classList[0] },
-    { box: ".arena .card-body", heads: "h4", key: () => document.querySelector("#searchText")?.value || "", units: (b) => { const found = all(b, ".found"); if (found.length) return found; if (b.closest(".options-card")) return all(b, ".option, section, .key-list li").filter((e) => !e.querySelector(".key-list")); const live = b.querySelector(".live"); if (live) return innerWidth <= 1200 ? [[live.querySelector(".live-main")], all(live, ".live-side")] : []; const c = all(b, ".two-up > .lineup"); return c.length ? [...pairs(c.map((s) => all(s, "li, tbody tr"))), ...all(b, "footer.key")] : all(b, "table.teams tbody tr"); },
+    { box: ".arena:not(.arena-ufc) .card-body", heads: "h4", key: () => document.querySelector("#searchText")?.value || "", units: (b) => { const found = all(b, ".found"); if (found.length) return found; if (b.closest(".options-card")) return all(b, ".option, section, .key-list li").filter((e) => !e.querySelector(".key-list")); const live = b.querySelector(".live"); if (live) return innerWidth <= 1200 ? [[live.querySelector(".live-main")], all(live, ".live-side")] : []; const c = all(b, ".two-up > .lineup"); return c.length ? [...pairs(c.map((s) => all(s, "li, tbody tr"))), ...all(b, "footer.key")] : all(b, "table.teams tbody tr"); },
       name: (e) => e.matches(".found") ? "#Players" : e.closest(".options-card") ? (e.matches(".option") ? "Settings" : e.matches("li") ? "Emoji key" : text(e.querySelector("h4")) || "Settings") : e.matches(".live-main") ? "The game" : e.matches(".live-side") ? "Players" : e.matches(".key") ? "Emoji key" : headOf(e) || (e.closest("table") ? own(e.closest("table").querySelector("th")) : "Players") },
     { box: ".arena .panel-list", small: true, key: () => text(document.querySelector(".is-kinds [aria-selected='true']")), units: (b) => all(b, ".moment, .tracked, .picked") },
     /* NFL */
@@ -38,7 +41,7 @@
     { box: ".gc-mlb #playerTrackerList", small: true, units: (b) => [...b.children].filter((e) => !e.matches(".pg")) },
   ];
   /* Things that belong in one piece are drawn a little smaller when the window is short. */
-  const SHRINK = [[".arena .card-body", ".live"], [".arena .card-body", ".forecast-tab"], [".arena .card-body", ".player-body"], [".gc-mlb .lineup-modal-body", ".lineup-pitching-grid"], [".gc-mlb .lineup-modal-body", ".lineup-modal-columns"], [".gc-mlb .player-stat-body", ".player-stat-right"], [".gc-mlb .team-detail-body", ":scope > :not(.leaders-empty)"], [".gc-nfl #gameDialog", ".game-detail-tab-panel.active"]];
+  const SHRINK = [[".arena .card-body", ".live"], [".arena .card-body", ".forecast-tab"], [".arena .card-body", ".player-body"], [".arena-ufc .card-body", ".duel"], [".arena-ufc .card-body", ".fight-forecast"], [".arena-ufc .options-card .card-body", ":scope > *"], [".gc-mlb .lineup-modal-body", ".lineup-pitching-grid"], [".gc-mlb .lineup-modal-body", ".lineup-modal-columns"], [".gc-mlb .player-stat-body", ".player-stat-right"], [".gc-mlb .team-detail-body", ":scope > :not(.leaders-empty)"], [".gc-nfl #gameDialog", ".game-detail-tab-panel.active"]];
 
   /* Wide tables and the bracket are drawn smaller instead of scrolling sideways: [the box that scrolls, what is in it]. */
   const WIDTH = [[".gc-mlb .team-stats-table-wrap", "table"], [".gc-mlb .ps-canvas", ":scope > *"], [".gc-mlb .playoff-table-wrap", "table"], [".gc-nfl .table-wrap", "table"], [".arena .table-wrap", "table"], [".arena .bracket-wide", ":scope > *"]];
@@ -108,7 +111,7 @@
       let last = 0; box.addEventListener("wheel", (e) => { if (s.pages.length < 2 || e.ctrlKey || Math.abs(e.deltaY) < 8 || e.target.closest("select, input")) return; e.preventDefault(); if (Date.now() - last < 260) return; last = Date.now(); turn(box, rule, s, s.at + Math.sign(e.deltaY)); }, { passive: false }); }
     const wide = innerWidth >= WIDE, units = wide ? rule.units(box) : [], key = rule.key ? rule.key() : "", size = `${box.clientWidth}x${box.clientHeight}`;
     const flat = units.flatMap(set), old = s.flat || [], same = flat.length === old.length && flat.every((e, i) => e === old[i]);
-    if (same && size === s.size && key === s.key && !over(box) && (s.pages.length < 2 || s.nav.isConnected)) return;
+    if (same && size === s.size && key === s.key && (!over(box) || box.scrollHeight === s.stuck) && (s.pages.length < 2 || s.nav.isConnected)) return;
     if (key !== s.key) s.at = 0;
     clear(box, s); s.nav.remove(); box.classList.toggle("pg-box", units.length > 0);
     Object.assign(s, { units, flat, key, size, pages: [], html: "" });
@@ -117,8 +120,10 @@
     if (rule.heads) while (first.previousElementSibling?.matches(rule.heads)) first = first.previousElementSibling;
     const place = rule.at && box.querySelector(rule.at); if (place) place.prepend(s.nav); else first.before(s.nav); s.nav.innerHTML = "<button>0</button>"; s.nav.classList.toggle("is-small", Boolean(rule.small));
     s.pages = split(box, rule, s); s.labels = names(rule, s); paint(box, rule, s); s.size = `${box.clientWidth}x${box.clientHeight}`;
+    // Still too tall after all that: leave it until something changes, or it would be laid out again on every frame.
+    s.stuck = over(box) ? box.scrollHeight : 0;
   }
-  function turn(box, rule, s, to) { if (to < 0 || to >= s.pages.length || to === s.at) return; s.at = to; s.zoomed.forEach((e) => (e.style.zoom = "")); s.zoomed = []; paint(box, rule, s); }
+  function turn(box, rule, s, to) { if (to < 0 || to >= s.pages.length || to === s.at) return; s.at = to; s.zoomed.forEach((e) => (e.style.zoom = "")); s.zoomed = []; paint(box, rule, s); s.stuck = over(box) ? box.scrollHeight : 0; }
 
   /* Phones: a row of tabs slides so the open one is in view. */
   const slid = new WeakMap();

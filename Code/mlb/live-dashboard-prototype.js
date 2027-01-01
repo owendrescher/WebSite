@@ -27848,7 +27848,7 @@ function homeRunVisualHtml(data = {}, item = null) {
   return `
     <div class="hr-visual-mini" style="--hr-visual-team:${escapeHtml(teamColor)};--hr-visual-team-rgb:${hexToRgb(teamColor)}">
       <div class="hr-visual-field">
-        <svg class="live-lab-field-svg hr-visual-svg" viewBox="-50 95 1100 595" role="img" aria-label="Home run visual">
+        <svg class="live-lab-field-svg hr-visual-svg" viewBox="-50 50 1100 640" role="img" aria-label="Home run visual">
           <g>${homeRunMiniGeometryHtml(model, defsId)}</g>
           <g class="live-lab-replay-contact is-hr hr-visual-trace" style="--replay-trace-duration:1.45s">
             <path pathLength="100" d="${path}" />
@@ -27904,7 +27904,7 @@ function openHomeRunRatingDialogFromItem(item) {
         <button type="button" data-hr-rating-tab="grading" role="tab" aria-selected="false">Grading</button>
       </div>
     ` : ''}
-    <button type="button" class="hr-rating-close" aria-label="Close home run rating breakdown">x</button>
+    <button type="button" class="hr-rating-close" aria-label="Close home run details">\u2715</button>
     <header>
       <strong>${Number.isFinite(score) ? Math.round(score) : '--'}</strong>
       <div>
@@ -27921,7 +27921,23 @@ function openHomeRunRatingDialogFromItem(item) {
       </section>
     ` : gradingHtml}
   `;
+  // A card in the middle of the window, not a panel in the corner, where the owentools buttons would cover the X.
+  if (hrRatingDialogEl.parentElement !== document.body) document.body.append(hrRatingDialogEl);
+  hrRatingDialogEl.setAttribute('role', 'dialog');
+  hrRatingDialogEl.setAttribute('aria-label', 'Home run details');
   hrRatingDialogEl.hidden = false;
+  if (!hrRatingDialogEl.dataset.closes) {
+    hrRatingDialogEl.dataset.closes = '1';
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || hrRatingDialogEl.hidden) return;
+      event.preventDefault(); event.stopImmediatePropagation(); hrRatingDialogEl.hidden = true;
+    }, true);
+    document.addEventListener('click', (event) => {
+      if (hrRatingDialogEl.hidden || hrRatingDialogEl.contains(event.target) || event.target.closest('.hr-rating')) return;
+      event.preventDefault(); event.stopPropagation(); hrRatingDialogEl.hidden = true;
+    }, true);
+  }
+  hrRatingDialogEl.querySelector('.hr-rating-close')?.focus({ preventScroll: true });
   hrRatingDialogEl.querySelector('.hr-rating-close')?.addEventListener('click', () => {
     hrRatingDialogEl.hidden = true;
   }, { once: true });

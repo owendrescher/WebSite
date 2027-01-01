@@ -142,9 +142,9 @@ const featCache = { key: "", list: [], fixed: null };
 function featList() {
   const rec = player.record;
   if (!rec) return [];
-  const key = `${player.classId}|${rec.subclassId}|${player.level}|${JSON.stringify(rec.picks || {})}|${player.res?.form?.id || ""}`;
+  const key = `${player.classId}|${rec.subclassId}|${player.level}|${JSON.stringify(rec.picks || {})}|${JSON.stringify(player.feats || [])}|${player.res?.form?.id || ""}`;
   if (featCache.key === key) return featCache.list;
-  const rows = [...(CLASS_EXTRAS[player.classId] || []), ...(subclassOf()?.features || [])].filter((row) => row[0] <= player.level);
+  const rows = [...(CLASS_EXTRAS[player.classId] || []), ...(subclassOf()?.features || []), ...(typeof featRows === "function" ? featRows() : [])].filter((row) => row[0] <= player.level);
   const list = [];
   for (const [, name, text, fx] of rows) {
     if (!fx) continue;
@@ -213,7 +213,7 @@ function poolRow(pool) {
 function featMax(pool) {
   if (FEAT_RES[pool]) return freshResources()[FEAT_RES[pool]] || 0;
   const row = poolRow(pool);
-  return row ? Math.max(0, readValue(row[0])) : 0;
+  return row ? Math.max(0, readValue(row[0])) + (pool === "superiority" && H.has("battlemaster") && hasFeat("martial") ? 1 : 0) : 0;
 }
 
 function lowestSlot(min = 1) {

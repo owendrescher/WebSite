@@ -10,9 +10,9 @@ const PAGES = {
     { title: "NFL Game Center", icon: "football", url: "nfl/", href: "nfl/database.html", about: "Scores, rosters and matchup forecasts" },
     { title: "NHL Game Center", icon: "hockey", url: "nhl/", href: "nhl/index.html", about: "Live games, forecasts, a goal feed, rink replays and the Goal Lab" },
     { title: "NBA Game Center", icon: "basketball", url: "nba/", href: "nba/index.html", about: "Live games, forecasts, a highlight feed, court replays and the Bucket Lab" },
-    { title: "Rally Cutter", icon: "scissors", url: "rally-cutter/", href: "tools/rally-cutter/index.html", about: "Cuts table tennis video into rallies by sound" },
+    { title: "UFC Game Center", icon: "octagon", url: "ufc/", href: "ufc/index.html", about: "The next fights, full cards, fighter cards, forecasts, results and rankings" },
     { title: "Pingpong 3D", icon: "paddle", url: "pingpong/", href: "tools/pingpong-3d/index.html", about: "Table tennis where you control the paddle face" },
-    { title: "Crazy Slots", icon: "slots", url: "slots/", href: "tools/crazy-slots/index.html", about: "A slot machine with reels you can hold" },
+    { title: "Rally Cutter", icon: "scissors", url: "rally-cutter/", href: "tools/rally-cutter/index.html", about: "Cuts table tennis video into rallies by sound" },
     { title: "Power Scaling", icon: "bolt", url: "power-scaling/", href: "tools/power-scaling-fights/index.html", about: "Pick two fighters from anything and watch them go at it" },
     { title: "Waymark Vale", icon: "sword", url: "waymark-vale/", href: "Waymark Vale RPG/index.html", about: "A fantasy RPG with spells, companions and a world to roam" },
   ],
@@ -25,7 +25,7 @@ const PAGES = {
     { title: "Keyboard Practice", icon: "keyboard", url: "keyboard/", href: "tools/keyboard-practice/index.html", about: "Typing practice on keyboards from nine languages" },
     { title: "Article Reader", icon: "paper", url: "reader/", href: "tools/article-reader/index.html", about: "Read the foreign press, and click any word you don’t know" },
     { title: "Dual Lyrics", icon: "lyrics", url: "dual-lyrics/", href: "Dual Lyrics/app/index.html", about: "Song lyrics with a translation beside them" },
-    { title: "Caption Helper", icon: "captions", url: "caption-helper/", href: "tools/caption-helper/index.html", about: "Captions for TikToks and Reels, in the original language and English", local: "Pasting a link" },
+    { title: "Caption Helper", icon: "captions", url: "caption-helper/", href: "tools/caption-helper/index.html", about: "Captions for TikToks and Reels, in the original language, in English, and in Latin letters or pinyin", local: "Pasting a link" },
     { title: "Journal", icon: "diary", url: "journal/", href: "tools/journal/index.html", about: "Write in another language, with corrections, and help when you are stuck" },
   ],
   library: [
@@ -49,8 +49,8 @@ const PAGES = {
     { title: "Solar System", icon: "planet", url: "solar-system/", href: "tools/solar-system/index.html", about: "An interactive model of the planets" },
     { title: "Cost of Capital", icon: "waves", url: "cost-of-capital/", href: "tools/cost-of-capital/index.html", about: "See what the sea could reach, and what it would cost" },
     { title: "Leader Test", icon: "ballot", url: "leader-test/", href: "tools/leader-test/index.html", about: "Who runs every country, their party and what they stand for" },
-    { title: "Accent Helper", icon: "mouth", url: "accents/", href: "tools/accents/index.html", about: "Pick a language and a country on the map, and learn that accent" },
-    { title: "Universe to Scale", icon: "galaxy", url: "universe/", href: "tools/universe/index.html", about: "Real galaxies, from ours out to the edge of what can be seen" },
+    { title: "Accent Helper", icon: "mouth", url: "accents/", href: "tools/accents/index.html", about: "Pick a language and a country on the map, hear real people, and learn that accent" },
+    { title: "Universe to Scale", icon: "galaxy", url: "universe/", href: "tools/universe/index.html", about: "From today's planets, through real stars and galaxies, out to the edge of what can be seen" },
   ],
   workshop: [
     { title: "Tasks", icon: "check", url: "tasks/", href: "Daily Task List/index.html", about: "Daily tasks, quests, goals and recaps", local: "Link previews" },
@@ -61,8 +61,8 @@ const PAGES = {
     { title: "Music Drills", icon: "ear", url: "music-drills/", href: "tools/music-drills/index.html", about: "Ear training, and reading music" },
     { title: "Sound Effects", icon: "wave", url: "sound-effects/", href: "tools/sound-effect-design/index.html", about: "Make or record a sound, then bend it" },
     { title: "Animation Helper", icon: "layers", url: "animation/", href: "tools/animation-helper/index.html", about: "Layered drawing, cutouts and image editing" },
-    { title: "Video Editor", icon: "film", url: "video-editor/", href: "tools/video-editor/index.html", about: "Cut, crop and caption video, with transitions, looks, stickers and a crop that follows the action", local: "Links from YouTube" },
-    { title: "Video Finder", icon: "lens", url: "video-finder/", href: "tools/video-finder/index.html", about: "Find exact clips and moments on YouTube, and save them", local: "Searching" },
+    { title: "Video Editor", icon: "film", url: "video-editor/", href: "tools/video-editor/index.html", about: "Cut, crop and caption video, with split screen, green screen, looks and a crop that follows the action", local: "Links from TikTok, Instagram and YouTube" },
+    { title: "Video Finder", icon: "lens", url: "video-finder/", href: "tools/video-finder/index.html", about: "Find the most replayed moments on YouTube, save them, or join them into a highlight reel", local: "Searching" },
   ],
 };
 // Not a tile: "owen" in the title opens it.
@@ -88,6 +88,7 @@ const ICONS = {
   notes: '<circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/><path d="M9.5 18V6l10-2v12M9.5 10l10-2"/>',
   check: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 12.5l3 3 5.5-6.5"/>',
   hockey: '<path d="M4 3l7 14.500c.6 1.300 1.500 2 3 2H20v-3.500h-4.500L8 3"/><ellipse cx="6.500" cy="18.500" rx="3" ry="1.500"/>',
+  octagon: '<path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z"/><path d="M9 9l6 6M15 9l-6 6"/>',
   basketball: '<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.600 5.600a9 9 0 010 12.800M18.400 5.600a9 9 0 000 12.800"/>',
   football: '<path d="M4 20C2.5 10 10 2.5 20 4c1.5 10-6 17.5-16 16z"/><path d="M9 15l6-6M10 11l3 3M12 9l3 3"/>',
   pennants: '<path d="M4 21V3M4 4h8l-2 3 2 3H4M4 13h15l-2.5 3 2.5 3H4"/>',
@@ -111,7 +112,6 @@ const ICONS = {
   peak: '<path d="M2 20L10 6l4 6 2-3 6 11zM7.5 10.500l2.5 2 2.5-2.5"/>',
   quill: '<path d="M20 4C11 4 7 9 6 17l-2 3M20 4c0 8-5 12-13 12M9 13l6-5"/>',
   paddle: '<path d="M14.5 15.5a6.5 6.5 0 10-6-6c.2 2 1 3 .5 4.5L4 19l2 2 4.5-5c1.5-.5 2-.5 4-.5z"/><circle cx="19" cy="18" r="1.8"/>',
-  slots: '<rect x="3" y="5" width="15" height="14" rx="2"/><path d="M8 5v14M13 5v14M18 14h3V8"/><circle cx="21" cy="6.5" r="1.5"/>',
   waves: '<path d="M3 13c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 18c2-2 4-2 6 0s4 2 6 0 4-2 6 0M7 8V4h4v4M13 8V6h4v2"/>',
   jar: '<path d="M8 3h8v3H8zM8 6c-2 1-3 2-3 4v8c0 2 1 3 3 3h8c2 0 3-1 3-3v-8c0-2-1-3-3-4M9 12h2v3H9zM14 12h2v3h-2z"/>',
   flag: '<path d="M5 21V4c5-2.5 9 2.5 14 0v10c-5 2.5-9-2.5-14 0"/>',
@@ -123,11 +123,11 @@ const ICONS = {
   eye: '<path d="M2 12c5-8 15-8 20 0-5 8-15 8-20 0z"/><circle cx="12" cy="12" r="3"/>',
 };
 
-const { page, root } = document.body.dataset;
-const tools = PAGES[page];
+let { page } = document.body.dataset;
+// In full, because the address changes when switching between the five pages.
+const root = new URL(document.body.dataset.root || "./", location.href).href;
 const framed = window.parent !== window && window.name.startsWith("owentools-pane-"); // in shared/ot-shell.js
 const ask = (message) => parent.postMessage(message, "*");
-try { sessionStorage.setItem("owentools-page", page); } catch { /* "ot" then goes to the front page */ }
 const wheel = document.getElementById("wheel");
 const core = document.getElementById("core");
 const about = document.getElementById("about");
@@ -136,9 +136,14 @@ const line = document.createElement("span"); // the one line of #about that show
 line.textContent = idle;
 const isLocal = ["localhost", "127.0.0.1", ""].includes(location.hostname);
 
-for (const [name, from] of [["--ot-accent", "--accent"], ["--ot-high", "--high"]]) {
-  document.documentElement.style.setProperty(name, getComputedStyle(document.body).getPropertyValue(from));
+/** Tell the rest of the site which page this is: "ot" comes back here, and the corners take its colours. */
+function settle() {
+  try { sessionStorage.setItem("owentools-page", page); } catch { /* "ot" then goes to the front page */ }
+  for (const [name, from] of [["--ot-accent", "--accent"], ["--ot-high", "--high"]]) {
+    document.documentElement.style.setProperty(name, getComputedStyle(document.body).getPropertyValue(from));
+  }
 }
+settle();
 
 /* ---------- minimized pages: shared/ot-corner.js leaves them here ---------- */
 const MINIMIZED = "owentools-minimized";
@@ -156,6 +161,8 @@ function forget(record) {
   drawResume();
 }
 function bringBack(record) {
+  const tool = ALL.find((one) => isAt(one, record));
+  if (tool) remember(tool);
   forget(record);
   if (framed) {
     sessionStorage.setItem("owentools-restore", JSON.stringify(record));
@@ -167,6 +174,16 @@ function bringBack(record) {
   sessionStorage.setItem("owentools-restore", JSON.stringify(record));
   if (entry) navigation.traverseTo(entry.key); else location.href = root + record.at;
 }
+
+/* ---------- the tools used last, newest first: the finder starts with them ---------- */
+const ALL = [...Object.values(PAGES).flat(), PORTFOLIO];
+function recent() {
+  try { return JSON.parse(localStorage.getItem("owentools-recent") || "[]").map((url) => ALL.find((tool) => tool.url === url)).filter(Boolean); } catch { return []; }
+}
+function remember(tool) {
+  try { localStorage.setItem("owentools-recent", JSON.stringify([tool, ...recent().filter((one) => one !== tool)].slice(0, 6).map((one) => one.url))); } catch { /* storage blocked */ }
+}
+
 const resume = document.createElement("div");
 resume.className = "resume";
 core.append(resume);
@@ -174,7 +191,7 @@ function drawResume() {
   const list = minimized().slice(0, 3);
   resume.hidden = !list.length;
   resume.replaceChildren(...list.map((record) => {
-    const tool = [...Object.values(PAGES).flat(), PORTFOLIO].find((one) => isAt(one, record));
+    const tool = ALL.find((one) => isAt(one, record));
     const chip = document.createElement("span");
     const open = document.createElement("button"), close = document.createElement("button");
     open.type = close.type = "button";
@@ -203,6 +220,7 @@ function wire(panel, tool) {
   panel.addEventListener("click", (event) => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     const record = minimized().find((one) => isAt(tool, one));
+    if (tool.href) remember(tool);
     if (!record && !framed) return;
     event.preventDefault();
     if (record) bringBack(record); else ask({ owentools: "open", to: panel.href });
@@ -221,10 +239,10 @@ function wire(panel, tool) {
   panel.addEventListener("blur", hide);
 }
 
-const panels = tools.map((tool, index) => {
+const makePanels = () => PAGES[page].map((tool, index, { length }) => {
   const panel = document.createElement(tool.href ? "a" : "div");
   panel.className = tool.href ? "panel" : "panel is-soon";
-  panel.style.setProperty("--shade", `${Math.round((index / (tools.length - 1)) * 100)}%`);
+  panel.style.setProperty("--shade", `${Math.round((index / (length - 1)) * 100)}%`);
   panel.style.setProperty("--order", index);
   panel.innerHTML = `
     <span class="mark">
@@ -233,9 +251,10 @@ const panels = tools.map((tool, index) => {
       <span class="blurb">${describe(tool)}</span>
     </span>`;
   wire(panel, tool);
-  wheel.append(panel);
   return panel;
 });
+let panels = makePanels();
+wheel.append(...panels);
 
 wire(document.querySelector(".owen"), PORTFOLIO);
 
@@ -290,6 +309,174 @@ function layout() {
     panel.style.setProperty("--wedge", `polygon(${[[cx, cy], a, b, c].map((p) => p.map((v) => `${v.toFixed(1)}px`).join(" ")).join(",")})`);
   });
 }
+
+/* ---------- switching between the five pages, without loading anything ---------- */
+const links = [...document.querySelectorAll(".pages a")];
+const names = Object.keys(PAGES); // in the order of the links
+const here = document.createElement("i"); // the lit patch behind the current page's name
+here.className = "here";
+links[0].parentElement.prepend(here);
+function light() {
+  links.forEach((link, i) => { if (names[i] === page) link.setAttribute("aria-current", "page"); else link.removeAttribute("aria-current"); });
+  const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = links[names.indexOf(page)];
+  here.style.cssText = `width:${offsetWidth}px;height:${offsetHeight}px;transform:translate(${offsetLeft}px,${offsetTop}px)`;
+}
+light();
+new ResizeObserver(light).observe(links[0].parentElement);
+document.fonts.ready.then(light);
+
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+function turnTo(next) {
+  if (next === page) return;
+  page = next;
+  document.title = next === "games" ? "owentools" : `${links[names.indexOf(next)].textContent} | owentools`;
+  document.querySelector('link[rel="icon"]').href = `${root}shared/icons/ot-${next}.svg`;
+
+  const change = () => {
+    document.body.dataset.page = page;
+    panels.forEach((old) => old.remove());
+    panels = makePanels();
+    wheel.append(...panels);
+    line.textContent = idle;
+    core.classList.remove("is-showing");
+    layout();
+    light();
+    settle();
+    if (scrollY) scrollTo({ top: 0, behavior: "instant" });
+  };
+  if (calm.matches || !document.startViewTransition) { change(); return; }
+  // The browser fades a picture of the old page away over the new one (styles.css). Nothing else moves:
+  // sliding the icons as well dropped one frame in four.
+  document.documentElement.classList.add("is-turning");
+  const turning = document.startViewTransition(change);
+  turning.ready.catch(() => {}); // another switch came first
+  latest = turning;
+  turning.finished.finally(() => { if (latest === turning) document.documentElement.classList.remove("is-turning"); });
+}
+let latest;
+
+const addressOf = (name) => root + (name === "games" ? "" : `${name}/`);
+const pageAt = (path) => names.slice(1).find((name) => path.endsWith(`/${name}/`) || path.endsWith(`/${name}/index.html`)) ?? "games";
+links.forEach((link, i) => {
+  link.href = new URL(link.getAttribute("href"), location.href).href; // stays right when the address changes
+  link.addEventListener("click", (event) => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || location.protocol === "file:") return;
+    event.preventDefault();
+    if (names[i] === page) return;
+    turnTo(names[i]);
+    history.pushState(null, "", addressOf(names[i]));
+  });
+});
+addEventListener("popstate", () => turnTo(pageAt(location.pathname)));
+
+const step = (by) => links[(names.indexOf(page) + by + names.length) % names.length].click();
+
+// On a phone, a swipe goes to the page beside this one. Not from the very edge: that is the phone's own Back.
+let touched = null;
+addEventListener("touchstart", ({ touches: [one, two] }) => {
+  touched = two || one.clientX < 24 || one.clientX > innerWidth - 24 ? null : { x: one.clientX, y: one.clientY, at: performance.now() };
+}, { passive: true });
+addEventListener("touchend", ({ changedTouches: [one] }) => {
+  if (!touched || finder.open || (window.visualViewport?.scale ?? 1) > 1.05) return;
+  const x = one.clientX - touched.x, y = one.clientY - touched.y;
+  if (Math.abs(x) > 60 && Math.abs(x) > Math.abs(y) * 2 && performance.now() - touched.at < 700) step(x < 0 ? 1 : -1);
+}, { passive: true });
+
+/* ---------- finding a tool on any of the pages: type, press "/", or press the magnifying glass ---------- */
+const finder = document.createElement("dialog");
+finder.className = "finder";
+finder.setAttribute("aria-label", "Find a tool");
+finder.innerHTML = `<input type="text" placeholder="Find a tool" aria-label="Find a tool" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" role="combobox" aria-expanded="true" aria-controls="found"><div id="found" role="listbox"></div>`;
+document.body.append(finder);
+const [query, found] = finder.children;
+const plain = (text) => text.toLowerCase().normalize("NFD").replace(/[^a-z0-9 ]/g, "");
+const ofPage = new Map(names.flatMap((name, i) => PAGES[name].map((tool) => [tool, links[i].textContent])));
+function matches(text) {
+  const words = plain(text).split(" ").filter(Boolean);
+  if (!words.length) { const used = recent(); return [...used, ...ALL.filter((tool) => !used.includes(tool))]; }
+  const score = (tool) => {
+    const title = plain(tool.title), rest = plain(`${tool.about} ${ofPage.get(tool) ?? ""}`);
+    let total = 0;
+    for (const word of words) {
+      const points = title.startsWith(word) ? 5 : ` ${title}`.includes(` ${word}`) ? 4 : title.replace(/ /g, "").includes(word) ? 3 : ` ${rest}`.includes(` ${word}`) ? 2 : word.length > 2 && rest.includes(word) ? 1 : 0;
+      if (!points) return 0;
+      total += points;
+    }
+    return total;
+  };
+  return ALL.map((tool) => [score(tool), tool]).filter(([points]) => points).sort((a, b) => b[0] - a[0]).map(([, tool]) => tool);
+}
+let picked = 0, fromTool = false; // fromTool: opened with Ctrl+K inside a tool, so Esc goes back to it
+function pick(index) {
+  const rows = [...found.querySelectorAll("a")];
+  picked = Math.max(0, Math.min(rows.length - 1, index));
+  rows.forEach((row, i) => row.setAttribute("aria-selected", i === picked));
+  rows[picked]?.scrollIntoView({ block: "nearest" });
+  if (rows[picked]) query.setAttribute("aria-activedescendant", rows[picked].id);
+}
+function search() {
+  const tools = matches(query.value), used = query.value.trim() ? 0 : recent().length;
+  found.replaceChildren(...tools.map((tool, i) => {
+    const row = document.createElement("a");
+    row.id = `found-${i}`;
+    row.setAttribute("role", "option");
+    row.tabIndex = -1;
+    row.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[tool.icon]}</svg><span>${tool.title}</span><small>${i < used ? "Used lately" : ofPage.get(tool) ?? ""}</small>`;
+    wire(row, tool);
+    row.addEventListener("click", () => { fromTool = false; finder.close(); });
+    return row;
+  }));
+  if (!tools.length) found.append(Object.assign(document.createElement("p"), { textContent: "No tool by that name." }));
+  found.scrollTop = 0;
+  pick(0);
+}
+function find(text = "") {
+  if (!finder.open) finder.showModal();
+  query.value = text;
+  query.focus();
+  search();
+}
+query.addEventListener("input", search);
+query.addEventListener("keydown", (event) => {
+  const by = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+  if (by) { event.preventDefault(); pick(picked + by); }
+  if (event.key === "Enter") { event.preventDefault(); found.querySelectorAll("a")[picked]?.click(); }
+});
+finder.addEventListener("click", (event) => { if (event.target === finder) finder.close(); });
+finder.addEventListener("close", () => {
+  if (fromTool && framed) ask({ owentools: "back" });
+  fromTool = false;
+});
+addEventListener("message", ({ source, data }) => {
+  if (source !== parent || data?.owentools !== "find") return;
+  find();
+  fromTool = true;
+});
+const glass = document.createElement("button");
+glass.type = "button";
+glass.className = "glass";
+glass.title = 'Find a tool (or press "/")';
+glass.setAttribute("aria-label", "Find a tool");
+glass.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg>';
+glass.addEventListener("click", () => find());
+core.append(glass);
+
+addEventListener("keydown", (event) => {
+  if (finder.open || event.defaultPrevented || event.altKey || event.target.closest?.("input, textarea, .owentools-sync")) return;
+  if (event.ctrlKey || event.metaKey) {
+    if (event.key.toLowerCase() === "k") { event.preventDefault(); find(); }
+    return;
+  }
+  const by = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+  if (by) { event.preventDefault(); step(by); }
+  else if (links[event.key - 1]) links[event.key - 1].click();
+  else if (event.key === "/") { event.preventDefault(); find(); }
+  else if (/^\p{L}$/u.test(event.key)) { event.preventDefault(); find(event.key); }
+});
+
+// Where the tiles scroll, the page names stay at the top.
+const pin = () => core.style.setProperty("--pin", `${10 - links[0].parentElement.offsetTop}px`);
+new ResizeObserver(pin).observe(core);
 
 layout();
 addEventListener("resize", layout);

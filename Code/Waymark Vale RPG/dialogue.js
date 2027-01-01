@@ -174,7 +174,7 @@ function shiftAttitude(npc, amount) {
   const before = npc.attitude ?? 2;
   npc.attitude = clamp(before + amount, 0, 4);
   if (npc.attitude !== before) {
-    logEvent("Attitude", `${npc.name} is now ${ATTITUDES[npc.attitude]} toward you.`);
+    showChange(npc, before);
   }
 }
 
@@ -331,9 +331,10 @@ const TONE_OUTCOMES = {
   mean(npc, ok) {
     if (ok) {
       // They back down: resentful, but this doesn't turn into a fight.
+      const before = npc.attitude;
       npc.attitude = Math.max(1, npc.attitude - 1);
       npc.bullied = true;
-      logEvent("Attitude", `${npc.name} is now ${ATTITUDES[npc.attitude]} toward you.`);
+      showChange(npc, before);
       return;
     }
     shiftAttitude(npc, -1);
@@ -347,8 +348,9 @@ const TONE_OUTCOMES = {
       ui.npcText.textContent += ` You take ${coin} gold.`;
       player.reputation -= 1;
       // A cowed victim hands it over; they hate you, but they won't swing.
+      const before = npc.attitude;
       npc.attitude = Math.max(1, npc.attitude - 2);
-      logEvent("Attitude", `${npc.name} is now ${ATTITUDES[npc.attitude]} toward you.`);
+      showChange(npc, before);
       return;
     }
     commitCrime("threat", npc);
@@ -385,7 +387,6 @@ const TONE_OUTCOMES = {
       commitCrime("pickpocket", npc);
       player.reputation -= 1;
       npc.attitude = 0;
-      logEvent("Attitude", `${npc.name} is now Hostile toward you.`);
       checkBreakingPoint(npc, true);
     }
   },
@@ -424,7 +425,8 @@ function checkBreakingPoint(npc, caught = false) {
     logEvent("Tavern", `${keeper} throws you out for causing trouble.`);
     return;
   }
-  const fights = caught || temperamentOf(npc).outgoing || /Guard|Captain|Scout|Hunter|Smith/.test(npc.role || "");
+  // Someone frightened enough of you won't swing first.
+  const fights = caught || (npc.feel?.fear || 0) < 2 && temperamentOf(npc).outgoing || /Guard|Captain|Scout|Hunter|Smith/.test(npc.role || "");
   if (fights) {
     startBrawl();
   } else {
@@ -487,6 +489,7 @@ function apologize() {
   const result = rollD20("cha", npc.dc + 3, `Apologize: ${npc.name}`, { skill: "persuasion" });
   if (result.success) {
     say(npc, pickLine(LINES.apologyOk, npc));
+    feelChange(npc, { trust: 1, fear: -1 });
     shiftAttitude(npc, 1);
   } else {
     say(npc, pickLine(LINES.apologyFail, npc));
@@ -499,7 +502,7 @@ function askRumor() {
   if (!npc) return;
   if (npc.attitude < 2) {
     say(npc, pickLine(LINES.rumorCold, npc));
-  } else if (npc.attitude >= 3 || npc.revealed) {
+  } else if (npc.revealed || npc.feel.trust >= 2 || npc.feel.fear >= 3 || (npc.attitude >= 3 && npc.feel.trust >= 0)) {
     npc.revealed = true;
     const line = pickLine(LINES.secret, npc);
     say(npc, line);
@@ -533,6 +536,10 @@ function offerHelp() {
     say(npc, `"I don't need help from you," ${npc.name} says.`);
     return;
   }
+  if (npc.feel.trust <= -2) {
+    say(npc, `"We'll manage," ${npc.name} says, a little too fast.`);
+    return;
+  }
   const skill = helpSkillFor(npc);
   const result = rollD20(SKILLS[skill].ability, npc.dc, `Help ${npc.name}`, { skill });
   if (result.success) {
@@ -540,6 +547,7 @@ function offerHelp() {
     const reward = 6 + Math.floor(Math.random() * 7);
     player.gold += reward;
     gainXp(12, `${npc.name}'s job`);
+    feelChange(npc, { trust: 1, respect: 1, fear: -1 });
     shiftAttitude(npc, 1);
     say(npc, `Your ${SKILLS[skill].name} settles the problem around ${npc.hook}. "That's a weight off," ${npc.name} says, and hands you ${reward} gold.`);
   } else {

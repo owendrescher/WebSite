@@ -18,7 +18,7 @@ const Engine = (() => {
   async function reader(asset) {
     if (asset.reader) return asset.reader; const M = await Media.lib(), input = new M.Input({ source: new M.BlobSource(asset.blob), formats: M.ALL_FORMATS }); const [v, a] = [await input.getPrimaryVideoTrack(), await input.getPrimaryAudioTrack()];
     const seen = v && await v.canDecode() ? new M.CanvasSink(v, { poolSize: 3 }) : null, heard = a && await a.canDecode() ? new M.AudioBufferSink(a) : null; let it = null, now = null, next = null, last = -1;
-    return asset.reader = { heard, async frame(t) { // frames in order are fast; a jump starts again from the nearest key frame
+    return asset.reader = { heard, async close() { await it?.return?.(); it = now = next = null; last = -1; }, async frame(t) { // frames in order are fast; a jump starts again from the nearest key frame
       if (!seen) { await seek(asset.el, t); return asset.el; } if (!it || t < last - .001 || t > last + 3) { await it?.return?.(); it = seen.canvases(Math.max(0, t)); now = (await it.next()).value; next = (await it.next()).value; } last = t; while (next && next.timestamp <= t + .001) { now = next; next = (await it.next()).value; } return now?.canvas || asset.el; } };
   }
   /** Whole soundtrack as one channel at 16 kHz, for speech recognition. */
@@ -33,7 +33,9 @@ const Engine = (() => {
   async function render({ w, h, fps = 30, dur, paint, sounds, tell = () => {}, stopped = () => false }) {
     const M = await Media.lib(), canvas = new OffscreenCanvas(w, h), ctx = canvas.getContext("2d", { alpha: false }), out = new M.Output({ format: new M.Mp4OutputFormat({ fastStart: "in-memory" }), target: new M.BufferTarget() });
     const codec = await M.getFirstEncodableVideoCodec(["avc", "hevc", "vp9", "av1"], { width: w, height: h }); if (!codec) throw Error("This browser can't write video. Use a current version of Chrome or Edge.");
-    const pics = new M.CanvasSource(canvas, { codec, bitrate: Math.round(Math.max(3e6, w * h * Math.min(fps, 40) * .12)), keyFrameInterval: 2 }); out.addVideoTrack(pics, { frameRate: fps });
+    // Graphics cards often leave a green line along the bottom when the height isn't a multiple of 16, as in 1080p. The software encoder doesn't.
+    const soft = h % 16 && await M.canEncodeVideo(codec, { width: w, height: h, hardwareAcceleration: "prefer-software" }).catch(() => false) ? { hardwareAcceleration: "prefer-software" } : {};
+    const pics = new M.CanvasSource(canvas, { codec, ...soft, bitrate: Math.round(Math.max(3e6, w * h * Math.min(fps, 40) * .12)), keyFrameInterval: 2 }); out.addVideoTrack(pics, { frameRate: fps });
     const live = []; for (const s of sounds) { if ((s.vol > 0 || s.gain) && s.asset.kind !== "image") { const r = await reader(s.asset); if (r.heard) live.push({ ...s, heard: r.heard }); } }
     let voice = null; if (live.length) { const ac = await M.getFirstEncodableAudioCodec(["aac", "opus", "mp3"], { numberOfChannels: 2, sampleRate: 48000 }); if (ac) { voice = new M.AudioBufferSource({ codec: ac, bitrate: 192000 }); out.addAudioTrack(voice); } }
     await out.start(); const SPAN = 12, total = Math.max(1, Math.round(dur * fps));
@@ -44,8 +46,8 @@ const Engine = (() => {
   }
 
   /* ---------- following ---------- */
-  let eyes; const look = () => eyes ||= (async () => { const V = await import(`${VISION}/vision_bundle.mjs`), files = await V.FilesetResolver.forVisionTasks(`${VISION}/wasm`); const make = (T, path, more) => T.createFromOptions(files, { baseOptions: { modelAssetPath: MODELS + path }, runningMode: "IMAGE", ...more });
-    return { faces: await make(V.FaceDetector, "/face_detector/blaze_face_short_range/float16/latest/blaze_face_short_range.tflite", { minDetectionConfidence: .45 }), things: await make(V.ObjectDetector, "/object_detector/efficientdet_lite0/float16/latest/efficientdet_lite0.tflite", { scoreThreshold: .3, maxResults: 12 }) }; })().catch(() => { eyes = null; throw Error("The face and subject detector didn't load. Check your connection and try again."); });
+  let eyes, pose; const look = () => eyes ||= (async () => { const V = await import(`${VISION}/vision_bundle.mjs`), files = await V.FilesetResolver.forVisionTasks(`${VISION}/wasm`); const make = (T, path, more) => T.createFromOptions(files, { baseOptions: { modelAssetPath: MODELS + path }, runningMode: "IMAGE", ...more });
+    return { faces: await make(V.FaceDetector, "/face_detector/blaze_face_short_range/float16/latest/blaze_face_short_range.tflite", { minDetectionConfidence: .45 }), things: await make(V.ObjectDetector, "/object_detector/efficientdet_lite0/float16/latest/efficientdet_lite0.tflite", { scoreThreshold: .3, maxResults: 12 }), pose: () => pose ||= make(V.PoseLandmarker, "/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task", { numPoses: 1 }).catch(() => null) }; })().catch(() => { eyes = null; throw Error("The face and subject detector didn't load. Check your connection and try again."); });
   /** Where to point the crop over time: [{t, x, y, cut}] with x and y from 0 to 1. mode: faces, action or pick (box: {t, x, y, w, h}). */
   async function follow(asset, from, to, mode, box, tell = () => {}, stopped = () => false) {
     const E = mode === "pick" ? null : await look(), v = document.createElement("video"); v.muted = true; v.preload = "auto"; v.src = asset.url; await wait(v, "loadeddata"); const W = 384, H = Math.max(2, Math.round(W * asset.h / asset.w)), c = new OffscreenCanvas(W, H), g = c.getContext("2d", { willReadFrequently: true }), big = new OffscreenCanvas(Math.min(960, asset.w), Math.round(Math.min(960, asset.w) * asset.h / asset.w)), bg = big.getContext("2d");
@@ -70,5 +72,5 @@ const Engine = (() => {
   /** A calm camera: small movements are ignored, large ones are eased, and a new shot starts fresh. */
   function steady(raw, step) { const out = []; let seg = []; const flush = () => { if (!seg.length) return; const mid = (k, i) => { const a = seg.slice(Math.max(0, i - 2), i + 3).map((p) => p[k]).sort((x, y) => x - y); return a[a.length >> 1]; }; const m = seg.map((p, i) => ({ x: mid("x", i), y: mid("y", i) })); let hx = m[0].x, hy = m[0].y; const held = m.map((p) => { if (Math.abs(p.x - hx) > .035) hx = p.x - Math.sign(p.x - hx) * .02; if (Math.abs(p.y - hy) > .05) hy = p.y - Math.sign(p.y - hy) * .03; return { x: hx, y: hy }; }); const R = Math.max(1, Math.round(.7 / step)); seg.forEach((p, i) => { let X = 0, Y = 0, n = 0; for (let k = -R; k <= R; k++) { const q = held[Math.max(0, Math.min(held.length - 1, i + k))], w = Math.exp(-((k / R) ** 2) * 2); X += q.x * w; Y += q.y * w; n += w; } out.push({ t: +p.t.toFixed(3), x: X / n, y: Y / n, cut: i === 0 }); }); seg = []; }; for (const p of raw) { if (p.cut) flush(); seg.push(p); } flush(); return out; }
   function at(keys, t) { if (!keys?.length) return { x: .5, y: .5 }; let i = keys.findIndex((k) => k.t > t); if (i < 0) return keys.at(-1); if (!i) return keys[0]; const a = keys[i - 1], b = keys[i]; if (b.cut) return a; const f = (t - a.t) / (b.t - a.t); return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f }; }
-  return { open, seek, reader, speech, render, follow, at };
+  return { open, seek, reader, play, speech, render, follow, at, steady, detectors: () => look() };
 })();

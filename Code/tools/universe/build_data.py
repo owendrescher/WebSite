@@ -5,9 +5,11 @@
 near.json    Updated Nearby Galaxy Catalog, Karachentsev+ 2013 (neargalcat): measured distances and diameters.
 survey.bin   2MASS Redshift Survey, Huchra+ 2012 (twomassrsc): galaxies placed by redshift.
 quasars.bin  Million Quasars catalogue, Flesch (milliquas): a random sample placed by redshift.
-Binary files are little-endian float32 x, y, z, in megaparsecs, on supergalactic axes with the Milky Way at 0.
+stars.bin    Hipparcos Main Catalogue, ESA 1997 (hipparcos): x, y, z in parsecs from the Sun, visual magnitude, B-V colour, HIP number.
+             Every star the eye can see, and every one within 25 parsecs, if its distance was measured to better than 30%.
+Run with the word "stars" to rebuild only stars.bin. Binary files are little-endian float32 x, y, z, in megaparsecs, on supergalactic axes with the Milky Way at 0.
 """
-import base64, json, math, random, re, struct
+import base64, json, math, random, re, struct, sys
 from pathlib import Path
 import requests
 HERE = Path(__file__).parent
@@ -42,6 +44,13 @@ for i in range(4000):
     f = lambda z: 299792.458 / H0 / math.sqrt(OM * (1 + z) ** 3 + 1 - OM)
     table.append(table[-1] + STEP * (f(i * STEP) + f((i + 1) * STEP)) / 2)
 def far(z): i = z / STEP; k = int(i); return table[k] + (table[k + 1] - table[k]) * (i - k)
+
+stars = []
+for r in tap("SELECT name, lii, bii, parallax, parallax_error, vmag, bv_color FROM hipparcos WHERE parallax > 0.5 AND (vmag < 6.5 OR parallax > 40)"):
+    if r["parallax_error"] / r["parallax"] > .3: continue
+    stars += [*place(r["lii"], r["bii"], 1000 / r["parallax"]), r["vmag"], r["bv_color"] if r["bv_color"] == r["bv_color"] else .6, float(re.search(r"\d+", r["name"])[0])]
+(HERE / "stars.bin").write_bytes(struct.pack(f"<{len(stars)}f", *stars)); print(len(stars) // 6, "stars")
+if sys.argv[1:] == ["stars"]: sys.exit()
 
 near = []
 for r in tap("SELECT name, lii, bii, distance, linear_diameter, abs_bmag, morph_type, distance_method, axial_ratio FROM neargalcat"):

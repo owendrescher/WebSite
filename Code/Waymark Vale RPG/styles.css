@@ -833,20 +833,6 @@ h2 {
   padding: 0 8px;
 }
 
-#closeNpc,
-#closeQuest,
-#closeMinigame,
-#closeCombat,
-#toggleKitButton {
-  flex: none;
-  width: 34px;
-  min-width: 34px;
-  min-height: 34px;
-  padding: 0;
-  font-size: 1.25rem;
-  line-height: 1;
-}
-
 .npc-service-panel {
   display: grid;
   gap: 7px;
@@ -1627,37 +1613,10 @@ h2 {
   width: min(600px, calc(100vw - 32px));
 }
 
-.attitude-meter {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin: 4px 0 8px;
-  color: var(--parchment-muted);
-  font-size: 0.8rem;
-}
 
-.attitude-meter i {
-  width: 22px;
-  height: 7px;
-  background: rgba(70, 45, 15, 0.18);
-  border-radius: 2px;
-}
 
-.attitude-meter i.on {
-  background: var(--parchment-ink);
-}
 
-.attitude-meter[data-level="0"] i.on { background: #8f2f2c; }
-.attitude-meter[data-level="1"] i.on { background: #b56a34; }
-.attitude-meter[data-level="3"] i.on { background: #5f8a45; }
-.attitude-meter[data-level="4"] i.on { background: #2f7f4f; }
 
-.attitude-meter b {
-  margin-left: 6px;
-  color: var(--parchment-ink);
-  font-family: var(--serif);
-  font-size: 0.92rem;
-}
 
 .npc-panel p.tone-heading {
   margin: 8px 0 5px;
@@ -2244,22 +2203,7 @@ h2 {
   font-size: 0.78rem;
 }
 
-.asi-box {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 16px;
-  color: #1d1406;
-  background: var(--brass);
-  font-size: 0.86rem;
-}
 
-.asi-box button {
-  min-height: 26px;
-  padding: 0 7px;
-  font-size: 0.78rem;
-}
 
 .sheet-vitals {
   display: grid;
@@ -2976,6 +2920,7 @@ button.loot-tile:hover:not(:disabled) {
   cursor: default;
 }
 
+.map-panel.riding #mapClose,
 .map-panel.riding .map-header,
 .map-panel.riding .map-legend,
 .map-panel.riding .map-card {
@@ -3072,19 +3017,6 @@ button.loot-tile:hover:not(:disabled) {
   background: var(--leather-2);
   border: 1px solid var(--brass-dim);
   border-radius: 4px;
-  cursor: pointer;
-}
-
-.map-card-close {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 28px;
-  height: 28px;
-  color: #2c1d0c;
-  font-size: 1.1rem;
-  background: none;
-  border: 0;
   cursor: pointer;
 }
 
@@ -4507,15 +4439,6 @@ body.low-hp .combat-vignette {
 .reaction-prompt button.primary:hover:not(:disabled),
 .spellbook button.primary:hover:not(:disabled) {
   background: linear-gradient(180deg, #fff0bd, var(--brass-bright));
-}
-
-.spell-panel .close,
-.spellbook .close {
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  font-size: 1.1rem;
-  line-height: 1;
 }
 
 /* Combat spell panel */

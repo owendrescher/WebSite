@@ -315,6 +315,7 @@ function renderSiteOptions(site) {
       const edgeNote = edges.adv ? " · Advantage" : edges.dis ? " · Disadvantage" : "";
       const detail = option.free ? "No roll needed" : `${SKILLS[option.skill].name} ${modSign(skillModifier(option.skill))}${passiveNote}${edgeNote}`;
       button.innerHTML = `<strong>${option.label}</strong><small>${detail}</small>`;
+      wearManner(button, mannerOf(option.label, { skill: option.skill, fight: option.fight && !option.skill }));
       button.addEventListener("click", () => attemptSiteOption(site, option));
       holder.append(button);
     }

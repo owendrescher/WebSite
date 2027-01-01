@@ -108,6 +108,19 @@ mri|Māori|mri,rar|Māori phonology|r=tap th=t time=mora join=i
 smo|Samoan and Tongan|smo,ton,wls|Samoan language|r=tap th=t stress=penult join=i
 fij|Fijian|fij|Fijian language|r=trill th=t stress=penult join=i
 tpi|Tok Pisin|@w v f h N S dZ p g l 5|Tok Pisin|r=tap th=t join=i
+kal|Greenlandic|kal|Greenlandic language|r=uvular th=t join=i noart long
+fao|Faroese|fao|Faroese language|r=approx th=t stress=first
+ltz|Luxembourgish|ltz|Luxembourgish|r=uvular th=s devoice stress=first
+div|Dhivehi|div|Maldivian language|r=tap th=t noart
+tah|Tahitian|tah|Tahitian language|r=trill th=t join=i
+pau|Palauan|pau|Palauan language|r=tap th=t noart
+mah|Marshallese|mah|Marshallese language|r=trill th=t noart
+gil|Gilbertese|gil|Gilbertese language|r=tap th=t noart
+chk|Chuukese|chk|Chuukese language|r=trill th=t long
+cha|Chamorro|cha|Chamorro language|r=trill th=t
+pap|Papiamento|pap|Papiamento|r=tap th=t
+tet|Tetum|tet|Tetum language|r=tap th=t
+nau|Nauruan|nau|Nauruan language|r=trill th=t long
 == countries
 AFG prs=pes pbu uzb
 ALB sqi
@@ -165,7 +178,7 @@ GMB wol ful
 GNB por ful
 GNQ spa
 GRC ell
-GRL dan
+GRL kal dan
 GTM spa
 GUF fra
 GUY eng
@@ -198,7 +211,7 @@ LBY ary
 LKA sin tam
 LSO tsn
 LTU lit
-LUX fra deu
+LUX ltz fra deu
 LVA lav rus
 MAR ary fra
 MDA ron rus
@@ -258,7 +271,7 @@ TGO ewe fra
 THA tha
 TJK tgk
 TKM tuk
-TLS por ind
+TLS tet por ind
 TTO eng
 TUN ary fra
 TUR tur kur
@@ -293,4 +306,42 @@ BRB eng
 BMU eng
 FLK eng
 CPV por
-MDV sin
+MDV div
+-99 som arb
+AND cat spa fra
+MCO fra
+LIE deu
+SMR ita
+VAT ita
+ATG eng
+DMA eng hat
+GRD eng
+KNA eng
+LCA eng hat
+VCT eng
+CYM eng
+TCA eng
+VIR eng
+GIB eng spa
+COM swh fra arb
+SYC eng fra
+STP por
+REU fra
+MYT fra swh
+GLP fra hat
+MTQ fra hat
+ABW pap nld spa
+CUW pap nld
+MAC yue por
+GUM eng cha
+MNP eng cha
+PYF fra tah
+COK eng mri
+FRO fao dan
+FSM chk
+MHL mah
+KIR gil
+PLW pau
+TUV smo
+NRU nau
+ASM smo eng

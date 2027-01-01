@@ -38,7 +38,7 @@ body.closeup .combat-vignette { opacity: 0.85; }
 .closeup-choice select { color: var(--ink); background: var(--leather-3); border: 1px solid var(--brass-dim); border-radius: 4px; font: inherit; }
 
 /* Choosing a subclass, or a shape */
-#pathOverlay {
+#pathOverlay, #featOverlay {
   position: fixed;
   inset: 0;
   z-index: 62;
@@ -48,8 +48,8 @@ body.closeup .combat-vignette { opacity: 0.85; }
   padding: 14px;
   background: rgba(10, 7, 4, 0.72);
 }
-#pathOverlay.hidden { display: none; }
-#pathOverlay .sheet { width: min(1060px, 100%); }
+:is(#pathOverlay, #featOverlay).hidden { display: none; }
+:is(#pathOverlay, #featOverlay) .sheet { width: min(1060px, 100%); }
 .path-body { display: grid; grid-template-columns: 250px 1fr; min-height: 0; flex: 1; border-top: 1px solid var(--brass-dim); }
 .path-list { overflow-y: auto; padding: 10px; border-right: 1px solid var(--brass-dim); display: flex; flex-direction: column; gap: 6px; }
 .path-list button { padding: 8px 10px; text-align: left; }
@@ -119,4 +119,4 @@ body.in-combat #formChip { top: 104px; }
   font-size: 1rem;
   cursor: pointer;
 }
-#pathOverlay .sheet-head { display: flex; justify-content: space-between; align-items: flex-start; }
+:is(#pathOverlay, #featOverlay) .sheet-head { display: flex; justify-content: space-between; align-items: flex-start; }

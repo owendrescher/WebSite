@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="../../shared/icons/caption-helper.svg?v=a931ab">
     <title>Caption Helper</title>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=1">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bangers&family=Bebas+Neue&family=Caveat:wght@700&family=Figtree:wght@400..900&family=Lora:wght@600&family=Montserrat:wght@800&family=Nunito:wght@900&family=Permanent+Marker&family=Playfair+Display:wght@700&family=Poppins:wght@700&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
 <main>
@@ -14,24 +14,28 @@
     <div id="deck"><button id="play" type="button" disabled>Play</button><input id="seek" type="range" min="0" max="1" step=".001" value="0" aria-label="Position" disabled><output id="clock">0:00</output></div></section>
   <section id="work">
     <h1>Caption Helper</h1>
-    <p class="lead">Put in a TikTok or Reel. Get it back with captions in the language spoken and in English.</p>
+    <p class="lead">Put in a TikTok or Reel. Get it back with captions in the language spoken and in English, with pinyin or Latin letters when the script is different.</p>
     <form id="link"><input id="url" type="text" placeholder="Paste a TikTok or Instagram link" aria-label="Link to the video"><button class="go">Get it</button><label class="btn">Open a file<input id="file" type="file" accept="video/*" hidden></label></form>
-    <p id="say" role="status"></p><progress id="bar" max="1" hidden></progress>
+    <p id="say" role="status"></p><div id="bar" hidden></div>
     <div id="ready" hidden>
-      <div class="row"><label>Spoken language<select id="spoken"></select></label><label>Second language<select id="into"></select></label><label>Listening<select id="model"><option value="base">Quick</option><option value="small" selected>Careful</option></select></label><button id="listen" type="button" class="go">Write the captions</button></div>
+      <div class="row"><label>Spoken language<select id="spoken"></select></label><label>Second language<select id="into"></select></label><label>Listening<select id="model"><option value="base">Quick</option><option value="small" selected>Careful</option><option value="large-v3-turbo">Most accurate, slow</option></select></label><button id="listen" type="button" class="go">Write the captions</button></div>
       <div id="after" hidden>
-        <div class="row looks"><label>Show<select id="show"><option value="both">Both languages</option><option value="first">Original only</option><option value="second">Second only</option></select></label><label>Style<select id="look"><option value="bold">Bold outline</option><option value="box">Dark box</option><option value="pop">Yellow and white</option></select></label><label>Size<input id="size" type="range" min=".6" max="1.6" step=".05" value="1"></label><label>Height<input id="height" type="range" min=".1" max=".92" step=".01" value=".72"></label></div>
+        <h2>Style</h2><div id="style"></div><h2>Words</h2>
         <div id="lines" aria-label="Captions"></div>
         <div class="acts"><button id="save" type="button" class="go">Save the video</button><button id="srt" type="button">Save captions (.srt)</button></div>
       </div>
     </div>
-    <p class="small">Speech is written down in your browser, so the video isn't uploaded. The first time, it fetches a speech model (up to 210 MB for Quick, 590 MB for Careful). The written lines go to Google Translate, or to MyMemory when Google is busy. Check names and slang before you post.</p>
+    <p class="small">Speech is written down in your browser, so the video isn't uploaded. The first time, it fetches a speech model (up to 210 MB for Quick, 590 MB for Careful, 560 MB for Most accurate). Chinese, Cantonese, Japanese and Korean use SenseVoice, a model made for them (240 MB). Captions already in the picture are found with PaddleOCR (31 MB, also in your browser), which reads Chinese, Japanese and the Latin alphabet, and only the missing lines are added. The written lines go to Google Translate, which also spells some scripts in Latin letters, or to MyMemory when Google is busy, or stay in your browser when both are. Check names and slang before you post.</p>
   </section>
 </main>
-<script src="../../tools/media-helper/client.js?v=1"></script>
-<script src="../../tools/media-helper/engine.js?v=3"></script>
-<script src="../../tools/media-helper/ears.js?v=1"></script>
-<script src="app.js?v=3"></script>
+<script src="../../tools/media-helper/client.js?v=2"></script>
+<script src="../../tools/media-helper/engine.js?v=8"></script>
+<script src="../../tools/media-helper/sense.js?v=2"></script><script src="../../tools/media-helper/ears.js?v=4"></script>
+<script src="../../tools/media-helper/eyes.js?v=1"></script>
+<script src="../../tools/media-helper/roman.js?v=4"></script>
+<script src="../../tools/media-helper/progress.js?v=2"></script>
+<script src="style.js?v=3"></script>
+<script src="app.js?v=15"></script>
 <script src="../../shared/ot-corner.js?v=9" defer></script>
 </body>
 </html>

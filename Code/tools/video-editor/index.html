@@ -6,7 +6,7 @@
 <link rel="icon" type="image/svg+xml" href="../../shared/icons/video-editor.svg?v=a3d38f">
     <title>Video Editor</title>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400..800;1,400..700&family=Anton&family=Bangers&family=Bungee&family=Caveat:wght@700&family=Montserrat:wght@900&family=Oswald:wght@600&family=Permanent+Marker&family=Playfair+Display:ital,wght@0,600;1,600&family=Special+Elite&family=Tilt+Neon&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body>
 <header id="bar">
@@ -27,16 +27,19 @@
   <aside id="inspect" aria-label="Settings"></aside>
 </main>
 <section id="edit"><div id="tools"></div>
-  <div id="time" tabindex="0" aria-label="Timeline"><div id="lanes"><canvas id="rule" height="26"></canvas><div class="lane" id="texts" data-name="Text"></div><div class="lane" id="overs" data-name="On top"></div><div class="lane tall" id="clips" data-name="Video"></div><div class="lane" id="music" data-name="Sound"></div><div id="head"></div></div></div></section>
+  <div id="time" tabindex="0" aria-label="Timeline"><div id="lanes"><canvas id="rule" height="26"></canvas><div class="lane tall" id="clips" data-name="Video"></div><div class="lane" id="overs" data-name="On top"></div><div class="lane" id="texts" data-name="Text"></div><div class="lane" id="music" data-name="Sound"></div><div id="head"></div></div></div></section>
 <div id="menu" popover role="menu"></div>
 <dialog id="busy"><h2 id="what"></h2><progress id="done" max="1"></progress><p id="note"></p><button id="stop" type="button">Cancel</button></dialog>
 <dialog id="out"></dialog>
 <div id="say" role="status" hidden></div>
-<script src="../../tools/media-helper/client.js?v=1"></script>
-<script src="../../tools/media-helper/engine.js?v=3"></script>
-<script src="../../tools/media-helper/ears.js?v=1"></script>
+<script src="../../tools/media-helper/client.js?v=3"></script>
+<script src="../../tools/media-helper/engine.js?v=8"></script>
+<script src="../../tools/media-helper/track.js?v=10"></script>
+<script src="../../tools/media-helper/sense.js?v=2"></script><script src="../../tools/media-helper/ears.js?v=4"></script>
 <script src="looks.js?v=1"></script>
-<script src="app.js?v=9"></script>
+<script src="extras.js?v=3"></script>
+<script src="web.js?v=3"></script>
+<script src="app.js?v=14"></script>
 <script src="../../shared/ot-corner.js?v=9" defer></script>
 </body>
 </html>

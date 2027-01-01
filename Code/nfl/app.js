@@ -1371,7 +1371,7 @@ async function buildForecastForGame(game, { sampleSize = 6, loadCoverage = false
   const result = { game, away, home, personnel, sampleGames, evidence, coverageRows: participationRows.length, coverageSeason, coverageError, model: matchupModel(game, away, home, personnel), createdAt: new Date(), baseline: nflWeekContext(game.date || state.selectedDate) };
   state.gameForecastCache.set(cacheKey, result);
   state.gameForecastCache.set(`quick:${game.id}`, compactForecastFromDeep(result));
-  if (state.page === 'scoreboard' && state.games.some((item) => item.id === game.id)) requestAnimationFrame(renderScoreboard);
+  if (state.page === 'scoreboard' && state.games.some((item) => item.id === game.id)) renderScoreboardSoon();
   return result;
 }
 
@@ -2281,8 +2281,35 @@ function compactForecastHtml(game, forecast) {
   return `<div class="compact-pick" title="${escapeHtml(forecast.topEdge)}"><span>${escapeHtml(line || `${game.venue || 'Kickoff to come'}`)}</span></div>`;
 }
 
+// What each card was last drawn from, part by part, so an update only touches the parts that changed.
+const drawnCards = new WeakMap();
+const CARD_PARTS = ['.game-meta', '.compact-matchup', '.game-state', '.compact-forecast', '.game-card-footer', '.watch-btn'];
+const describeCard = (node) => ({ shell: [...node.attributes].map((item) => `${item.name}=${item.value}`).join('|'), parts: CARD_PARTS.map((part) => node.querySelector(part)?.outerHTML || '') });
+function placeGameCard(node, index) {
+  const grid = els.gamesGrid; const next = describeCard(node);
+  let card = [...grid.children].find((item) => item.dataset.gameId === node.dataset.gameId);
+  const before = card && drawnCards.get(card);
+  if (!before) { card?.remove(); card = node; }
+  else {
+    if (before.shell !== next.shell) {
+      const flashing = card.classList.contains('td-flash');
+      card.className = node.className; card.style.cssText = node.style.cssText; card.title = node.title;
+      if (flashing) card.classList.add('td-flash');
+    }
+    CARD_PARTS.forEach((part, at) => { if (before.parts[at] !== next.parts[at]) card.querySelector(part).replaceWith(node.querySelector(part)); });
+  }
+  drawnCards.set(card, next);
+  if (grid.children[index] !== card) grid.insertBefore(card, grid.children[index] || null);
+}
+
+let scoreboardDue = 0;
+/** Forecasts finish one by one; show them together instead of redrawing for each. */
+function renderScoreboardSoon() {
+  window.clearTimeout(scoreboardDue);
+  scoreboardDue = window.setTimeout(() => { if (state.page === 'scoreboard') renderScoreboard(); }, 400);
+}
+
 function renderScoreboard() {
-  els.gamesGrid.replaceChildren();
   if (!state.games.length) {
     els.gamesGrid.innerHTML = `<div class="empty">No NFL games loaded for ${escapeHtml(longDate(state.selectedDate))}. Try another week with the arrows at the top.</div>`;
     return;
@@ -2292,7 +2319,11 @@ function renderScoreboard() {
   state.games.forEach((game) => { counts[gamePhase(game)] += 1; });
   let tally = document.getElementById('slateTally');
   if (!tally) { tally = document.createElement('div'); tally.id = 'slateTally'; els.gamesGrid.before(tally); }
-  tally.innerHTML = [['in', 'live now'], ['pre', 'still to play'], ['post', 'finished']].filter(([phase]) => counts[phase]).map(([phase, label]) => `<span class="when is-${phase}">${counts[phase]} ${label}</span>`).join('');
+  const tallyHtml = [['in', 'live now'], ['pre', 'still to play'], ['post', 'finished']].filter(([phase]) => counts[phase]).map(([phase, label]) => `<span class="when is-${phase}">${counts[phase]} ${label}</span>`).join('');
+  if (tally.dataset.html !== tallyHtml) { tally.dataset.html = tallyHtml; tally.innerHTML = tallyHtml; }
+  const ids = new Set(state.games.map((game) => String(game.id)));
+  [...els.gamesGrid.children].forEach((item) => { if (!ids.has(item.dataset.gameId) && !item.matches('.pg')) item.remove(); });
+  let index = 0;
   for (const game of [...state.games].sort((a, b) => phaseOrder[gamePhase(a)] - phaseOrder[gamePhase(b)] || new Date(a.date) - new Date(b.date))) {
     const forecast = quickGameForecast(game); const awayPalette = teamPalette(game.away); const homePalette = teamPalette(game.home);
     const node = els.gameTemplate.content.firstElementChild.cloneNode(true);
@@ -2324,11 +2355,11 @@ function renderScoreboard() {
     node.querySelectorAll('.compact-team').forEach((row) => {
       row.addEventListener('click', (event) => {
         event.stopPropagation();
-        addTeamPick(game, row.dataset.side);
+        addTeamPick(state.games.find((item) => item.id === game.id) || game, row.dataset.side);
       });
     });
     node.addEventListener('click', () => openGameDialog(game.id));
-    els.gamesGrid.appendChild(node);
+    placeGameCard(node, index++);
   }
 }
 
@@ -4021,11 +4052,16 @@ async function loadAll({ silent = false } = {}) {
 
     if (generation !== slateLoadGeneration) return;
     state.games = scoreboard.games;
-    state.gameForecastCache.clear();
-    matchupPersonnelCache.clear();
-    state.seasonGames = [];
-    state.priorSeasonGames = [];
-    state.touchdowns = [];
+    // Refreshing the same week keeps what is on screen until the new numbers are in.
+    const loadedIds = scoreboard.games.map((game) => game.id).join();
+    if (loadedIds !== loadAll.shownIds) {
+      state.gameForecastCache.clear();
+      matchupPersonnelCache.clear();
+      state.seasonGames = [];
+      state.priorSeasonGames = [];
+      state.touchdowns = [];
+    }
+    loadAll.shownIds = loadedIds;
     renderScoreboard();
     renderTouchdownFeed();
     const loadingWeek = renderWeekControls();
@@ -4041,7 +4077,8 @@ async function loadAll({ silent = false } = {}) {
       fetchStandings(season).catch(() => new Map()),
     ]);
     if (generation !== slateLoadGeneration) return;
-    state.gameForecastCache.clear();
+    // Finished forecasts stay on the cards until the recalculated ones replace them, so the numbers do not jump back and forth.
+    for (const [name, value] of [...state.gameForecastCache]) if (!(name.startsWith('quick:') && value.fullModel)) state.gameForecastCache.delete(name);
     matchupPersonnelCache.clear();
     state.seasonGames = [...regularGames, ...playoffGames];
     state.priorSeasonGames = [...priorRegularGames, ...priorPlayoffGames];
@@ -4105,6 +4142,8 @@ function setPage(page) {
   localStorage.setItem(key('page'), page);
   renderTabs();
   if (page === 'forecast' && state.games.length && (!state.forecastResult || state.forecastResult.game.id !== selectedForecastGame()?.id)) analyzeForecast();
+  // Opened on another tab: work out the full forecasts now, so the board shows the same numbers either way.
+  if (page === 'scoreboard' && state.seasonGames.length) { renderScoreboard(); void primeSlateForecasts(); }
 }
 
 function bindEvents() {

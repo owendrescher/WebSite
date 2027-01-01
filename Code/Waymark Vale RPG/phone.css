@@ -1,0 +1,538 @@
+/* Small screens. phone.js puts "phone" on <html> when the window is narrow or short, with
+   "tall" or "wide" for how it's held, and "touch" when there's a finger instead of a mouse.
+   The rule throughout: one thing at a time. A menu takes the whole screen and the main
+   screen's own buttons go away behind it. */
+
+html {
+  --sat: env(safe-area-inset-top, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --bar: 58px;
+}
+html.touch body { -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+html.touch :is(button, .hud, .reply, .init-chip) { touch-action: manipulation; }
+html.touch .hud, html.touch button { -webkit-user-select: none; user-select: none; }
+/* Any smaller and the phone zooms in on the box you type in. */
+html.touch :is(input:not([type="checkbox"]):not([type="color"]):not([type="range"]), select, textarea) { font-size: 16px; }
+html.phone :is(kbd, .controls-hint), html.touch .controls-hint { display: none; }
+html.phone [data-hotkey]::before, html.phone [data-hotkey]::after { display: none; }
+html:not(.phone):not(.touch) :is(#phoneMenuButton, #phoneBagButton, #stick),
+html:not(.phone) :is(#phoneBagButton, #logToast),
+html:not(.touch) #stick { display: none; }
+
+/* ------------------------------------------------------ The main screen */
+
+html.phone .character-panel {
+  top: 0; left: 0; z-index: 6; width: 100%;
+  padding: calc(5px + var(--sat)) calc(8px + var(--sar)) 6px calc(8px + var(--sal));
+  border-width: 0 0 1px; border-radius: 0;
+}
+html.phone.wide .character-panel { width: 300px; border-width: 0 1px 1px 0; border-radius: 0 0 8px 0; }
+html.phone .character-panel.collapsed { display: grid; grid-template: 20px 12px 7px / 34px minmax(0, 1fr) auto 26px; gap: 0 9px; align-items: center; }
+html.phone .character-panel.collapsed :is(header, .vitals) { display: contents; }
+html.phone .character-panel.collapsed :is(.eyebrow, .hero-meta, .xp-shell, .quick-stats, .vital-row > span) { display: none; }
+html.phone .character-panel.collapsed header > div:first-child { grid-area: 1 / 2; min-width: 0; }
+html.phone .character-panel.collapsed h1 { overflow: hidden; font-size: 0.98rem; white-space: nowrap; text-overflow: ellipsis; }
+html.phone .character-panel.collapsed .level-badge { grid-area: 1 / 1 / 4 / 2; width: 34px; height: 38px; }
+html.phone .character-panel.collapsed .level-badge small { display: none; }
+html.phone .character-panel.collapsed .level-badge span { font-size: 1rem; }
+html.phone .character-panel.collapsed .vital-row { grid-area: 1 / 3; margin: 0; font-size: 0.86rem; }
+html.phone .character-panel.collapsed .health-shell { grid-area: 2 / 2 / 3 / 4; height: 10px; margin: 0; }
+html.phone .character-panel.collapsed .hero-needs { grid-area: 3 / 2 / 4 / 4; gap: 6px; height: 5px; margin: 0; }
+html.phone .character-panel.collapsed .hero-needs svg { display: none; }
+html.phone .character-panel.collapsed .hero-needs i { height: 3px; }
+html.phone .character-panel.collapsed .hero-needs .exhausted { font-size: 0.7rem; line-height: 5px; }
+html.phone .character-panel.collapsed .collapse-button { grid-area: 1 / 4 / 4 / 5; }
+html.phone .character-panel.collapsed > section.party-hud { grid-column: 1 / -1; margin-top: 5px; }
+html.phone .character-panel:not(.collapsed) { max-height: 100%; overflow: auto; }
+html.phone .character-panel header { cursor: pointer; }
+
+html.phone .world-panel { top: calc(var(--hud-bottom, 54px) + 6px); right: auto; left: calc(8px + var(--sal)); width: auto; max-width: min(230px, 62vw); padding: 3px 4px 3px 10px; z-index: 5; }
+html.phone .world-panel:not(.collapsed) { z-index: 7; width: 270px; max-width: none; max-height: calc(100% - var(--hud-bottom, 54px) - 16px); padding: 8px 10px; overflow: auto; }
+html.phone .world-panel.collapsed .settlement-badge, html.phone .world-panel .eyebrow { display: none; }
+html.phone .world-panel.collapsed header { gap: 4px; }
+html.phone .world-panel.collapsed h2 { font-size: 0.86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.phone .world-panel header { min-height: 30px; cursor: pointer; }
+html.phone.wide .world-panel { top: calc(6px + var(--sat)); left: 310px; }
+html.phone.wide .world-panel:not(.collapsed) { max-height: calc(100% - 14px); }
+
+html.phone .compass { top: calc(var(--hud-bottom, 54px) + 6px); right: calc(8px + var(--sar)); bottom: auto; left: auto; width: 48px; height: 48px; padding: 3px; }
+html.phone.wide .compass { top: calc(6px + var(--sat)); }
+
+html.phone .action-bar {
+  bottom: 0; left: 0; display: flex; gap: 4px; width: 100%; max-width: none;
+  padding: 4px calc(5px + var(--sar)) calc(4px + var(--sab)) calc(5px + var(--sal));
+  border-width: 1px 0 0; border-radius: 0; transform: none;
+}
+html.phone .action-bar button { flex: 1 1 0; min-width: 0; min-height: 49px; padding: 3px 0; font-size: 11px; letter-spacing: -0.01em; }
+html.phone :is(#worldCampButton, #worldRollButton) { display: none; }
+html.phone.wide .action-bar { right: 0; left: auto; width: min(430px, 62%); border-width: 1px 0 0 1px; border-radius: 8px 0 0 0; }
+html.phone.wide .action-bar button { min-height: 44px; }
+html.touch:not(.phone) .action-bar { grid-template-columns: repeat(7, minmax(0, 1fr)); width: min(600px, calc(100vw - 24px)); }
+#phoneMenuButton, #phoneBagButton { position: relative; }
+
+/* What's just happened shows for a moment. The whole log is in the menu. */
+html.phone .log-panel { display: none; }
+#logToast { position: fixed; top: calc(var(--hud-bottom, 54px) + 62px); left: calc(8px + var(--sal)); z-index: 4; display: grid; gap: 3px; max-width: min(330px, calc(100% - 16px)); pointer-events: none; }
+html.phone.wide #logToast { top: calc(var(--hud-bottom, 54px) + 8px); max-width: 284px; }
+#logToast p { margin: 0; padding: 4px 9px; color: #f2e6cb; font-size: 0.8rem; line-height: 1.28; background: rgba(20, 13, 8, 0.8); border-radius: 5px; animation: toast-life 6.5s linear forwards; }
+#logToast p strong { color: var(--brass-bright); font-weight: 600; }
+@keyframes toast-life { 0% { opacity: 0; } 4%, 88% { opacity: 1; } 100% { opacity: 0; } }
+
+html.phone .prompt { top: auto; right: calc(10px + var(--sar)); bottom: calc(var(--bar) + 16px + var(--sab)); left: auto; z-index: 8; display: grid; place-items: center; max-width: min(260px, 60vw); min-height: 44px; padding: 6px 16px; font-size: 0.92rem; line-height: 1.2; border-radius: 22px; transform: none; }
+html.phone .prompt.hidden { display: none; }
+html.phone .prompt.can-tap { color: #241806; background: linear-gradient(180deg, #f0cf80, #c9983f); border-color: var(--brass-bright); font-weight: 700; }
+html.phone:not(.touch) .prompt { right: 50%; transform: translateX(50%); }
+
+#stick { position: fixed; bottom: calc(var(--bar) + 12px + var(--sab)); left: calc(12px + var(--sal)); z-index: 7; width: 116px; height: 116px; touch-action: none; background: radial-gradient(circle, rgba(244, 215, 138, 0.07) 30%, rgba(20, 13, 8, 0.34)); border: 2px solid rgba(244, 215, 138, 0.38); border-radius: 50%; }
+#stick i { position: absolute; top: 50%; left: 50%; width: 50px; height: 50px; margin: -25px; pointer-events: none; background: radial-gradient(circle at 40% 34%, rgba(250, 228, 170, 0.8), rgba(190, 140, 60, 0.72)); border: 1px solid rgba(30, 18, 8, 0.6); border-radius: 50%; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4); }
+#stick.held { border-color: var(--brass-bright); }
+html.phone.wide #stick { bottom: calc(14px + var(--sab)); left: calc(16px + var(--sal)); }
+html.touch:not(.phone) #stick { bottom: 104px; left: 18px; width: 132px; height: 132px; }
+
+html.phone .sneak-badge { top: calc(var(--hud-bottom, 54px) + 62px); right: calc(8px + var(--sar)); left: auto; z-index: 7; transform: none; }
+html.phone .potion-shelf { right: 0; bottom: 0; left: 0; width: auto; padding-bottom: calc(10px + var(--sab)); border-radius: 12px 12px 0 0; transform: none; z-index: 24; }
+html.phone.wide .potion-shelf { right: 0; left: auto; width: 340px; max-height: 100%; overflow: auto; }
+html.phone #pathChip { top: calc(var(--hud-bottom, 54px) + 62px); left: 50%; padding: 11px 16px; font-size: 0.9rem; transform: translateX(-50%); white-space: nowrap; }
+html.phone #formChip { top: calc(var(--hud-bottom, 54px) + 46px); }
+html.phone .banner { top: 27%; padding: 12px 20px; }
+html.phone .banner strong { font-size: 1.4rem; }
+html.phone .dice-panel { top: calc(var(--sat) + 4px); width: calc(100% - 12px); max-width: 400px; z-index: 64; }
+
+/* A menu is open: the main screen's controls go away behind it. */
+html.phone body.menu-up :is(.character-panel, .world-panel, .action-bar, .compass, .sneak-badge, #stick, #logToast, #pathChip, #formChip, .prompt.can-tap) { visibility: hidden; pointer-events: none; }
+html.touch body.menu-up #stick, html.touch body.in-combat #stick, body.in-creator #stick, body.booting #stick { visibility: hidden; pointer-events: none; }
+html.phone body.menu-up .prompt { top: calc(6px + var(--sat)); right: 62px; bottom: auto; left: 8px; z-index: 65; max-width: none; transform: none; }
+html.phone body.in-combat :is(.action-bar, .world-panel, .compass, #logToast, #pathChip) { visibility: hidden; pointer-events: none; }
+
+/* ------------------------------------------------------ The menu button's own sheet */
+
+.phone-menu { right: 0; bottom: 0; left: 0; z-index: 26; max-width: 560px; margin: 0 auto; padding: 10px 10px calc(10px + var(--sab)); border-radius: 12px 12px 0 0; }
+.phone-menu.hidden, #phoneShade.hidden { display: none; }
+#phoneShade { position: fixed; inset: 0; z-index: 25; background: rgba(8, 5, 2, 0.5); }
+.phone-menu header { display: flex; align-items: center; justify-content: space-between; margin: 0 2px 8px; }
+.phone-menu-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.phone-menu-grid button { display: grid; gap: 4px; place-items: center; align-content: center; min-height: 60px; padding: 5px 2px; color: inherit; font-family: var(--serif); font-size: 0.8rem; line-height: 1.1; cursor: pointer; background: rgba(0, 0, 0, 0.24); border: 1px solid var(--brass-dim); border-radius: 7px; }
+.phone-menu-grid button.on { color: #241806; background: linear-gradient(180deg, #f0cf80, #c9983f); }
+.phone-menu-grid svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.phone-menu-site { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--brass-dim); }
+.phone-menu-site button { flex: 1 1 auto; min-height: 40px; color: var(--muted); font-size: 0.8rem; cursor: pointer; background: none; border: 1px solid var(--brass-dim); border-radius: 6px; }
+html.phone.wide .phone-menu { right: 0; left: auto; width: 560px; max-width: 76%; margin: 0; }
+html.phone.wide .phone-menu-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+html.phone.wide .phone-menu-grid button { min-height: 52px; font-size: 0.76rem; }
+
+html.phone body.log-open .log-panel { inset: 0; z-index: 22; display: grid; grid-template-rows: auto minmax(0, 1fr); width: auto; max-height: none; padding: calc(10px + var(--sat)) calc(12px + var(--sar)) calc(10px + var(--sab)) calc(12px + var(--sal)); border: 0; border-radius: 0; }
+html.phone body.log-open #eventLog { max-height: none; font-size: 0.9rem; }
+html.phone .log-actions button { display: none; }
+#logClose { display: none; }
+html.phone .log-actions #logClose { display: block; }
+
+/* ------------------------------------------------------ Every menu takes the whole screen */
+
+html.phone :is(#kitPanel, #journalPanel, #craftPanel, #lootPanel, #questPanel, #helpPanel, #npcPanel, #encounterPanel, #minigamePanel) {
+  top: 0; right: 0; bottom: 0; left: 0; width: auto; max-width: none; height: auto; max-height: none;
+  padding: calc(8px + var(--sat)) calc(10px + var(--sar)) calc(8px + var(--sab)) calc(10px + var(--sal));
+  border-width: 0; border-radius: 0; transform: none; animation: none; z-index: 24;
+}
+html.phone :is(#npcPanel, #encounterPanel) { padding: 0; }
+html.phone .overlay-backdrop, html.phone .loot-backdrop { background: #14100c; }
+html.phone :is(.character-overlay, .spellbook-overlay) { grid-template-rows: minmax(0, 1fr); padding: 0; }
+html.phone .character-overlay > *, html.phone .spellbook-overlay > * { width: 100%; max-width: none; height: 100%; max-height: none; border: 0; border-radius: 0; }
+
+html.phone .page-bar button { min-width: 64px; min-height: 40px; }
+
+/* ------------------------------------------------------ Fights */
+
+html.phone .initiative-bar { top: 0; left: 0; right: 52px; gap: 8px; max-width: none; height: calc(52px + var(--sat)); padding: calc(5px + var(--sat)) 6px 3px calc(8px + var(--sal)); border-width: 0 0 1px; border-radius: 0; transform: none; animation: none; }
+html.phone .initiative-bar .round { padding-right: 8px; font-size: 0.76rem; line-height: 1.1; white-space: normal; width: 42px; }
+html.phone .initiative-bar ol { gap: 5px; padding: 3px 2px 0; }
+html.phone .init-chip { width: 46px; height: 40px; padding: 1px; }
+html.phone .init-chip canvas { width: 30px; height: 30px; }
+html.phone .init-chip :is(.nm, b) { display: none; }
+html.phone .init-chip.active { transform: none; }
+html.phone .combat-log-panel { top: 0; right: 0; left: auto; z-index: 23; width: 52px; height: calc(52px + var(--sat)); padding: var(--sat) 0 0; border-width: 0 0 1px 1px; border-radius: 0; animation: none; }
+html.phone .log-toggle { height: 52px; font-size: 0.78rem; text-align: center; }
+html.phone .log-toggle::after { content: ""; }
+html.phone .combat-log-panel:not(.collapsed) { bottom: 0; left: 0; width: auto; height: auto; padding: var(--sat) 12px calc(10px + var(--sab)); }
+html.phone .combat-log-panel:not(.collapsed) .log-toggle { text-align: left; }
+html.phone .combat-log-panel:not(.collapsed) .log-toggle::after { content: "×"; float: right; font-size: 1.6rem; line-height: 1; }
+html.phone .combat-log-panel:not(.collapsed) .combat-log { max-height: calc(100% - 62px); }
+html.phone .combat-log li { font-size: 0.88rem; }
+
+html.phone .combat-target { top: calc(58px + var(--sat)); right: 8px; bottom: auto; left: 8px; display: grid; grid-template: auto auto / minmax(0, 1fr) auto; gap: 4px 10px; width: auto; padding: 5px 9px 6px; animation: none; cursor: pointer; }
+html.phone .combat-target.hidden { display: none; }
+html.phone.wide .combat-target { right: 8px; left: auto; width: 250px; }
+html.phone .combat-target > * { grid-column: 1 / -1; margin: 0; }
+html.phone .combat-target > header { grid-area: 1 / 1; min-width: 0; margin: 0; gap: 7px; }
+html.phone .combat-target header canvas { width: 28px; height: 28px; }
+html.phone .combat-target header h3 { font-size: 0.92rem; }
+html.phone .combat-target header p { font-size: 0.72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.phone .combat-target > .stats { grid-area: 1 / 2; gap: 8px; align-self: center; margin: 0; font-size: 0.78rem; }
+html.phone .combat-target > .stats span:nth-child(3) { display: none; }
+html.phone .combat-target > .combat-bar { height: 6px; }
+html.phone .combat-target:not(.open) > :not(header):not(.stats):not(.combat-bar):not(.odds) { display: none; }
+html.phone .combat-target:not(.open) > .odds ~ .odds { display: none; }
+html.phone .combat-target:not(.open).aim-ranged > .odds:has(~ .odds) { display: none; }
+html.phone .combat-target:not(.open).aim-ranged > .odds ~ .odds { display: flex; }
+html.phone .combat-target .odds { margin: 0; padding: 2px 7px; font-size: 0.8rem; }
+html.phone .combat-target.open > .intent { display: block; }
+
+html.phone .combat-hud { bottom: 0; left: 0; gap: 5px 8px; width: 100%; padding: 6px calc(8px + var(--sar)) calc(6px + var(--sab)) calc(8px + var(--sal)); border-width: 1px 0 0; border-radius: 0; transform: none; animation: none; }
+html.phone .combat-hud-top { display: contents; }
+html.phone.tall .combat-hud { grid-template: "hero end" auto "eco end" auto "status status" auto "acts acts" auto / minmax(0, 1fr) 92px; }
+html.phone.wide .combat-hud { grid-template: "hero acts end" auto "eco acts end" auto "status acts end" 1fr / 218px minmax(0, 1fr) 74px; }
+html.phone .combat-hud .combat-hero { grid-area: hero; display: block; min-width: 0; margin: 0; padding: 0; }
+html.phone .combat-hero :is(canvas, h3) { display: none; }
+html.phone .combat-hero > div { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 10px; align-items: center; }
+html.phone .combat-hero .combat-bar { grid-column: 1 / -1; height: 9px; margin: 0; }
+html.phone .combat-hero p { margin: 0; font-size: 0.8rem; white-space: nowrap; }
+html.phone .combat-hero .state { overflow: hidden; text-align: right; text-overflow: ellipsis; }
+html.phone .combat-hud .end-turn { grid-area: end; align-self: stretch; width: auto; min-width: 0; min-height: 46px; margin: 0; padding: 0 4px; font-size: 0.94rem; line-height: 1.15; }
+html.phone .combat-hud .economy { grid-area: eco; display: flex; flex-wrap: nowrap; gap: 4px; margin: 0; }
+html.phone .economy .pip { padding: 2px 6px; font-size: 11px; letter-spacing: 0; text-transform: none; }
+html.phone .economy .move-meter { flex: 1; min-width: 44px; height: 20px; }
+html.phone .combat-hud .combat-status { grid-area: status; display: -webkit-box; margin: 0; overflow: hidden; font-size: 0.8rem; line-height: 1.2; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+html.phone .combat-hud .combat-actions { grid-area: acts; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; overflow: visible; }
+html.phone.wide .combat-hud .combat-actions { align-self: start; }
+html.phone .combat-action { display: grid; grid-template: 18px minmax(0, 1fr) / minmax(0, 1fr); place-items: center; min-width: 0; max-width: none; min-height: 46px; padding: 3px 2px 4px; text-align: center; border-bottom: 3px solid #6fbf5a; }
+html.phone .combat-action.cost-bonus { border-bottom-color: #e6ac3c; }
+html.phone .combat-action.cost-free { border-bottom-color: #7fa9ea; }
+html.phone .combat-action .ico { grid-row: auto; width: auto; font-size: 0.98rem; line-height: 1; }
+html.phone .combat-action .lbl { display: -webkit-box; width: 100%; font-size: 11px; line-height: 1.05; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+html.phone .combat-action .cost { display: none; }
+html.phone .combat-action .cnt { top: 1px; right: 2px; bottom: auto; font-size: 11px; line-height: 14px; }
+html.phone .combat-action.off { opacity: 0.42; }
+html.phone .combat-actions.trimmed > .extra { display: none; }
+
+#aimBar { position: fixed; bottom: calc(var(--fight-panel, 180px) + 10px); left: 50%; z-index: 22; display: flex; gap: 8px; transform: translateX(-50%); }
+#aimBar.hidden { display: none; }
+#aimBar button { min-height: 44px; padding: 0 18px; color: var(--ink); font-family: var(--serif); font-weight: 700; white-space: nowrap; cursor: pointer; background: rgba(28, 19, 11, 0.95); border: 1px solid var(--brass); border-radius: 22px; }
+#aimBar .go { color: #241806; background: linear-gradient(180deg, #f0cf80, #c9983f); }
+html.phone .look-back { top: auto; right: auto; bottom: calc(var(--fight-panel, 180px) + 10px); left: 8px; min-height: 40px; transform: none; }
+html.phone .turn-tell { top: var(--fight-top, 140px); padding: 5px 12px 7px; }
+html.phone .turn-banner { top: 34%; }
+html.phone .damage-tray { bottom: calc(var(--fight-panel, 180px) + 8px); max-width: calc(100% - 12px); padding: 8px 12px 10px; }
+html.phone .tray-controls button { min-height: 46px; min-width: 110px; }
+html.phone .tray-auto { min-height: 40px; align-items: center; }
+html.phone .spell-panel { top: 0 !important; right: 0; bottom: 0 !important; left: 0; z-index: 24; width: auto; max-width: none; max-height: none !important; padding: calc(8px + var(--sat)) calc(10px + var(--sar)) calc(8px + var(--sab)) calc(10px + var(--sal)); border: 0; border-radius: 0; transform: none; }
+html.phone .spell-panel .upcast button, html.phone .spell-panel .pill { min-width: 38px; min-height: 38px; }
+html.phone .death-panel { bottom: calc(var(--bar) + 20px); z-index: 27; height: auto; }
+html.phone body.in-combat .death-panel { bottom: calc(var(--fight-panel, 180px) + 8px); }
+html.phone #deathRoll, html.phone .effect-card button, html.phone .reaction-prompt button { min-height: 46px; }
+html.phone .combat-tip { max-width: 236px; }
+
+#holdTip { position: fixed; right: 12px; bottom: calc(50% - 40px); left: 12px; z-index: 90; max-width: 420px; margin: 0 auto; padding: 12px 16px; color: var(--ink); font-size: 0.92rem; line-height: 1.35; white-space: pre-line; pointer-events: none; background: #1f160e; border: 1px solid var(--brass); border-radius: 9px; box-shadow: 0 12px 34px rgba(0, 0, 0, 0.7); }
+#holdTip.hidden { display: none; }
+
+/* ------------------------------------------------------ Each menu, made to fit */
+
+html.phone #lootPanel { z-index: 30; }
+html.phone .character-panel:not(.collapsed) { z-index: 12; }
+html.phone .character-panel:not(.collapsed) ~ :is(.world-panel, .compass, #logToast, #stick, .prompt, #pathChip) { visibility: hidden; }
+html.phone .collapse-button { min-width: 32px; min-height: 36px; }
+html.phone .log-panel .eyebrow { font-size: 1rem; }
+
+/* The pack: what you're wearing, or what you're carrying. Whatever you've picked comes up from below. */
+.kit-sides, .detail-close, .bench-back, #mapKey { display: none; }
+html.phone .kit-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+html.phone .kit-sides button { min-height: 42px; font-family: var(--serif); font-size: 0.94rem; font-weight: 700; }
+html.phone .kit-sides button.on { color: #241806; background: linear-gradient(180deg, #f0cf80, #c9983f); }
+html.phone #kitPanel .eyebrow { display: none; }
+html.phone .kit-body { grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 8px; }
+html.phone #kitPanel[data-side="pack"] .kit-left { display: none; }
+html.phone #kitPanel[data-side="worn"] .kit-right { display: contents; }
+html.phone #kitPanel[data-side="worn"] .kit-right > :not(.kit-detail) { display: none; }
+html.phone .kit-detail { position: fixed; right: 0; bottom: 0; left: 0; z-index: 5; min-height: 0; max-height: 62%; padding: 12px 14px calc(12px + var(--sab)); overflow: auto; background: #241a12; border-width: 1px 0 0; border-radius: 12px 12px 0 0; box-shadow: 0 -12px 30px rgba(0, 0, 0, 0.6); }
+html.phone .kit-detail:has(> .detail-none) { display: none; }
+html.phone .detail-close { display: block; }
+html.phone .detail-actions button { min-height: 44px; padding: 0 16px; }
+html.phone .kit-panel button:not(.gear-tile, .kit-craft) { min-height: 40px; }
+html.phone .kit-panel .kit-craft { min-height: 44px; }
+html.phone .doll-slot small, html.phone .gear-tile :is(span, b) { font-size: 11px; }
+html.phone .pack-grid { grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); justify-items: center; max-height: none; overflow: visible; }
+html.phone .pack-tabs { flex-wrap: wrap; }
+html.phone .kit-load .load-bar { margin-bottom: 16px; }
+html.phone .kit-note:empty { display: none; }
+html.phone.wide .kit-detail { top: 0; left: auto; width: min(380px, 52%); max-height: none; border-width: 0 0 0 1px; border-radius: 0; }
+
+/* Crafting: the list, then the one you picked. */
+html.phone .bench-body { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+html.phone .bench-list { display: block; grid-area: 1 / 1; }
+html.phone .bench-detail { grid-area: 1 / 1; }
+html.phone .bench-row { min-height: 46px; margin-bottom: 4px; }
+html.phone.tall #craftPanel:not(.picked) .bench-detail { display: none; }
+html.phone.tall #craftPanel.picked :is(.bench-list, .pill-row) { display: none; }
+html.phone.tall #craftPanel.picked { grid-template-rows: auto minmax(0, 1fr) auto; }
+html.phone.tall .bench-back { display: block; min-height: 42px; color: inherit; font-family: var(--serif); text-align: left; background: none; border: 0; cursor: pointer; }
+html.phone #craftPanel .pill-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+html.phone.wide #craftPanel .pill-row { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+html.phone #craftPanel .pill { min-width: 0; min-height: 40px; margin: 0; padding: 2px; font-size: 0.76rem; }
+html.phone .bench-foot .primary { min-height: 46px; }
+html.phone .bench-silver { min-height: 42px; }
+
+/* The map. */
+html.phone .map-header { top: calc(8px + var(--sat)); right: calc(8px + var(--sar)); left: calc(8px + var(--sal)); gap: 6px; padding-right: 52px; }
+html.phone .map-header .map-tools { gap: 4px; }
+html.phone .map-tools button { min-width: 42px; height: 42px; }
+html.phone #mapKey { display: block; }
+html.phone .map-search { flex: 1 1 120px; width: 120px; min-width: 0; height: 42px; }
+html.phone .map-legend { display: none; }
+html.phone .map-panel.key-open .map-legend { top: auto; right: 8px; bottom: calc(8px + var(--sab)); left: 8px; z-index: 4; display: flex; flex-wrap: wrap; gap: 6px 14px; width: auto; max-width: none; font-size: 0.84rem; }
+html.phone .map-legend .map-layers { flex-basis: 100%; }
+html.phone .map-layers button { min-height: 42px; padding: 0 12px; }
+html.phone .map-status { right: 8px; bottom: calc(6px + var(--sab)); left: 8px; width: auto; max-width: none; padding: 5px 10px; font-size: 0.78rem; line-height: 1.25; transform: none; }
+html.phone .map-card, html.phone .map-card.caravan-panel { top: auto; right: 8px; bottom: calc(44px + var(--sab)); left: 8px; width: auto; max-height: 58%; overflow: auto; }
+html.phone.wide :is(.map-card, .map-card.caravan-panel) { top: calc(8px + var(--sat)); right: 62px; bottom: calc(8px + var(--sab)); left: auto; z-index: 3; width: 300px; height: auto; max-height: none; }
+html.phone .map-card button { min-height: 42px; }
+
+/* The sheet and the spellbook. */
+html.phone .spellbook-overlay { padding: 0; }
+html.phone .spellbook-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; padding: 8px 10px; }
+html.phone .spellbook-head h2 { font-size: 1.15rem; }
+html.phone .spellbook-head .slot-table { grid-row: 2; grid-column: 1 / -1; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); min-width: 0; }
+html.phone .spellbook-body { flex: 1; min-height: 0; padding: 10px; }
+html.phone .spellbook button { min-height: 40px; }
+html.phone .spellbook-tabs { padding-inline: 10px; }
+html.phone .sheet-head { position: relative; flex-wrap: wrap; gap: 8px 10px; padding: 8px 10px; }
+html.phone .sheet-head canvas { width: 46px; height: 54px; }
+html.phone .sheet-head > div:not(.sheet-actions) { flex: 1; min-width: 0; padding-right: 48px; }
+html.phone .sheet-actions { width: 100%; }
+html.phone .sheet-actions button { flex: 1; min-height: 40px; padding: 0 6px; font-size: 0.84rem; line-height: 1.1; }
+html.phone .skill-row { min-height: 38px; }
+html.phone :is(.sheet, .creator, .spellbook, .path-overlay) small, html.phone :is(.abilities, .settlement-metrics, .settlement-services, .loot-tile) :is(small, span), html.phone .level-badge small, html.phone .potion-count { font-size: 11px; }
+
+/* Talking, trading, quests. */
+html.phone .reply-list button[data-hotkey]:not(.page-bar button)::before { display: none; }
+html.phone .reply-list button:not(.page-bar button) { grid-template-columns: minmax(0, 1fr); min-height: 44px; padding-inline: 12px; }
+html.phone .reply-list button:not(.page-bar button) > * { grid-column: 1; }
+html.phone .talk-scroll > :first-child { margin-top: auto; }
+html.phone .talk-replies { max-height: 78%; }
+html.phone .talk-trade button, html.phone .quest-panel button, html.phone .journal-panel button, html.phone .loot-footer button { min-height: 42px; }
+html.phone .talk-trade .npc-service-panel { padding: 10px 10px 0; }
+html.phone .journal-lands { flex-wrap: wrap; }
+html.phone .journal-lands button { flex: 1 1 auto; }
+html.phone .loot-footer { gap: 8px; }
+html.phone .loot-footer button { padding: 0 16px; }
+html.phone .minigame-panel button { min-height: 46px; }
+html.phone.wide .talk-panel:not(.faceless) { grid-template: minmax(0, 1fr) / 150px minmax(0, 1fr); }
+html.phone.wide .talk-panel.faceless { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+html.phone.wide .talk-who { display: block; padding: 0 0 8px; }
+html.phone.wide .talk-who canvas { width: 100%; height: 110px; }
+html.phone.wide .talk-who > :not(canvas) { margin-inline: 10px; }
+html.phone.wide .talk-who h2 { margin-top: 6px; }
+html.phone.wide .talk-main { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 0.8fr) minmax(0, 1fr); height: 100%; padding-right: 0; }
+html.phone.wide .talk-main > :is(.talk-trade) { grid-column: 1 / -1; }
+html.phone.wide .encounter-panel .talk-main > header { grid-column: 1; }
+html.phone.wide .encounter-panel .talk-main { grid-template: auto minmax(0, 1fr) / minmax(0, 0.8fr) minmax(0, 1fr); }
+html.phone.wide .encounter-panel .talk-main > .talk-replies { grid-area: 1 / 2 / 3 / 3; }
+html.phone.wide .talk-replies { max-height: none; min-height: 0; padding-top: 0; }
+html.phone.wide .reply-list { grid-template-columns: minmax(0, 1fr); padding-right: 54px; }
+html.phone.wide .talk-replies .reply-list { max-height: 100%; }
+html.phone .talk-who h2 { flex: none; min-height: 1.25em; margin-top: 8px; overflow: visible; font-size: 1.15rem; white-space: nowrap; }
+html.phone .sheet button:is(.prof, [data-save]), html.phone .sheet-columns button { min-height: 38px; }
+html.phone .pack-head select { min-height: 40px; }
+html.phone #kitPanel .doll-sets button, html.phone .kit-doll button:not(.gear-tile) { min-width: 42px; }
+html.phone .quest-tracker small, html.phone .quest-pin, html.phone .kit-load em { font-size: 11px; }
+
+/* Making a character. */
+html.phone .creator-head, html.phone .creator > header { flex-wrap: nowrap; padding: 7px 10px; }
+html.phone .creator > header h2 { font-size: 1.1rem; }
+html.phone .creator > header .eyebrow { display: none; }
+html.phone .creator-head-actions button { min-height: 40px; padding: 0 10px; font-size: 0.84rem; }
+html.phone .creator-steps { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding: 6px 10px; overflow: visible; }
+html.phone .creator-steps button { min-height: 40px; padding: 0; font-size: 0; }
+html.phone .creator-steps button i { font-size: 0.86rem; }
+html.phone.tall .creator-steps:has(.on) { grid-auto-columns: auto; grid-template-columns: none; display: flex; }
+html.phone .creator-steps button { flex: 1 1 0; }
+html.phone .creator-steps button.on { flex: 0 0 auto; padding: 0 10px; font-size: 0.9rem; }
+html.phone .creator-foot { padding: 6px 10px calc(6px + var(--sab)); }
+html.phone .creator-foot button { min-height: 46px; flex: 1; }
+html.phone.wide .creator-main { grid-template: minmax(0, 1fr) / minmax(0, 1fr) 210px; }
+html.phone.wide .creator-preview { display: block; order: 0; border-bottom: 0; border-left: 1px solid var(--line); overflow: auto; }
+html.phone.wide .creator-preview canvas { width: 90px; margin: 0 auto; }
+html.phone.wide .creator-preview .mini-abilities { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+html.phone.wide .creator-steps { padding-block: 3px; }
+html.phone.wide .creator-steps button, html.phone.wide .creator-head-actions button { min-height: 36px; }
+html.phone.wide .creator-foot button { min-height: 40px; }
+html.phone .swatch { width: 40px; height: 40px; }
+html.phone .creator :is(.pill, .look-tabs button, .look-shuffle, .turn-row button) { min-height: 40px; }
+/* Until it's time to choose looks, the figure is a small reminder and the choices get the room. */
+html.phone.tall .creator-preview { padding: 5px 10px; }
+html.phone .creator:not(:has([data-step="identity"].on)) .creator-preview .facing-row { display: none; }
+html.phone.tall .creator:not(:has([data-step="identity"].on)) .creator-preview { grid-template-columns: 52px minmax(0, 1fr); align-items: center; }
+html.phone.tall .creator:not(:has([data-step="identity"].on)) .creator-preview canvas { width: 52px; }
+html.phone.tall .creator:not(:has([data-step="identity"].on, [data-step="review"].on)) .mini-abilities { display: none; }
+html.phone .creator-body { padding: 10px; }
+html.phone .creator:has([data-step="identity"].on) .mini-abilities { display: none; }
+html.phone .creator:has([data-step="identity"].on) .facing-row { display: inline-flex; flex-wrap: nowrap; gap: 4px; margin: 2px 6px 2px 0; }
+html.phone .creator:has([data-step="identity"].on) .facing-row .pill { min-height: 38px; padding: 0 10px; font-size: 0.8rem; }
+html.phone body.log-open .prompt, html.phone .world-panel:not(.collapsed) ~ .prompt { display: none; }
+html.phone .page-bar button { min-width: 64px !important; min-height: 40px !important; }
+
+/* Held sideways there's width to spare and no height, so things sit side by side. */
+html.phone.wide .faceless .talk-who { display: none; }
+html.phone.wide #kitPanel header { min-height: 44px; }
+html.phone.wide .kit-sides { position: absolute; top: calc(8px + var(--sat)); left: calc(120px + var(--sal)); width: 260px; margin: 0; }
+html.phone.wide .kit-body { margin-top: 6px; }
+html.phone.wide #kitPanel[data-side="pack"] .kit-right { grid-template: auto auto 1fr / minmax(232px, 24%) minmax(0, 1fr); gap: 8px; }
+html.phone.wide #kitPanel[data-side="pack"] .kit-pack { grid-area: 1 / 2 / 4 / 3; }
+html.phone.wide #kitPanel[data-side="pack"] .kit-belt { align-content: start; }
+html.phone.wide #kitPanel[data-side="pack"] .kit-belt .belt-row { flex-wrap: wrap; }
+html.phone.wide .pack-tabs button { padding: 0 9px; font-size: 0.8rem; }
+html.phone.wide .kit-doll { grid-template: "stage left" auto "stage right" auto "stage below" auto "stage sets" auto / 190px minmax(0, 1fr); gap: 2px 14px; padding: 6px 10px; }
+html.phone.wide .doll-column, html.phone.wide .doll-column.below { grid-template-columns: repeat(5, 62px); justify-content: start; gap: 4px; }
+html.phone.wide .kit-doll .gear-tile { width: 44px; height: 44px; }
+html.phone.wide .kit-doll .gear-tile .item-icon { width: 34px; height: 34px; }
+html.phone.wide .kit-doll canvas { max-height: 150px; width: auto; margin: 0 auto; }
+html.phone.wide .creator { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) auto; }
+html.phone.wide .creator > :is(.creator-main, .creator-foot) { grid-column: 1 / -1; }
+html.phone.wide .creator-head { grid-area: 1 / 2; border: 0; border-bottom: 1px solid var(--line); }
+html.phone.wide .creator-head > div:first-child { display: none; }
+html.phone.wide .creator-steps { grid-area: 1 / 1; align-content: center; }
+html.phone.wide .creator-foot { padding-block: 4px; }
+html.phone.wide .sheet-head { flex-wrap: nowrap; padding-right: 62px; }
+html.phone.wide .sheet-head > div:not(.sheet-actions) { padding: 0; }
+html.phone.wide .sheet-actions { width: auto; }
+html.phone.wide .sheet-actions button { padding: 0 12px; }
+html.phone.wide .sheet-vitals { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+html.phone.wide #journalPanel .journal-head { padding: 0; }
+html.phone.wide .creator { overflow: hidden; }
+html.phone.wide .creator-steps { display: flex; }
+html.phone.wide .creator-preview .facing-row { flex-wrap: wrap !important; }
+html.phone.wide #craftPanel { gap: 6px; }
+html.phone.wide #craftPanel header { align-items: center; }
+html.phone.wide #craftPanel header .eyebrow { display: none; }
+html.phone.wide .bench-body { grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.1fr); gap: 8px; }
+html.phone.wide .bench-detail { grid-area: 1 / 2; padding: 8px 10px; }
+html.phone.wide .bench-said { font-size: 0.78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.phone.wide .talk-trade footer { min-height: 46px; padding: 2px 10px; }
+html.phone.wide .talk-trade .npc-service-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-right: 54px; }
+html.phone.wide .talk-trade .npc-service-panel > :not(.service-card, .page-bar):first-child { grid-column: 1; }
+html.phone.wide .talk-trade .npc-service-panel > .shop-note { grid-column: 2; align-self: center; margin: 0; font-size: 0.78rem; }
+html.phone .combat-target > header, html.phone .combat-target > header > div { min-width: 0; overflow: hidden; }
+html.phone.wide .initiative-bar { right: auto; max-width: calc(100% - 52px); border-width: 0 1px 1px 0; border-radius: 0 0 8px 0; }
+.journal-panel .page-bar { --page: #e2cf9f; color: #4a3010; }
+html.phone.wide .sell-info p:not(.shop-traits) { display: none; }
+html.phone.tall .creator-steps button i { min-width: 0; padding: 0; background: none; }
+html.phone.tall .creator-steps button { min-width: 0; }
+html.phone.tall .creator-steps button.on { padding: 0 8px; }
+html.phone .combat-log-panel.collapsed .log-toggle::after { content: ""; }
+html.phone .combat-log-panel:not(.collapsed) { background: #1f160e; }
+html.phone .spellbook-overlay button { font-size: 0.74rem; }
+html.phone #spellPanel small { font-size: 0.7rem; }
+#logToast p > :first-child { margin-right: 4px; color: var(--brass-bright); font-weight: 600; }
+/* Very narrow phones: long action names stay on one line. */
+@media (max-width: 345px) { html.phone .combat-action .lbl { font-size: 9.6px; letter-spacing: -0.02em; } }
+/* Tablets have the room, so everything is a size up. */
+@media (min-width: 700px) and (min-height: 600px) {
+  html.phone { font-size: 19px; }
+  html.phone .combat-action { min-height: 60px; }
+  html.phone .combat-action .lbl { font-size: 14px; }
+  html.phone .combat-action .ico { font-size: 1.1rem; }
+}
+html.phone .creator :is(input:not([type="color"], [type="range"], [type="checkbox"]), select) { min-height: 38px; }
+html.phone.wide .creator-head button { min-height: 40px; }
+html.phone .page-bar { height: calc(46px + var(--cover, 0px)); }
+/* The Body / Face / Hair tabs stay on one line and turn with the page, so they never lie over what you're choosing. */
+html.phone.tall .creator .look-tabs { position: static; display: flex; flex-wrap: nowrap; gap: 4px; }
+html.phone.tall .creator .look-tabs button { flex: 1 1 auto; min-width: 0; padding-inline: 6px; }
+html.phone.tall .creator .look-shuffle { flex: 0 0 42px !important; width: 42px; margin: 0; padding: 0 0 0 11px !important; overflow: hidden; white-space: nowrap; text-overflow: clip; letter-spacing: 12px; }
+
+/* The reminders on the main screen belong to the main screen: never over a menu, whatever the size of the window. */
+#pathChip { z-index: 5; }
+body:is(.menu-up, .in-creator, .in-combat, .booting) :is(#pathChip, #formChip) { visibility: hidden; pointer-events: none; }
+html.phone #pathChip { min-height: 40px; padding: 6px 14px; font-size: 0.84rem; }
+html.phone body:has(#pathChip) #logToast { top: calc(var(--hud-bottom, 54px) + 110px); }
+/* The log is a glance, not a page. */
+html:not(.phone) .log-panel { width: min(290px, calc(100vw - 24px)); max-height: 128px; padding: 6px 8px; }
+html:not(.phone) .log-panel header { margin-bottom: 4px; }
+html:not(.phone) .log-actions button { height: 26px; }
+html:not(.phone) #eventLog { gap: 3px; max-height: 78px; }
+html:not(.phone) #eventLog li { font-size: 0.75rem; }
+/* With room to spare, the reminder sits level with the town's name. */
+@media (min-width: 560px) {
+  html.phone.tall #pathChip { top: calc(var(--hud-bottom, 54px) + 9px); }
+  html.phone.tall body:has(#pathChip) #logToast { top: calc(var(--hud-bottom, 54px) + 62px); }
+}
+html:not(.phone) .log-actions { gap: 3px; }
+html:not(.phone) .log-actions button { width: 26px; min-width: 0; }
+html:not(.phone) :is(.character-panel, .world-panel).collapsed { width: 236px; padding: 7px 10px; }
+html:not(.phone) :is(.character-panel, .world-panel).collapsed header .eyebrow { display: none; }
+
+/* ------------------------------------------------------ The name card: portrait, gold, armour */
+.hero-needs:empty { display: none; }
+#heroPortrait { position: relative; flex: none; width: 66px; height: 66px; margin: -7px -2px -5px -6px; padding: 0; background: none; border: 0; box-shadow: none; cursor: pointer; }
+#heroPortrait:hover { background: none; filter: brightness(1.12); }
+#heroPortrait canvas { display: block; width: 100%; height: 100%; }
+.character-panel #heroPortrait .level-badge { position: absolute; bottom: 0; left: 1px; width: 21px; height: 23px; }
+#heroPortrait .level-badge small { display: none; }
+.character-panel #heroPortrait .level-badge span { font-size: 0.8rem; }
+#heroPortrait.raised canvas { animation: frame-raised 2.4s ease-out; }
+@keyframes frame-raised { 0%, 100% { filter: none; transform: none; } 15% { filter: brightness(2.2) drop-shadow(0 0 9px #ffe9a6); transform: scale(1.22); } 55% { filter: brightness(1.3) drop-shadow(0 0 7px #ffe9a6); } }
+.character-panel header { flex-wrap: wrap; }
+#heroPurse { display: flex; gap: 14px; align-items: center; color: var(--ink); font-size: 0.8rem; line-height: 1; }
+#heroPurse > span { position: relative; display: flex; gap: 4px; align-items: center; }
+#heroPurse svg { width: 13px; height: 13px; fill: #e0b04a; stroke: #7a5418; stroke-width: 1.2; }
+#heroPurse .purse-ac svg { fill: #93a3b3; stroke: #3d4954; }
+#heroPurse b { color: var(--brass-bright); font-weight: 700; }
+#heroPurse .purse-ac b { color: var(--ink); }
+.sr-gold { color: var(--muted); }
+.purse-gold i { margin-left: 3px; font-style: normal; font-weight: 700; opacity: 0; }
+.purse-gold i.gain { color: #9fe08a; animation: purse-note 2.6s ease-out; }
+.purse-gold i.loss { color: #f0937c; animation: purse-note 2.6s ease-out; }
+@keyframes purse-note { 0% { opacity: 0; transform: translateY(5px); } 12%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+/* Open, the card spells these out further down. */
+.character-panel:not(.collapsed) #heroPurse { display: none; }
+html:not(.phone) .character-panel.collapsed { width: 262px; }
+html:not(.phone) .character-panel.collapsed header { display: grid; grid-template: auto auto / auto minmax(0, 1fr) auto; gap: 0 9px; margin: 0; }
+html:not(.phone) .character-panel.collapsed #heroPortrait { grid-row: 1 / 3; }
+html:not(.phone) .character-panel.collapsed #heroPurse { grid-area: 2 / 2 / 3 / 4; }
+html:not(.phone) .character-panel.collapsed > section.vitals { display: block; margin-top: 7px; }
+html:not(.phone) .character-panel.collapsed .vitals > :not(.health-shell) { display: none; }
+html:not(.phone) .character-panel.collapsed .health-shell { margin: 0; }
+
+/* Green when you're well, amber when you're hurt, red when it's time to drink something. */
+.health-shell[data-band="well"] .health-fill { background: linear-gradient(180deg, #a3d17f, #5f9a48 46%, #33602a); }
+.health-shell[data-band="hurt"] .health-fill { background: linear-gradient(180deg, #f2cd7a, #d19a35 46%, #85591a); }
+#healthTemp { position: absolute; top: 0; right: 0; bottom: 0; width: 0; background: repeating-linear-gradient(115deg, #7fc4ee 0 4px, #4f93c4 4px 8px); }
+.temp-hp { color: #8fd0f2; }
+.party-bar i { background: linear-gradient(90deg, #33602a, #6fae55); }
+.party-row.hurt .party-bar i { background: linear-gradient(90deg, #85591a, #e0ae4c); }
+.party-row.low .party-bar i { background: #ef6a4c; }
+
+#skyIcon { display: grid; flex: none; place-items: center; width: 20px; height: 20px; margin-left: auto; }
+#skyIcon svg { width: 18px; height: 18px; fill: #f4cf6a; stroke: #f4cf6a; stroke-width: 1.8; stroke-linecap: round; }
+#skyIcon.rise svg { fill: #f09a55; stroke: #f09a55; }
+#skyIcon.moon svg { fill: #b9c8ea; stroke: #b9c8ea; }
+.arrow-count { position: absolute; top: 4px; left: 6px; min-width: 17px; padding: 0 4px; color: #1c1409; font: 700 0.64rem/16px var(--sans); font-style: normal; text-align: center; background: #cdd9e2; border-radius: 9px; }
+.arrow-count:empty { display: none; }
+.arrow-count.low { color: #fff3da; background: #9c2f3a; }
+.action-bar button { position: relative; }
+body.choice-waiting :is(#phoneMenuButton, #worldRollButton, #phoneMenu [data-do="Character"])::after { position: absolute; top: 6px; right: 8px; width: 9px; height: 9px; background: #ffd35c; border-radius: 50%; box-shadow: 0 0 0 2px #2a2017, 0 0 7px #ffd35c; content: ""; }
+#phoneMenu button { position: relative; }
+#kitPurse { margin-left: auto; color: var(--muted); font-size: 0.86rem; white-space: nowrap; }
+#kitPurse b { color: var(--brass-bright); }
+#kitPurse ~ .kit-craft { margin-left: 12px; }
+.phone-menu-facts { display: flex; flex-wrap: wrap; gap: 3px 14px; margin: 0 0 9px; color: var(--muted); font-size: 0.82rem; }
+.phone-menu-facts b { color: var(--brass-bright); }
+.phone-menu-facts em { color: var(--ink); font-style: normal; }
+
+html.phone .character-panel.collapsed { grid-template: 19px 11px 17px / 50px minmax(0, 1fr) auto 26px; }
+html.phone .character-panel.collapsed #heroPortrait { grid-area: 1 / 1 / 4 / 2; width: 56px; height: 56px; margin: -4px -3px; }
+html.phone .character-panel.collapsed #heroPurse { grid-area: 3 / 2 / 4 / 4; align-self: end; }
+html.phone .character-panel.collapsed .level-badge { grid-area: auto; width: 21px; height: 23px; }
+html.phone .character-panel.collapsed .level-badge span { font-size: 0.78rem; }
+html.phone #heroPortrait { min-height: 0; }
+html.phone .world-panel.collapsed #skyIcon { margin: 0; }
+/* Announcements are for the world. They don't play across a menu you're reading. */
+body.menu-up #banner { visibility: hidden; }
+html.phone .world-panel:not(.collapsed) ~ #pathChip { visibility: hidden; }
+html.phone :is(.arrow-count, .potion-count) { top: 2px !important; left: 2px !important; min-width: 15px; padding: 0 3px; line-height: 15px; }
+@media (min-width: 560px) { html.phone :is(.arrow-count, .potion-count) { left: 8px !important; } }
+/* The fight shows your health itself. */
+html.phone body.in-combat .character-panel { visibility: hidden; pointer-events: none; }
+html:not(.phone) .character-panel.collapsed .hero-meta { display: none; }
+html:not(.phone) .character-panel.collapsed header > div:first-of-type { align-self: end; }
+html:not(.phone) .world-panel.collapsed { width: auto; max-width: 300px; }
+html:not(.phone) .world-panel.collapsed h2 { white-space: nowrap; }

@@ -100,7 +100,7 @@ function presetRecord(classId, subclassId) {
 function presetAsiGains(record, level, order) {
   const base = finalAbilityScores(record);
   const gains = {};
-  let points = ASI_LEVELS.filter((at) => at <= level).length * 2;
+  let points = asiLevelsFor(record.classId).filter((at) => at <= level).length * 2;
   for (const key of order) {
     while (points > 0 && base[key] + (gains[key] || 0) < 20) {
       gains[key] = (gains[key] || 0) + 1;

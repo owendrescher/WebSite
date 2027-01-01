@@ -1473,6 +1473,7 @@ function saveGame() {
     reputation: player.reputation,
     pendingAsi: player.pendingAsi || 0,
     asiGains: player.asiGains || {},
+    feats: player.feats || [],
     hitDiceLeft: player.hitDiceLeft,
     res: player.res,
     magic: player.magic || null,
@@ -1596,6 +1597,8 @@ function applySave(data) {
   player.reputation = data.reputation || 0;
   player.pendingAsi = data.pendingAsi || 0;
   player.asiGains = data.asiGains || {};
+  player.feats = (Array.isArray(data.feats) ? data.feats : []).filter((entry) => FEATS[entry?.id]).map((entry) => ({ ...entry, picks: entry.picks || {} }));
+  countImprovements();
   player.proficiencyBonus = proficiencyForLevel(player.level);
   player.stats = finalAbilityScores(player.record);
   for (const [key, amount] of Object.entries(player.asiGains)) player.stats[key] += amount;

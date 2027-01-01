@@ -224,7 +224,7 @@ function renderSpellPanel() {
         </button>${upcastChips}
       </div>`;
     }).join("")}</div></section>`).join("");
-  panel.innerHTML = `<header><b>Spells</b><span>Save DC ${spellSaveDcFor()} · Attack ${modSign(spellAttackBonusFor())}${player.concentration ? ` · ◎ ${escapeHtml(player.concentration.name)} <button type="button" data-endconc="1">End</button>` : ""}</span><button type="button" class="close" data-close="1" aria-label="Close">×</button></header>${metaBar}<div class="spell-scroll">${rows || "<p>No spells ready.</p>"}</div>`;
+  panel.innerHTML = `<header><b>Spells</b><span>Save DC ${spellSaveDcFor()} · Attack ${modSign(spellAttackBonusFor())}${player.concentration ? ` · ◎ ${escapeHtml(player.concentration.name)} <button type="button" data-endconc="1">End</button>` : ""}</span><button type="button" class="x-close" data-close="1" aria-label="Close">×</button></header>${metaBar}<div class="spell-scroll">${rows || "<p>No spells ready.</p>"}</div>`;
   const hud = document.querySelector(".combat-hud");
   const hudTop = hud ? hud.getBoundingClientRect().top : window.innerHeight - 160;
   panel.style.bottom = `${Math.max(12, window.innerHeight - hudTop + 8)}px`;
@@ -633,7 +633,7 @@ function renderSpellbook() {
       <div><p class="eyebrow">Spellbook</p><h2>${escapeHtml(player.name)}</h2>
       <p>${ability ? `${ABILITIES.find((entry) => entry.key === ability)?.name} · Save DC ${spellSaveDcFor()} · Attack ${modSign(spellAttackBonusFor())}` : "No class spellcasting"}${player.classId === "sorcerer" ? ` · Sorcery points ${player.res.sorcery}/${sorceryPointsFor()}` : ""}</p></div>
       <div class="slot-table">${slotPipsHtml()}</div>
-      <button type="button" class="close" data-book="close" aria-label="Close">×</button>
+      <button type="button" class="x-close" data-book="close" aria-label="Close">×</button>
     </header>
     ${player.concentration || (player.activeSpells || []).length ? `<div class="active-spells">${player.concentration ? `<span class="conc">◎ Concentrating: <b>${escapeHtml(player.concentration.name)}</b> <button type="button" data-book="endconc">End</button></span>` : ""}${(player.activeSpells || []).map((entry) => `<span>${escapeHtml(entry.name)} <small>${minutesText(entry.endsAt - worldMinutes())}</small></span>`).join("")}</div>` : ""}
     <nav class="spellbook-tabs">${tabs.map(([id, label]) => `<button type="button" class="${spellbookState.tab === id ? "on" : ""}" data-booktab="${id}">${label}</button>`).join("")}</nav>`;

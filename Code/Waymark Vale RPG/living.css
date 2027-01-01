@@ -51,14 +51,6 @@
   white-space: nowrap;
 }
 .talk-role { margin: 1px 0 6px; color: #d9c49a; font-size: 0.8rem; }
-.talk-who .attitude-meter { flex-wrap: wrap; margin: 0 0 9px; color: #d9c49a; }
-.talk-who .attitude-meter i { background: rgba(255, 235, 190, 0.17); }
-.talk-who .attitude-meter i.on { background: #d9c49a; }
-.talk-who .attitude-meter[data-level="0"] i.on { background: #d0574b; }
-.talk-who .attitude-meter[data-level="1"] i.on { background: #d68a4e; }
-.talk-who .attitude-meter[data-level="3"] i.on { background: #8fbf69; }
-.talk-who .attitude-meter[data-level="4"] i.on { background: #59bf80; }
-.talk-who .attitude-meter b { width: 100%; margin: 0; color: #f0dfba; font-size: 0.86rem; }
 .talk-about { display: grid; gap: 5px; margin: 0; font-size: 0.76rem; }
 .talk-about dt { float: left; width: 42px; color: #ad9468; }
 .talk-about dd { margin: 0 0 0 42px; color: #eadbb9; line-height: 1.25; }
@@ -138,27 +130,8 @@
 .reply-list button small { flex: 0 1 auto; max-width: 48%; color: #75592f; font-family: var(--sans); font-size: 0.74rem; text-align: right; }
 .reply-list .deed > span { font-style: italic; }
 .reply-list .leave > span, .reply-list .more > span { color: #6b5230; }
-.reply-list .tone-mean > span, .reply-list .tone-threaten > span, .reply-list .tone-pickpocket > span { color: #8f2f2c; }
-.reply-list .ask-story > span { color: #8c3b26; font-weight: 600; }
 .reply-list button:disabled { cursor: default; opacity: 0.48; }
 
-.talk-close {
-  position: absolute;
-  top: 9px;
-  right: 11px;
-  z-index: 2;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  color: #5d421f;
-  cursor: pointer;
-  background: none;
-  border: 0;
-  border-radius: 4px;
-  font-size: 1.5rem;
-  line-height: 1;
-}
-.talk-close:hover { background: rgba(96, 62, 22, 0.18); }
 
 .talk-trade { display: none; flex: 1 1 0; flex-direction: column; min-height: 0; }
 .talk-main:has(#npcServicePanel:not(:empty)) > .talk-trade { display: flex; }
@@ -211,8 +184,6 @@
   .talk-who canvas { grid-row: 1 / 4; width: 92px; height: 92px; margin: 0; border: 0; }
   .talk-who h2 { margin-top: 10px; }
   .talk-about { display: none; }
-  .talk-close { color: #f0dfba; }
-  .faceless .talk-close { color: #5d421f; }
   .talk-log { padding: 12px 14px; font-size: 1rem; }
   .talk-replies { flex-basis: 226px; }
   .reply-list button { min-height: 40px; }
@@ -302,7 +273,6 @@ body.hero-dying #game { filter: saturate(0.35) brightness(0.8); transition: filt
 .craft-panel header { display: flex; justify-content: space-between; }
 .craft-panel h2, .craft-panel h3, .craft-panel h4, .craft-panel p { margin: 0; }
 .craft-panel h4 { padding: 9px 2px 4px; color: var(--brass-bright); font-family: var(--serif); font-size: 0.86rem; font-weight: 500; }
-.craft-panel .close-x { width: 34px; height: 34px; color: inherit; font-size: 1.2rem; cursor: pointer; background: none; border: 1px solid var(--brass-dim); border-radius: 5px; }
 .craft-panel .pill-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .craft-panel .pill { padding: 6px 11px; color: inherit; cursor: pointer; background: rgba(0, 0, 0, 0.25); border: 1px solid var(--brass-dim); border-radius: 5px; }
 .craft-panel .pill.on { color: #241806; background: var(--brass-bright); }
@@ -532,12 +502,6 @@ body.in-combat .potion-shelf, body.in-creator .potion-shelf { display: none; }
 .reply-list button:hover:not(:disabled, .page-bar button), .reply-list button:focus-visible:not(.page-bar button) { filter: brightness(1.1); border-color: #f3dda4; outline: 1px solid rgba(70, 40, 10, 0.55); }
 .reply-list button:disabled:not(.page-bar button) { opacity: 0.55; filter: saturate(0.5); }
 
-/* What kind of thing it is to say: kind, cruel, careful, or business. */
-.reply-list :is(.tone-friendly, .tone-charm, .tone-joke, .warm) { --tile: linear-gradient(180deg, #56733a, #3d5626); --edge: #2f441b; --ink: #f8f1da; --soft: #d3e0b2; }
-.reply-list :is(.tone-mean, .tone-threaten, .tone-pickpocket, .tone-lie) { --tile: linear-gradient(180deg, #86392a, #612519); --edge: #481a10; --ink: #fdeedd; --soft: #f0c0a6; }
-.reply-list .tone-read { --tile: linear-gradient(180deg, #44647f, #2f4a5d); --edge: #213746; --ink: #f0f4f2; --soft: #bfd6e2; }
-.reply-list :is(.tone-business, .tone-haggle, .coin) { --tile: linear-gradient(180deg, #86632c, #65481b); --edge: #4a3310; --ink: #fdf1d3; --soft: #edd298; }
-.reply-list .ask-story { --tile: linear-gradient(180deg, #ecd3a0, #e0bf83); --edge: #a4512f; }
 .reply-list .leave { --tile: rgba(255, 246, 220, 0.25); --edge: rgba(110, 77, 34, 0.45); }
 @media (max-width: 640px) { .reply-list { grid-template-columns: minmax(0, 1fr); padding-inline: 10px; } }
 .reply-list .page-bar { box-shadow: -2px 0 0 var(--page), 2px 0 0 var(--page); }

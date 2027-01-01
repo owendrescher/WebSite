@@ -149,7 +149,9 @@ function pathLength(points) {
 // A* over the chart. The queue is a binary heap of [score, square].
 function sailCourse(open, W, H, start, goal) {
   if (start < 0 || goal < 0) return null;
-  const cost = new Float32Array(open.length).fill(Infinity);
+  // Full precision: rounded costs look beatable by the very route that set them, and the queue never empties.
+  const cost = new Float64Array(open.length).fill(Infinity);
+  const settled = new Uint8Array(open.length);
   const from = new Int32Array(open.length).fill(-1);
   const heap = makeHeap();
   const guess = (k) => Math.hypot((k % W) - (goal % W), Math.floor(k / W) - Math.floor(goal / W));
@@ -162,6 +164,8 @@ function sailCourse(open, W, H, start, goal) {
       while (from[course[0]] >= 0) course.unshift(from[course[0]]);
       return course;
     }
+    if (settled[k]) continue;
+    settled[k] = 1;
     const i = k % W;
     const j = Math.floor(k / W);
     for (let dj = -1; dj <= 1; dj += 1) for (let di = -1; di <= 1; di += 1) {
@@ -501,7 +505,7 @@ function closeCaravanPanel() {
 function renderCaravanPanel() {
   const panel = document.getElementById("caravanPanel");
   const here = caravanHere();
-  const head = (title, text) => `<button type="button" class="map-card-close" data-caravan="close" aria-label="Close">&times;</button><h3>${escapeHtml(title)}</h3><p>${text}</p>`;
+  const head = (title, text) => `<button type="button" class="x-close" data-caravan="close" aria-label="Close">&times;</button><h3>${escapeHtml(title)}</h3><p>${text}</p>`;
   if (!here) {
     const spot = mapPlayerSpot();
     const stop = gameMode === "world" ? nearestCaravanStop(spot.x, spot.y) : null;

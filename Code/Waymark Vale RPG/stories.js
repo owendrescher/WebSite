@@ -683,7 +683,7 @@ function openScene(entry) {
     if (choice.pay) detail.push(`Costs ${choice.pay} gold`);
     if (choice.fight) detail.push(`Fight: ${parseStoryFoes(choice.fight).map((foe) => foe.name).join(", ")}`);
     if (locked) detail.push("Try again after a rest");
-    return { label, detail: detail.join(" · "), disabled: locked || poor, run: () => chooseInScene(entry, index) };
+    return { label, manner: mannerOf(label, { skill: choice.s, fight: choice.fight, pay: choice.pay }), detail: detail.join(" · "), disabled: locked || poor, run: () => chooseInScene(entry, index) };
   });
   options.push({ label: "Not now", leave: true, run: closeSkillSite });
   showStoryPanel({ eyebrow, title: sceneTitle(scene), text: scene.say, options });

@@ -50,7 +50,7 @@ function drawPotions() {
   const key = `${Math.ceil(player.hp)}/${player.maxHp}|${list.map((kind) => `${kind.item.id}${kind.count}`).join()}`;
   if (potionShelf.dataset.key === key) return;
   potionShelf.dataset.key = key;
-  potionShelf.innerHTML = `<header><b>Potions</b><span>${Math.ceil(player.hp)}/${player.maxHp} HP</span></header>${list.map(({ item, count: held }) => {
+  potionShelf.innerHTML = `<header><b>Potions</b><span>${Math.ceil(player.hp)}/${player.maxHp} HP</span><button type="button" class="x-close" data-shelf="close" title="Close (Esc)" aria-label="Close">&times;</button></header>${list.map(({ item, count: held }) => {
     const [dice, sides, flat] = item.heal || [];
     const what = item.heal ? `Heals ${dice}d${sides}${flat ? ` + ${flat}` : ""}` : item.buff.text;
     return `<button type="button" data-drink="${item.id}" ${item.heal && !hurt ? "disabled" : ""}>${itemIconSvg(item)}<span>${escapeHtml(item.name)}<small>${escapeHtml(what)}</small></span><b>×${held}</b></button>`;
@@ -72,6 +72,7 @@ potionButton.addEventListener("click", () => {
 potionShelf.addEventListener("click", (event) => {
   const id = event.target.closest("[data-drink]")?.dataset.drink;
   if (id) drinkOne(id);
+  if (event.target.closest("[data-shelf]")) togglePotions(false);
 });
 document.addEventListener("pointerdown", (event) => {
   if (!potionShelf.classList.contains("hidden") && !event.target.closest("#potionShelf, #worldPotionButton")) togglePotions(false);

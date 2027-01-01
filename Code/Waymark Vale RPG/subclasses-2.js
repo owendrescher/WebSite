@@ -123,7 +123,7 @@ function mightySummons() {
 
 // ------------------------------------------------------------------ Fighter
 
-const MANEUVER_DIE = () => [8, 10, 12][H.tier(10, 18)];
+const MANEUVER_DIE = () => (H.has("battlemaster") ? [8, 10, 12][H.tier(10, 18)] : 6);
 const maneuverDc = () => 8 + H.pb + Math.max(H.mod("str"), H.mod("dex"));
 // Superiority dice go through one door so each maneuver only says what it adds.
 const strikeManeuver = (name, text, o = {}) => ({ name, text, fx: { arms: { name, text, pool: "superiority", dice: () => [1, MANEUVER_DIE()], ability: "str", ...o, after: o.after ? async (ctx, t, b, d) => { ctx.dc = maneuverDc(); if (t.hp > 0 || o.evenDead) await o.after(ctx, t, b, d); } : undefined } } });

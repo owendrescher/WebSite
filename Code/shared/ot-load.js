@@ -26,7 +26,7 @@
     // plain hidden text, so none of it runs. (Not window.stop(): browsers never show a tab icon after that.)
     root.style.background = "#050b13";
     document.write("<plaintext hidden>");
-    const shell = new URL("shared/ot-shell.js?v=2", site).href;
+    const shell = new URL("shared/ot-shell.js?v=4", site).href;
     setTimeout(() => {
       document.open();
       document.write(`<!DOCTYPE html><html lang="en" style="background:#050b13"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body><script src="${shell}"><\/script></body></html>`);

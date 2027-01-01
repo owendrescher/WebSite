@@ -441,7 +441,7 @@ function renderBench() {
   const title = gearEl("div");
   const rank = tradeRank(bench.trade);
   title.append(gearEl("p", "eyebrow", "Crafting"), gearEl("h2", "", { make: TRADES[bench.trade].name, scrap: "Take Apart", improve: "Improve" }[bench.mode]));
-  head.append(title, gearButton("×", closeBench, "close-x", "Close"));
+  head.append(title, gearButton("×", closeBench, "x-close", "Close"));
   const tabs = gearEl("div", "pill-row");
   for (const [key, craft] of Object.entries(TRADES)) {
     const tab = gearButton(craft.name, () => { Object.assign(bench, { mode: "make", trade: key, pick: 0, said: null }); renderBench(); }, `pill ${bench.mode === "make" && bench.trade === key ? "on" : ""} ${countInventoryItems(craft.tool) ? "" : "lacking"}`, countInventoryItems(craft.tool) ? "" : `You don't have ${itemCatalog[craft.tool].name.toLowerCase()}`);

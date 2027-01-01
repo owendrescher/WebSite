@@ -263,7 +263,7 @@ function chooseForm(options = {}) {
   const forms = formsOpen(options);
   const box = pathOverlay();
   box.innerHTML = `<div class="sheet" role="dialog" aria-label="Choose a form">
-    <header class="sheet-head"><div><p class="eyebrow">${options.free ? "Shapechanger" : `Wild Shape · ${H.lv >= 20 ? "as often as you like" : `${featLeft("wild")} left until you rest`}`}</p><h2>What will you become?</h2></div><button type="button" data-path="close" aria-label="Close">&times;</button></header>
+    <header class="sheet-head"><div><p class="eyebrow">${options.free ? "Shapechanger" : `Wild Shape · ${H.lv >= 20 ? "as often as you like" : `${featLeft("wild")} left until you rest`}`}</p><h2>What will you become?</h2></div><button type="button" class="x-close" data-path="close" aria-label="Close">&times;</button></header>
     <div class="form-grid">${forms.map((form) => `<button type="button" data-form="${form.id}" ${form.elemental && featLeft("wild") < 2 ? "disabled" : ""}><canvas width="240" height="168"></canvas><strong>${form.name}</strong><span>${form.elemental ? "Two uses" : `CR ${crText(form.cr)}`} · ${form.hp} HP · AC ${form.ac} · ${form.speed} ft${form.flies ? ", flies" : ""}</span><span>${formAttackText(form)}</span></button>`).join("")}</div></div>`;
   box.classList.remove("hidden");
   for (const button of box.querySelectorAll("[data-form]")) {

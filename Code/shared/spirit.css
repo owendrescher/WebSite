@@ -13,7 +13,7 @@
 
 /* ---------- header: headline title, and the day's games as a ribbon ---------- */
 .hd .hd-title, .hd-title { font: italic 700 25px/1 var(--f-jersey) !important; font-stretch: 80% !important; letter-spacing: .01em !important; text-transform: uppercase !important; }
-.hd { border-bottom-width: 6px !important; border-bottom-style: solid !important; border-image: var(--slate, linear-gradient(var(--hd-line), var(--hd-line))) 1 !important; }
+.hd { border-bottom: 3px solid var(--hd-line) !important; border-image: none !important; }
 .hd .hd-leagues > * { font: 700 15px/1 var(--f-jersey) !important; font-stretch: 85% !important; }
 .hd .hd-tabs button { font: 700 15.5px/1 var(--f-jersey) !important; font-stretch: 88% !important; letter-spacing: .01em !important; }
 .pg button { font: 700 14px/1 var(--f-jersey) !important; font-stretch: 88% !important; letter-spacing: .015em !important; }
@@ -45,8 +45,8 @@
 .gc-mlb.gc-site.gc-site :is(.leader-item, .leader-spotlight, .hr-item, .ps-team).tm { background-origin: border-box !important; }
 /* a losing team goes quiet but stays readable */
 .arena .game.state-post .row.is-loser, .gc-mlb.gc-site.gc-site .score-row.is-loser, .gc-nfl.gc-site.gc-site .nfl-score-row.is-loser { filter: none !important; }
-.arena .row.is-loser, .gc-mlb.gc-site.gc-site .score-row.tm.is-loser, .gc-nfl.gc-site.gc-site .nfl-score-row.tm.is-loser { background: linear-gradient(90deg, color-mix(in srgb, var(--t2) 60%, #10161e) 5px, transparent 5px), linear-gradient(100deg, color-mix(in srgb, var(--t) 48%, #10161e), color-mix(in srgb, var(--t) 14%, #10161e) 88%) !important; }
-.arena .row.is-loser :is(.who b, .score) { opacity: 1; } .arena .row.is-loser .who b, .gc-mlb.gc-site.gc-site .score-row.is-loser .team, .gc-nfl.gc-site.gc-site .is-loser .compact-team strong { color: rgba(255,255,255,.74) !important; }
+.arena .row.is-loser, .gc-mlb.gc-site.gc-site .score-row.tm.is-loser, .gc-nfl.gc-site.gc-site .nfl-score-row.tm.is-loser { background: linear-gradient(90deg, color-mix(in srgb, var(--t2) 80%, #10161e) 5px, transparent 5px), linear-gradient(100deg, color-mix(in srgb, var(--t) 72%, #10161e), color-mix(in srgb, var(--t) 30%, #10161e) 88%) !important; }
+.arena .row.is-loser :is(.who b, .score) { opacity: 1; } .arena .row.is-loser .who b, .gc-mlb.gc-site.gc-site .score-row.is-loser .team, .gc-nfl.gc-site.gc-site .is-loser .compact-team strong { color: rgba(255,255,255,.94) !important; }
 .arena .game.state-post { opacity: 1; } .arena .game.state-post .row.is-loser .score { background: rgba(255,255,255,.13) !important; color: rgba(255,255,255,.86) !important; box-shadow: none !important; }
 .gc-mlb.gc-site.gc-site.dashboard-page .game-card:has(.away-row.is-loser) .away-score, .gc-mlb.gc-site.gc-site.dashboard-page .game-card:has(.home-row.is-loser) .home-score, .gc-nfl.gc-site.gc-site .is-loser .nfl-score { background: #323b46 !important; color: rgba(255,255,255,.88) !important; box-shadow: none !important; } .gc-nfl.gc-site.gc-site .is-loser .nfl-score * { color: inherit !important; }
 /* logos keep a thin light edge so they never sink into their own color */
@@ -197,13 +197,84 @@ body.gc-nfl.gc-site.gc-site.gc-site .starter-unit-panel > header strong { -webki
 
 /* ---------- smaller windows: the same roles, one step down ---------- */
 @media (min-width: 1001px) and (max-height: 800px) {
+  /* WR vs Secondary: the controls take one line, so the matchups fit */
+  .gc-nfl.gc-site.gc-site #matchupsPage .matchup-toolbar { display: flex !important; flex-flow: row nowrap !important; gap: 12px !important; } .gc-nfl.gc-site.gc-site #matchupsPage .matchup-toolbar label { display: flex !important; align-items: center; gap: 6px !important; }
+  .gc-nfl.gc-site.gc-site #matchupsPage .matchup-summary { grid-template-columns: 1.5fr 1fr 1fr 1fr !important; margin: 4px 0 8px !important; } .gc-nfl.gc-site.gc-site #matchupsPage .matchup-summary span { display: flex !important; align-items: baseline; gap: 7px; padding: 5px 10px !important; font-size: 13px !important; white-space: nowrap; overflow: hidden; } .gc-nfl.gc-site.gc-site #matchupsPage .matchup-summary b { font-size: 17px !important; }
+  .gc-nfl.gc-site.gc-site #matchupsPage .source-note { margin: 4px 0 !important; font-size: 12px !important; line-height: 1.3 !important; }
   .gc-nfl.gc-site.gc-site .coverage-side.tm > header { margin-bottom: 4px !important; padding: 4px 12px !important; }
   .gc-mlb.gc-site.gc-site .lineup-live-details :is(.ticker, .ticker *, .status) { font-size: 12px !important; line-height: 1.25 !important; }
 }
 @media (min-width: 1001px) and (max-width: 1200px) {
-  .hd .hd-tabs button { padding: 0 7px !important; font-size: 13.5px !important; font-stretch: 80% !important; } .hd-title { font-size: 18.5px !important; }
+  .hd .hd-tabs button { padding: 0 7px !important; font-size: 13.5px !important; font-stretch: 80% !important; } .hd .hd-title { font-size: 18.5px !important; }
+  .gc-nfl .touchdown-card > header { flex-wrap: nowrap !important; gap: 5px !important; } body.gc-nfl.gc-site.gc-site.gc-site .touchdown-card > header .eyebrow { font-size: 15.5px !important; }
   .arena .player-name strong { font-size: 17px; } .arena .player-card .card-body { padding-top: 6px; padding-bottom: 6px; } .arena .player-card .card-body h4 { font-size: 14px !important; }
   .gc-mlb.gc-site.gc-site .lineup-live-details :is(.ticker, .ticker *, .status) { font-size: 11px !important; }
 }
 body.gc-nfl.gc-site.gc-site.gc-site .dialog-unit-hero > article > strong { -webkit-text-stroke: 0 !important; text-shadow: none !important; color: #fff !important; }
 .gc-nfl.gc-site.gc-site .game-detail-tab-panel.forecast-stage-panel { min-height: 0 !important; }
+/* projected score: no bar behind the label */
+body.gc-nfl.gc-site.gc-site.gc-site .nfl-score.is-projected { box-shadow: none !important; align-content: center !important; gap: 0 !important; } body.gc-nfl.gc-site.gc-site.gc-site .nfl-score.is-projected :is(b, small) { margin: 0 !important; line-height: 1 !important; } body.gc-nfl.gc-site.gc-site.gc-site .nfl-score.is-projected b { font-size: 25px !important; }
+
+/* ---------- MLB scoreboard: the whole name, the stats and the badges always fit ---------- */
+.gc-mlb.gc-site.gc-site.dashboard-page .game-card .meta-block { overflow: visible !important; }
+.gc-mlb.gc-site.gc-site.dashboard-page .game-card .matchup-line { display: block !important; height: auto !important; max-height: none !important; overflow: visible !important; align-self: center !important; text-overflow: clip !important; }
+.gc-mlb.gc-site.gc-site.dashboard-page .game-card .matchup-line > b { display: block !important; overflow: visible !important; font: 700 16px/1.05 var(--f-jersey) !important; font-stretch: 84% !important; color: #fff !important; white-space: normal !important; overflow-wrap: normal; text-wrap: balance; }
+.gc-mlb.gc-site.gc-site.dashboard-page .game-card .matchup-line > small { display: block !important; margin-top: 2px; overflow: visible !important; font: 600 13px/1.2 var(--f-jersey) !important; font-stretch: 82% !important; color: #fff !important; opacity: 1 !important; white-space: normal !important; }
+.gc-mlb.gc-site.gc-site.dashboard-page .game-card .matchup-line > small > span { margin: 0 0 0 3px !important; font-size: 12px !important; line-height: 1 !important; vertical-align: -1px; }
+.gc-mlb.gc-site.gc-site .team-logo-streak { opacity: 1 !important; }
+
+/* ---------- MLB home run details: a card in the middle ---------- */
+body.gc-mlb.gc-site.gc-site > .hr-rating-dialog { position: fixed !important; inset: 0 !important; z-index: 2147482000 !important; width: min(760px, calc(100vw - 24px)) !important; height: fit-content !important; max-height: calc(100dvh - 32px) !important; margin: auto !important; padding: 16px !important; gap: 12px !important; border: 1px solid var(--sk-edge) !important; border-top: 5px solid var(--hr-visual-team, var(--sk-accent)) !important; border-radius: 14px !important; background: var(--sk-panel) !important; box-shadow: 0 0 0 200vmax rgba(3,7,12,.72), 0 24px 70px #000 !important; overflow: auto !important; }
+body.gc-mlb.gc-site.gc-site > .hr-rating-dialog[hidden] { display: none !important; }
+body.gc-mlb.gc-site.gc-site > .hr-rating-dialog .hr-rating-close { top: 12px !important; right: 12px !important; display: grid !important; place-items: center; width: 40px !important; height: 40px !important; border: 0 !important; border-radius: 50% !important; background: var(--sk-raised) !important; color: #fff !important; font: 700 17px/1 var(--f-text) !important; }
+body.gc-mlb.gc-site.gc-site > .hr-rating-dialog .hr-rating-close:is(:hover, :focus-visible) { background: #e5333f !important; outline: none; }
+body.gc-mlb.gc-site.gc-site > .hr-rating-dialog .hr-rating-tabs { display: flex !important; gap: 6px !important; padding: 0 52px 0 0 !important; }
+body.gc-mlb.gc-site.gc-site > .hr-rating-dialog .hr-rating-tabs button { min-height: 38px !important; padding: 0 18px !important; border: 0 !important; border-radius: 99px !important; background: var(--sk-raised) !important; box-shadow: none !important; color: #fff !important; font: 700 15px/1 var(--f-jersey) !important; letter-spacing: 0 !important; text-transform: none !important; }
+body.gc-mlb.gc-site.gc-site > .hr-rating-dialog .hr-rating-tabs button.active { background: var(--hd-line) !important; }
+body.gc-mlb.gc-site.gc-site > .hr-rating-dialog header { gap: 14px !important; padding: 0 !important; } body.gc-mlb.gc-site.gc-site > .hr-rating-dialog header:nth-child(2) { padding-right: 52px !important; }
+body.gc-mlb.gc-site.gc-site > .hr-rating-dialog header strong { color: #ffe19a !important; font: 700 40px/1 var(--f-jersey) !important; text-shadow: none !important; }
+body.gc-mlb.gc-site.gc-site > .hr-rating-dialog .hr-rating-title { overflow: visible !important; color: #fff !important; font: 700 20px/1.15 var(--f-text) !important; white-space: normal !important; }
+body.gc-mlb.gc-site.gc-site > .hr-rating-dialog :is(.hr-rating-subtitle, .hr-rating-note) { color: #dbe5ef !important; font: 400 14px/1.4 var(--f-text) !important; }
+body.gc-mlb.gc-site.gc-site > .hr-rating-dialog .hr-rating-tab-panel { overflow: visible !important; } body.gc-mlb.gc-site.gc-site > .hr-rating-dialog .hr-visual-mini { display: block !important; height: auto !important; }
+body.gc-mlb.gc-site.gc-site > .hr-rating-dialog .hr-visual-field { height: auto !important; aspect-ratio: 1100 / 640; max-height: calc(100dvh - 260px); border: 0 !important; border-radius: 10px !important; margin: 0 auto; } body.gc-mlb.gc-site.gc-site > .hr-rating-dialog .hr-visual-svg { width: 100% !important; height: 100% !important; }
+body.gc-mlb.gc-site.gc-site > .hr-rating-dialog .hr-visual-caption :is(strong, span) { color: #fff !important; font-size: 14px !important; } body.gc-mlb.gc-site.gc-site > .hr-rating-dialog .hr-rating-rows * { font-size: 14px !important; line-height: 1.35 !important; } body.gc-mlb.gc-site.gc-site > .hr-rating-dialog .hr-rating-rows > * { padding: 6px 4px !important; }
+
+/* ---------- MLB: bright text, nothing trimmed ---------- */
+.gc-mlb.gc-site.gc-site.dashboard-page .game-card .score-state-strip, .gc-mlb.gc-site.gc-site .lineup-team-streak, .gc-mlb.gc-site.gc-site .pitch-count-inline { opacity: 1 !important; }
+.gc-mlb.gc-site.gc-site :is(.roster-status-name, .pitching-history-name, .pitch-count-inline, .player-outcome-team-code, .lineup-score-team, .ps-player-group h4) { color: #fff !important; text-shadow: none !important; }
+.gc-mlb.gc-site.gc-site .ps-team:not(.tm) { opacity: 1 !important; } .gc-mlb.gc-site.gc-site .ps-team:not(.tm) .ps-team-name { opacity: .82 !important; }
+@media (min-width: 1001px) {
+  .gc-mlb.gc-site.gc-site.dashboard-page .live-lab-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 5px !important; overflow: hidden !important; } .gc-mlb.gc-site.gc-site.dashboard-page .live-lab-metrics > * { min-width: 0 !important; padding: 6px !important; } .gc-mlb.gc-site.gc-site.dashboard-page .live-lab-metrics > * strong { font-size: 12px !important; white-space: nowrap; }
+  .gc-mlb.gc-site.gc-site #liveLabPlayText, .gc-mlb.gc-site.gc-site #liveLabPlayText * { display: block !important; -webkit-line-clamp: none !important; max-height: none !important; overflow: visible !important; font-size: 12.5px !important; line-height: 1.25 !important; }
+}
+.gc-mlb.gc-site.gc-site :is(.lineup-state-away-code, .lineup-state-home-code) { color: #fff !important; }
+.gc-mlb.gc-site.gc-site .pitching-card-name { overflow: visible !important; }
+/* small laptop windows: fewer columns rather than cut words */
+@media (min-width: 1001px) and (max-width: 1200px) {
+  .gc-mlb.gc-site.gc-site .lineup-series-strip { visibility: hidden !important; }
+  .gc-mlb.gc-site.gc-site.dashboard-page .live-lab-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 3px !important; } .gc-mlb.gc-site.gc-site.dashboard-page .live-lab-metrics > * { padding: 2px 3px !important; } .gc-mlb.gc-site.gc-site.dashboard-page .live-lab-pitch-row { grid-template-columns: 158px minmax(0, 1fr) !important; } .gc-mlb.gc-site.gc-site.dashboard-page .lineup-live-lab-grid { grid-template-columns: 196px minmax(0, 1fr) 196px !important; } .gc-mlb.gc-site.gc-site.dashboard-page .live-lab-pitch-row > * { min-width: 0 !important; max-width: 100%; }
+  .gc-mlb.gc-site.gc-site .live-lab-play { grid-template-columns: 205px minmax(0, 1fr) !important; } .gc-mlb.gc-site.gc-site .live-lab-play svg { max-width: 100%; }
+  .gc-mlb.gc-site.gc-site .lineup-pitching-panel .bullpen-meta { max-width: 100% !important; overflow: visible !important; white-space: normal !important; }
+  .gc-nfl.gc-site.gc-site .compact-game-card .when { max-width: 100%; font-size: 11.5px !important; letter-spacing: 0 !important; }
+}
+@media (max-width: 1000px) { .gc-mlb.gc-site.gc-site .live-lab-mobile-hitter strong { overflow: visible !important; text-overflow: clip !important; white-space: normal !important; line-height: 1.1 !important; } .gc-mlb.gc-site.gc-site .lineup-sub-today { max-width: 100% !important; overflow: visible !important; white-space: normal !important; } }
+/* nine pitch numbers, three by three, so the last one is never cut */
+@media (min-width: 1001px) { .gc-mlb.gc-site.gc-site.dashboard-page .live-lab-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; grid-template-rows: repeat(3, minmax(0, 1fr)) !important; grid-auto-rows: 0 !important; gap: 3px !important; padding: 4px !important; } .gc-mlb.gc-site.gc-site.dashboard-page .live-lab-metrics > .live-lab-metric { min-height: 0 !important; height: auto !important; padding: 2px 5px !important; gap: 0 !important; align-content: center !important; } .gc-mlb.gc-site.gc-site.dashboard-page .live-lab-metric span { line-height: 1.1 !important; } .gc-mlb.gc-site.gc-site.dashboard-page .live-lab-metric strong { line-height: 1.25 !important; } }
+@media (max-width: 1000px) { .gc-mlb.gc-site.gc-site .team-stats-team small { overflow: visible !important; text-overflow: clip !important; white-space: normal !important; line-height: 1.1 !important; } }
+@media (min-width: 1001px) and (max-width: 1200px) { .gc-nfl.gc-site.gc-site .compact-game-card .meta-when { gap: 5px !important; } .gc-nfl.gc-site.gc-site .compact-game-card .meta-when b { font-size: 11.5px !important; letter-spacing: 0 !important; } .gc-nfl.gc-site.gc-site .compact-game-card .game-meta { padding-left: 7px !important; padding-right: 30px !important; } }
+@media (min-width: 1001px) and (max-width: 1200px) {
+  .gc-nfl.gc-site.gc-site .games-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 9px 12px !important; padding-bottom: 4px !important; } .gc-nfl.gc-site.gc-site .compact-game-card .nfl-score-row { height: 50px !important; min-height: 50px !important; }
+  .gc-mlb.gc-site.gc-site.dashboard-page .live-lab-metric strong { font-size: 10.5px !important; letter-spacing: 0 !important; text-overflow: clip !important; }
+  .gc-mlb.gc-site.gc-site.dashboard-page .live-lab-play .eyebrow { display: none !important; } .gc-mlb.gc-site.gc-site.dashboard-page .live-lab-play p { font-size: 12px !important; line-height: 1.25 !important; }
+  .gc-mlb.gc-site.gc-site.dashboard-page .live-lab-field-shell { min-height: 0 !important; height: auto !important; overflow: hidden !important; } .gc-mlb.gc-site.gc-site.dashboard-page .live-lab-field-shell :is(.live-lab-field, .live-lab-field-svg) { min-height: 0 !important; max-height: 100% !important; }
+  .gc-mlb.gc-site.gc-site.dashboard-page .live-lab-center { grid-template-rows: 32px minmax(0, 1fr) auto 126px !important; } .gc-mlb.gc-site.gc-site.dashboard-page .live-lab-play { grid-template-rows: auto auto auto !important; height: auto !important; max-height: none !important; }
+  .gc-mlb.gc-site.gc-site.dashboard-page .live-lab-outcomes { gap: 3px !important; } .gc-mlb.gc-site.gc-site.dashboard-page .live-lab-outcome-btn { padding-left: 4px !important; padding-right: 4px !important; letter-spacing: 0 !important; }
+  .gc-mlb.gc-site.gc-site.dashboard-page .lineup-live-lab-grid em { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
+}
+@media (min-width: 1001px) and (max-width: 1360px) {
+  .arena .bracket-wide .seed { gap: 3px; padding-left: 8px !important; padding-right: 3px !important; } .arena .bracket-wide .seed .logo { width: 20px; height: 20px; } .arena .bracket-wide .seed b { font-size: 15px; } .arena .bracket-wide .seed em { font-size: 13px; }
+}
+/* score cards: names and goalie lines show in full, so the card grows or there are fewer across */
+.arena .game .row .meta > small { display: block !important; -webkit-line-clamp: none !important; overflow: visible !important; white-space: normal !important; }
+.arena .game .last { display: block; -webkit-line-clamp: none; overflow: visible; }
+@media (min-width: 1001px) { body.arena:not(.is-split) .games { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); } }

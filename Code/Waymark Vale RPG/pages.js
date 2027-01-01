@@ -2,8 +2,8 @@
 // Long menus turn like pages instead of scrolling. A menu that fits is left alone. One that
 // doesn't is cut between rows, never through one, with a bar at the bottom to turn it.
 
-const PAGED = ".bench-list, .bench-detail, #npcServicePanel, #npcAsks, #encounterOptions, .creator-body, .creator-main, #kitPanel, #packGrid, .sheet-columns, .spellbook-body, .quest-panel, #questList, .loot-panel, .help-panel, .path-list, .path-detail, .form-grid, .journal-tales";
-const PAGE_BAR = 40;
+const PAGED = ".feat-list, .bench-list, .bench-detail, #npcServicePanel, #npcAsks, #encounterOptions, .creator-body, .creator-main, #kitPanel, #packGrid, .sheet-columns, .spellbook-body, .quest-panel, #questList, .loot-panel, .help-panel, .path-list, .path-detail, .form-grid, .journal-tales";
+const pageBarHeight = () => (document.documentElement.classList.contains("phone") ? 46 : 40); // fingers need bigger arrows
 // A sliver of a window, or a very long list in a small one, is easier to scroll.
 const PAGE_LEAST = 170;
 const PAGE_MOST = 8;
@@ -131,7 +131,7 @@ function layPages(box) {
   const total = box.scrollHeight;
   // Drawn afresh and put back as far down as it would go: that was the last page.
   const atEnd = was > 0 && was >= total - box.clientHeight - 2;
-  pager.view = box.clientHeight - PAGE_BAR;
+  pager.view = box.clientHeight - pageBarHeight();
   if (pager.view < PAGE_LEAST) return;
   pager.bar.style.setProperty("--pad", getComputedStyle(box).paddingBottom);
   box.classList.add("paged");
@@ -143,7 +143,7 @@ function layPages(box) {
   }
   // Room below the last page, so that it can start at its own first row.
   const tail = pager.starts[pager.starts.length - 1] + box.clientHeight - total;
-  pager.bar.style.setProperty("--tail", `${Math.max(0, tail - PAGE_BAR)}px`);
+  pager.bar.style.setProperty("--tail", `${Math.max(0, tail - pageBarHeight())}px`);
   box.append(pager.bar);
   pager.page = atEnd ? pager.starts.length - 1 : Math.max(0, pager.starts.findLastIndex((start) => start <= was + 4));
   showPage(pager);

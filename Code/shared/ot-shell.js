@@ -30,6 +30,8 @@
     .waiting { position: absolute; top: 0; left: 0; z-index: 3; width: 100%; height: 2px; transform-origin: left; background: #7cc4ff; animation: wait 1.6s .12s cubic-bezier(.1, .7, .2, 1) both; pointer-events: none; }
     @keyframes wait { from { transform: scaleX(0); } to { transform: scaleX(.9); } }
 
+    .offline { position: fixed; z-index: 5; left: 50%; bottom: 18px; translate: -50% 0; width: max-content; max-width: calc(100% - 32px); box-sizing: border-box; padding: 11px 16px; border-radius: 12px; color: #f5f8fb; background: #0a0d13; border: 1px solid #ffffff38; font: 500 14px/1.35 system-ui, sans-serif; pointer-events: none; }
+
     .divider {
       position: relative; z-index: 2; display: grid; place-items: center; grid-area: 1 / 2;
       touch-action: none; cursor: col-resize; background: #131a26;
@@ -59,7 +61,7 @@
       .is-split .pane[data-side="1"] { grid-area: 3 / 1; }
       .divider { grid-area: 2 / 1; cursor: row-resize; }
       .divider::before { width: 44px; height: 4px; }
-      .closers { top: 50%; left: calc(50% + 80px); translate: -50% -50%; }
+      .closers { top: 50%; left: calc(50% + 100px); translate: -50% -50%; }
       .closers svg { rotate: 90deg; }
     }
     @media (prefers-reduced-motion: reduce) { .pane.is-in, .waiting { animation: none; } }`;
@@ -113,7 +115,10 @@
       try {
         if (SELF.test(pane.frame.contentWindow.location.pathname)) { pane.frame.src = HOME; return; } // no split in a split
       } catch { /* opened from disk */ }
-      arrived(pane);
+      // Still drawing itself: it says when it is ready (ot-load.js), and showing it sooner would flash an empty page.
+      let drawing = false;
+      try { drawing = pane.frame.contentDocument.documentElement.classList.contains("ot-loading"); } catch { /* opened from disk */ }
+      if (!drawing) arrived(pane);
       later();
     });
     pane.box.className = "pane";
@@ -125,6 +130,8 @@
   function arrived(pane) {
     if (pane.ready) return;
     pane.ready = true;
+    if (pane.find) tell(pane, "find");
+    pane.find = false;
     pane.onready?.();
   }
 
@@ -200,6 +207,15 @@
     const query = at.map(short).join("+") + (at.length > 1 && Math.round(ratio) !== 50 ? `&at=${Math.round(ratio)}` : "");
     return new URL(`${disk ? "split.html" : "split"}?${query}`, root).href;
   }
+  // The phone's own bars take the colour of the page.
+  const tint = Object.assign(document.createElement("meta"), { name: "theme-color", content: "#050b13" });
+  function colour() {
+    try {
+      const page = shown[0].frame.contentDocument;
+      const found = [page.body, page.documentElement].map((one) => shown[0].frame.contentWindow.getComputedStyle(one).backgroundColor).find((one) => !/^(transparent|rgba\(.*, 0\))$/.test(one));
+      tint.content = found ?? "#050b13";
+    } catch { /* opened from disk, or not loaded yet */ }
+  }
   let timer = 0;
   const later = () => { clearTimeout(timer); timer = setTimeout(update, 120); };
   function update(push = false) {
@@ -207,6 +223,7 @@
     try { history[push === true ? "pushState" : "replaceState"](state(), "", address()); } catch { /* opened from disk */ }
     const names = shown.map((pane) => { try { return pane.frame.contentDocument.title || "owentools"; } catch { return pane.title || "owentools"; } });
     document.title = names.join(" + ");
+    colour();
     shown.forEach((pane, i) => { pane.frame.title = names[i]; });
     let icon = shown[0].icon;
     try { icon = shown[0].frame.contentDocument.querySelector('link[rel~="icon"]')?.href ?? icon; } catch { /* opened from disk */ }
@@ -253,9 +270,10 @@
     document.body.append(warm.box);
   }
   // Back to the launcher this page was opened from.
-  function home(pane, to) {
+  function home(pane, to, find) {
     const launcher = aside.includes(pane.from) && isHome(pane.from.at) ? pane.from : aside.find((one) => isHome(one.at) && pathOf(one.at) === pathOf(to || HOME)) ?? make(to || HOME);
     swapFor(pane, launcher);
+    if (find && launcher.ready) tell(launcher, "find"); else launcher.find = find;
   }
   function split(address = HOME) {
     if (shown.length > 1) return;
@@ -275,7 +293,8 @@
     if (!shown.includes(pane)) return;
     if (data.owentools === "split") split();
     if (data.owentools === "close") close(pane);
-    if (data.owentools === "home" || data.owentools === "minimize") home(pane, data.home);
+    if (data.owentools === "home" || data.owentools === "minimize") home(pane, data.home, data.find);
+    if (data.owentools === "back") history.back();
     if (data.owentools === "open") open(pane, data.to, data.fresh);
     if (data.owentools === "preload") preload(pane, data.to);
     if (data.owentools === "forget") { const old = kept(data.to); if (old) { aside.splice(aside.indexOf(old), 1); drop(old); } }
@@ -293,6 +312,14 @@
     <button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM12 5v14M14.8 10.3l3.4 3.4M18.2 10.3l-3.4 3.4"/></svg></button>
   </div>`;
   const closers = [...divider.querySelectorAll("button")];
+  // Between them: change the two sides round. Nothing reloads, and each page keeps its size.
+  const swapper = document.createElement("button");
+  swapper.type = "button";
+  swapper.title = "Swap the two sides";
+  swapper.setAttribute("aria-label", swapper.title);
+  swapper.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.500h15l-3.500-3.500M20 15.500H5l3.500 3.500"/></svg>`;
+  swapper.addEventListener("click", () => { setRatio(100 - ratio); go([shown[1], shown[0]]); });
+  closers[0].after(swapper);
   document.body.append(divider);
   function showClosers() { // once, so it is clear how to close a side
     divider.classList.add("is-new");
@@ -324,6 +351,26 @@
   portrait.addEventListener("change", () => update());
   // Clicking the frame itself (the divider aside) must not leave the page without the keyboard.
   addEventListener("focus", () => { if (document.activeElement === document.body) shown[0]?.frame.focus(); });
+
+  /* ---------- as an app, and without a connection ---------- */
+  if (!disk) {
+    for (const [rel, file] of [["manifest", "manifest.json"], ["apple-touch-icon", "shared/icons/app-180.png"]]) {
+      document.head.append(Object.assign(document.createElement("link"), { rel, href: new URL(file, root).href }));
+    }
+    document.head.append(tint);
+    const offline = Object.assign(document.createElement("div"), { className: "offline", textContent: "No connection. What you have open still works." });
+    offline.setAttribute("role", "status");
+    let fading = 0;
+    const check = () => {
+      clearTimeout(fading);
+      if (navigator.onLine) { offline.remove(); return; }
+      document.body.append(offline);
+      fading = setTimeout(() => offline.remove(), 7000);
+    };
+    addEventListener("offline", check);
+    addEventListener("online", check);
+    check();
+  }
 
   /* ---------- start ---------- */
   let wanted = [location.href];

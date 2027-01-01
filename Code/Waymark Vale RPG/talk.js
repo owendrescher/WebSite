@@ -248,10 +248,11 @@ function helloFrom(npc, first) {
   const me = firstName(player.name);
   if (npc.knockedOut) return `"Leave me alone."`;
   if (npc.attitude === 0) return `"You've got some nerve coming back here."`;
-  if (npc.attitude === 1) return `"${talkPick(["What is it now?", "Oh. You.", "Make it quick."], npc.id, day)}"`;
+  const shown = shownMood(npc);
+  if (shown === 1) return `"${talkPick(["What is it now?", "Oh. You.", "Make it quick."], npc.id, day)}"`;
   if (!first) {
-    if (npc.helped && npc.attitude >= 3) return `"${me}! I still tell people what you did for me. What do you need?"`;
-    if (npc.attitude >= 3) return `"${talkPick([`${me}. Good to see you in one piece.`, `There you are, ${me}. Sit a minute.`, `I was just talking about you, ${me}. Nothing bad.`], npc.id, day)}"`;
+    if (npc.helped && shown >= 3) return `"${me}! I still tell people what you did for me. What do you need?"`;
+    if (shown >= 3) return `"${talkPick([`${me}. Good to see you in one piece.`, `There you are, ${me}. Sit a minute.`, `I was just talking about you, ${me}. Nothing bad.`], npc.id, day)}"`;
     return `"${talkPick(["Back again?", "Hello again. Did you forget something?", "You're becoming a regular."], npc.id, day)}"`;
   }
   const look = RACE_ASIDES[player.raceId] && Math.abs(hashString(`${npc.id}:aside`)) % 3 === 0 ? `${RACE_ASIDES[player.raceId]} ` : "";
@@ -272,7 +273,7 @@ const MY_LINES = {
   mean: ["You're wasting my time, and you're not even good at it.", "Is this really the best you could do with yourself?"],
   threaten: ["Hand over your purse, and we'll both forget this happened."],
   lie: ["I'm here on the reeve's business. You'll want to answer me honestly.", "The council sent me. They said you'd cooperate."],
-  read: ["(Say nothing, and watch their face.)"],
+  read: ["(Watch their face. How do they feel about you?)"],
   pickpocket: ["(Let your hand drift towards their purse.)"],
   apology: ["I was wrong, and I'm sorry. Let me put it right."],
   fight: ["(Reach for your weapon.)"],
@@ -358,7 +359,7 @@ function aboutPeople(npc) {
 function aboutSelf(npc) {
   const job = ABOUT_ROLES[npc.role] || "I do what needs doing. There's always something.";
   const tail = temperamentOf(npc).outgoing ? "But I could talk about it all day, so stop me." : "There. That's more than I've said all week.";
-  return `"${job}${npc.attitude >= 3 ? ` ${tail}` : ""}"`;
+  return `"${job}${shownMood(npc) >= 3 ? ` ${tail}` : ""}"`;
 }
 
 const aboutWorry = (npc) => `"${HOOK_TALK[npc.hook] || `It's ${npc.hook}. I don't like it.`}"`;
@@ -377,10 +378,7 @@ const SPOKEN_LABELS = [
   renderConversation = function renderConversationSpoken() {
     const npc = activeNpc;
     if (!npc) return;
-    talk.mood = npc.attitude ?? 2;
-    const meter = document.getElementById("npcAttitude");
-    meter.innerHTML = `${ATTITUDES.map((name, index) => `<i class="${index <= npc.attitude ? "on" : ""}"></i>`).join("")}<b>${ATTITUDES[npc.attitude]}</b>`;
-    meter.dataset.level = npc.attitude;
+    drawFeelings(npc);
     const asks = document.getElementById("npcAsks");
     document.getElementById("npcTones").innerHTML = "";
     asks.innerHTML = "";
@@ -392,6 +390,7 @@ const SPOKEN_LABELS = [
       button.innerHTML = `<span>${escapeHtml(act ? line.slice(1, -1) : line)}</span>${tag ? `<small>${escapeHtml(withoutDc(tag))}</small>` : ""}`;
       if (act) button.classList.add("deed");
       if (note) button.title = withoutDc(note);
+      wearManner(button, kind.split(" ").map((word) => MANNER_OF_KIND[word]).find(Boolean));
       button.disabled = disabled;
       button.addEventListener("click", () => {
         talkFinish();
@@ -403,13 +402,13 @@ const SPOKEN_LABELS = [
     };
     const tone = (id) => {
       const info = TONES[id];
-      const spent = !!npc.spent[id];
-      add(myLine(id, npc), () => useTone(id), { tag: spent ? "Already tried. Rest first" : info.skill ? `${info.label} · ${skillTag(info.skill)}` : info.label, kind: `tone-${id}`, disabled: spent, note: info.hint });
+      const spent = id === "read" ? !canRead(npc) : !!npc.spent[id];
+      add(myLine(id, npc), () => useTone(id), { tag: spent ? (id === "read" ? "Nothing new to see" : "Already tried. Rest first") : info.skill ? `${info.label} · ${skillTag(info.skill)}` : info.label, kind: `tone-${id}`, disabled: spent, note: info.hint });
     };
     const menu = (id, line, tag = "") => add(line, () => {
       talk.menu = id;
       renderConversation();
-    }, { silent: true, kind: "more", tag });
+    }, { silent: true, kind: id === "ask" ? "curious" : "more", tag });
     // Anything the rest of the game wants to offer comes in with a label.
     const ask = (label, run, title = "") => {
       const spoken = SPOKEN_LABELS.map(([test, say]) => label.match(test) && say(label.match(test))).find(Boolean);
@@ -429,19 +428,20 @@ const SPOKEN_LABELS = [
         npc.lineIndex = (npc.lineIndex || 0) + 1;
         say(npc, answer(npc));
         renderConversation();
-      });
+      }, { kind: "curious" });
       quiz("What is it you do?", aboutSelf);
       quiz(`What's ${worldModel?.name && gameMode !== "dungeon" ? worldModel.name : "it"} like?`, aboutPlace);
       quiz("Who should I know here?", aboutPeople);
       quiz("Something's bothering you.", aboutWorry);
       menu("main", myLine("back", npc));
     } else if (talk.menu === "words") {
-      for (const id of ["charm", "joke", "business", ...(npcTrades(npc) ? ["haggle"] : []), "read", "lie", "mean", "threaten", "pickpocket"]) tone(id);
+      for (const id of ["charm", "joke", "business", ...(npcTrades(npc) ? ["haggle"] : []), "lie", "mean", "threaten", "pickpocket"]) tone(id);
       menu("main", myLine("back", npc));
     } else {
-      if (npc === tavernkeeper) add(myLine("work", npc), openQuestPanel);
+      if (npc === tavernkeeper) add(myLine("work", npc), openQuestPanel, { kind: "coin", tag: "Quests" });
       tone("friendly");
-      add(myLine("rumor", npc), askRumor);
+      tone("read");
+      add(myLine("rumor", npc), askRumor, { kind: "curious" });
       menu("ask", myLine("ask", npc));
       if (npcTrades(npc)) add(myLine("trade", npc), showWares, { kind: "coin", tag: "Trade" });
       if (!npc.helped) add(myLine("help", npc), offerHelp, { kind: "warm", tag: skillTag(helpSkillFor(npc)) });
@@ -512,13 +512,15 @@ const SPOKEN_LABELS = [
 }
 
 // The last roll made, for anything that wants to say how it went.
-const lastRoll = { at: 0, success: false };
+const lastRoll = { at: 0, success: false, total: 0, dc: 0 };
 {
   const base = rollD20;
   rollD20 = function rollD20Noted(...args) {
     const result = base(...args);
     lastRoll.at += 1;
     lastRoll.success = !!result.success;
+    lastRoll.total = result.total;
+    lastRoll.dc = args[1] ?? 0;
     return result;
   };
 }
@@ -574,6 +576,7 @@ function sceneFolk(title) {
       button.className = `reply${option.leave ? " leave" : ""}`;
       button.innerHTML = `<span>${escapeHtml(option.label)}</span>${option.detail ? `<small>${escapeHtml(withoutDc(option.detail))}</small>` : ""}`;
       button.disabled = !!option.disabled;
+      if (!option.leave) wearManner(button, option.manner ?? mannerOf(option.label, { detail: option.detail }));
       button.addEventListener("click", () => {
         talkFinish();
         if (!option.leave) talkAdd("me", folk && !/^(Give|See to|Make a fuss|Part ways|Wait here)/.test(option.label) ? option.label : `You ${option.label[0].toLowerCase()}${option.label.slice(1)}`, { kind: "act" });

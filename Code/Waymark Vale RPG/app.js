@@ -349,6 +349,8 @@ const typingPhrases = [
 
 const xpThresholds = [0, 300, 900, 2700, 6500, 14000, 23000, 34000, 48000, 64000, 85000, 100000, 120000, 140000, 165000, 195000, 225000, 265000, 305000, 355000, 355000];
 const ASI_LEVELS = [4, 8, 12, 16, 19];
+// Fighters and rogues improve more often than anyone else.
+const asiLevelsFor = (classId) => [...ASI_LEVELS, ...({ fighter: [6, 14], rogue: [10] }[classId] || [])].sort((a, b) => a - b);
 
 const roleServices = {
   Tavernkeep: ["Quests", "Rooms", "Rumors"],
@@ -927,10 +929,10 @@ function levelUpIfNeeded() {
     player.hitDiceLeft = player.level;
     player.res = freshResources(player.record, player.level);
     if (player.magic) player.magic.prepLocked = false;
-    if (ASI_LEVELS.includes(player.level)) player.pendingAsi = (player.pendingAsi || 0) + 2;
+    if (asiLevelsFor(player.classId).includes(player.level)) player.pendingAsi = (player.pendingAsi || 0) + 2;
     leveled = true;
     logEvent("Level", `Reached level ${player.level}. Max HP +${player.maxHp - before}, proficiency bonus now +${player.proficiencyBonus}.`);
-    const asiNote = ASI_LEVELS.includes(player.level) ? " Open your sheet to raise your abilities." : magicChoicesPending() ? " New spells to choose on your sheet." : "";
+    const asiNote = asiLevelsFor(player.classId).includes(player.level) ? " Raise your abilities, or choose a feat." : magicChoicesPending() ? " New spells to choose on your sheet." : "";
     showPrompt(`Level ${player.level}! You feel your skills deepen.${asiNote}`);
   }
   if (leveled) syncPlayerDerived();
@@ -3727,7 +3729,8 @@ function shortRest() {
     player.hitDiceLeft -= 1;
     spent = true;
     const heal = rollDamage(1, classOf().hitDie, abilityMod("con"), "Hit Die");
-    player.hp = clamp(player.hp + Math.max(1, heal), 1, player.maxHp);
+    const least = hasFeat("durable") ? Math.max(2, abilityMod("con") * 2) : 1;
+    player.hp = clamp(player.hp + Math.max(least, heal), 1, player.maxHp);
   }
   restoreOnShortRest();
   if (typeof companionsRest === "function") companionsRest("short");
@@ -4003,7 +4006,7 @@ function startMinigame(objective) {
     minigame.options = makeAnswerOptions(random, Number(minigame.answer));
   } else if (type === "typing") {
     minigame.answer = randomChoice(random, typingPhrases);
-    minigame.requiredWpm = 22 + (objective.template.difficulty || 1) * 8;
+    minigame.requiredWpm = Math.round((22 + (objective.template.difficulty || 1) * 8) * (matchMedia("(pointer: coarse)").matches ? 0.6 : 1)); // thumbs are slower than a keyboard
     minigame.startedAt = performance.now();
   } else if (type === "riddle") {
     const riddle = randomChoice(random, riddleBank);
@@ -4124,6 +4127,8 @@ function renderMinigame() {
     input.type = "text";
     input.autocomplete = "off";
     input.spellcheck = false;
+    input.setAttribute("autocapitalize", "off");
+    input.setAttribute("autocorrect", "off");
     input.placeholder = "Type the line exactly";
     const button = document.createElement("button");
     button.type = "button";
@@ -4278,7 +4283,7 @@ function handleMash() {
 
 function handleTyping(value) {
   if (!minigame) return;
-  const typed = value.trim();
+  const typed = value.trim().replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"'); // phones curl their quotes
   const elapsedMinutes = Math.max(0.01, (performance.now() - minigame.startedAt) / 60000);
   const words = typed.length / 5;
   const wpm = Math.round(words / elapsedMinutes);

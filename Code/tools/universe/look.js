@@ -38,6 +38,9 @@ class Look {
     L.forEach((l, i) => { const from = i ? L[i - 1] : this.main, u = this.down.uniforms; u.t.value = from.texture; u.px.value.set(1 / from.width, 1 / from.height); u.first.value = i ? 0 : 1; this.pass(this.down, l); });
     for (let i = L.length - 1; i > 0; i--) { const u = this.up.uniforms; u.t.value = L[i].texture; u.px.value.set(1 / L[i].width, 1 / L[i].height); u.k.value = 1.05; this.pass(this.up, L[i - 1]); }
     const u = this.final.uniforms; u.t.value = this.main.texture; u.b.value = L[0].texture; u.time.value = now % 97; this.pass(this.final, null); r.autoClear = true; }
+  /** A painting saved earlier. Painting both on every visit took over two seconds. They were made with
+      look.paint([[0, 1.3, 2, 2.9, .05, .1], [0, 2.1, 2, 2.3, .42, .3], [0, 5.7, 3, 3.4, .05, .8], [0, 8.2, 2, 4.2, .2, .55], [1, 1, 0, 0, 0, 0], [1, 4, 0, 0, 0, 1], [2, 1.7, 0, 0, 0, 0], [2, 6.4, 0, 0, 0, 0]], 4, 1024) and look.paint([MWARMS], 1, 2048). */
+  picture(url) { const t = new THREE.TextureLoader().load(url); t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = this.r.capabilities.getMaxAnisotropy(); return t; }
   /** Paints galaxies into a picture once. Each: [kind, seed, arms, wind, bar, looseness]. Stored as the root of light / 4. */
   paint(list, cols, each) { const rows = Math.ceil(list.length / cols), to = new THREE.WebGLRenderTarget(cols * each, rows * each, { minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true, depthBuffer: false }); to.texture.anisotropy = this.r.capabilities.getMaxAnisotropy();
     const m = new THREE.ShaderMaterial({ vertexShader: FULLSCREEN, fragmentShader: `varying vec2 vUv; uniform float a[6]; ${GALAXY} void main(){ vec3 c=galaxy((vUv-.5)*2.06,a[0],a[1],a[2],a[3],a[4],a[5]); gl_FragColor=vec4(sqrt(clamp(c/4.,0.,1.)),1.); }`, uniforms: { a: { value: list[0] } }, depthTest: false, depthWrite: false }); this.r.autoClear = false;

@@ -747,7 +747,7 @@ function drawWorldMap() {
   markers.push({ x: px, y: py, name: "You are here", note: gameMode === "world" ? "" : "Underground or indoors", you: true });
 
   // Compass
-  drawMapCompass(g, width - 54, 64);
+  drawMapCompass(g, width - (phone.on ? 54 : 104), phone.on ? (phone.wide ? height - 64 : 186) : 64);
   drawMapScaleBar(g, view);
   syncMapViewButtons();
 
@@ -976,7 +976,7 @@ function renderMapCard() {
   const inns = place.settlement ? settlementModel(place.settlement).buildings.filter((b) => MAP_BUILDING_MARKS[b.kind]).map((b) => b.kind) : [];
   const services = [...new Set(inns)].map((kind) => `<li>${escapeHtml(kind)}</li>`).join("");
   card.innerHTML = `
-    <button type="button" class="map-card-close" data-map-act="close" aria-label="Close">&times;</button>
+    <button type="button" class="x-close" data-map-act="close" aria-label="Close">&times;</button>
     <h3>${escapeHtml(mapPlaceName(place))}</h3>
     ${place.note ? `<p class="map-card-note">${escapeHtml(place.note)}</p>` : ""}
     <dl>

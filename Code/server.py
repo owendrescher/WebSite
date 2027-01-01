@@ -40,12 +40,29 @@ MAX_LEXIS = 64 * 1024 * 1024
 class Helper:
     """A tool's own server program, started on first use and stopped with this one."""
 
-    def __init__(self, name, folder, routes, port, command, health, expect, env=None, reuse=False):
+    def __init__(self, name, folder, routes, port, command, health, expect, env=None, reuse=False, source=None):
         self.name, self.folder, self.routes = name, folder, routes
         self.port, self.command, self.health, self.expect = port, command, health, expect
         self.env, self.reuse = env or {}, reuse
         self.lock = threading.Lock()
         self.process = None
+        # With a source file, the helper is replaced when its code is newer than the running copy.
+        self.source, self.stamp, self.used = source, 0, 0.0
+
+    def outdated(self):
+        return bool(self.source) and self.source.stat().st_mtime_ns != self.stamp
+
+    def retire(self):
+        """Ask a copy left over from an earlier run to close, so its port is free."""
+        try:
+            conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=3)
+            conn.request("POST", "/api/quit", headers={"Host": f"127.0.0.1:{self.port}", "Content-Length": "0"})
+            conn.getresponse().read(); conn.close()
+        except (OSError, http.client.HTTPException):
+            pass
+        for _ in range(20):
+            if not port_busy(self.port): return
+            time.sleep(0.1)
 
     def alive(self):
         try:
@@ -60,11 +77,19 @@ class Helper:
 
     def ensure(self):
         with self.lock:
+            idle, self.used = time.time() - self.used, time.time()
             if self.process and self.process.poll() is None:
-                return
+                # A page asks after its download every second, so a quiet spell means nothing is under way.
+                if not self.outdated() or idle < 5:
+                    return
+                self.process.terminate(); self.process.wait(5)
             # The tool may already be running from its own launcher: share it.
             if self.reuse and self.alive():
                 return
+            if self.source and port_busy(self.port) and self.alive():
+                self.retire()
+            if self.source:
+                self.stamp = self.source.stat().st_mtime_ns
             if port_busy(self.port):
                 raise RuntimeError(f"{self.name} needs port {self.port}, which another program is using.")
             LOGS.mkdir(exist_ok=True)
@@ -108,7 +133,7 @@ HELPERS = [
            "/api/health", "article-screenshotter"),
     # Video Finder, Video Editor and Caption Helper.
     Helper("Media", "tools/media-helper", ("api/",), int(os.environ.get("MEDIA_PORT", "8977")), [PY, "-u", str(ROOT / "tools" / "media-helper" / "server.py")],
-           "/api/health", "media-helper", {"MEDIA_PORT": os.environ.get("MEDIA_PORT", "8977")}),
+           "/api/health", "media-helper", {"MEDIA_PORT": os.environ.get("MEDIA_PORT", "8977")}, source=ROOT / "tools/media-helper/server.py"),
 ]
 LYRICS = "Dual Lyrics"
 if shutil.which("powershell"):

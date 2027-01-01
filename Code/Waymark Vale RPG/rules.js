@@ -140,7 +140,7 @@ const RACES = {
     bonus: {}, traits: [], languages: ["Common", "Elvish"],
     subraces: {
       standard: { name: "Human", bonus: { str: 1, dex: 1, con: 1, int: 1, wis: 1, cha: 1 }, traits: [] },
-      variant: { name: "Variant Human", bonus: {}, bonusChoice: 2, skillChoice: 1, traits: ["skillVersatility"] },
+      variant: { name: "Variant Human", note: "Starts with a feat, which you choose once you're in the world.", bonus: {}, bonusChoice: 2, skillChoice: 1, traits: ["skillVersatility"] },
     },
   },
   tiefling: {
@@ -461,7 +461,7 @@ function rollEdges(ability, options = {}) {
   const tags = options.tags || [];
   const skill = options.skill;
   if ((options.attack || ability === "str" || ability === "dex") && wearingUnprofessedArmor()) dis.push("armor you aren't trained in");
-  if (skill === "stealth" && getEquippedItem("armor")?.stealthDis) dis.push("noisy armor");
+  if (skill === "stealth" && getEquippedItem("armor")?.stealthDis && !(getEquippedItem("armor").armorType === "medium" && hasFeat("mediummaster"))) dis.push("noisy armor");
   if ((skill === "perception" || options.attack) && hasTrait("sunlightSensitivity") && isDaylight()) dis.push("sunlight");
   if (tags.includes("stone") && hasTrait("stonecunning")) adv.push("Stonecunning");
   if (tags.includes("craft") && hasTrait("artificerLore")) adv.push("Artificer's Lore");

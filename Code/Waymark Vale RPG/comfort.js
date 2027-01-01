@@ -661,6 +661,7 @@ function compareWithEquipped(item) {
     ["T", "Talk to your companions and give them orders"],
     ["E, Space, Enter", "Talk, open, read, enter"],
     ["1 to 9, 0", "Pick a choice when one is open"],
+    ["Reply colors", "Green friendly, red hostile, purple sly, blue curious, gold about money"],
     ["1, 2, 3, 4", "Perceive, Investigate, Attack, Rest"],
     ["H", "Heal with what you're carrying"],
     ["P", "Potions: click one to drink it"],

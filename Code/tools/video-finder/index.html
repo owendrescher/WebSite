@@ -6,12 +6,12 @@
 <link rel="icon" type="image/svg+xml" href="../../shared/icons/video-finder.svg?v=7a7957">
     <title>Video Finder</title>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400..700&family=Sofia+Sans+Extra+Condensed:wght@600..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=2">
+<link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
 <header id="top">
   <h1>Video Finder</h1>
-  <form id="ask"><input id="q" type="search" placeholder="ten seconds johnny manziel 2011 highlights" aria-label="Describe the video you want" autocomplete="off"><button class="go">Find</button></form>
+  <form id="ask"><input id="q" type="search" placeholder="Describe a video, or paste a YouTube video, playlist or channel link" aria-label="Describe the video you want, or paste a YouTube video, playlist or channel link" autocomplete="off"><button class="go">Find</button></form>
   <p id="read"></p>
 </header>
 <main>
@@ -33,11 +33,15 @@
   <section id="out" aria-live="polite"></section>
 </main>
 <footer id="tray" hidden><b id="count"></b><div id="kept"></div><button type="button" id="saveall">Save all</button><button type="button" id="edit" class="go">Open in Video Editor</button><button type="button" id="copy">Copy links</button><button type="button" id="empty">Clear</button></footer>
+<dialog id="reel" aria-label="Highlight reel"></dialog>
 <dialog id="player" aria-label="Player"><div id="frame"></div><div id="bar"></div></dialog>
 <dialog id="saver" aria-label="Save from YouTube"></dialog>
 <section id="jobs" hidden aria-label="Saving" aria-live="polite"></section>
-<script src="../../tools/media-helper/client.js?v=1"></script>
-<script src="app.js?v=2"></script>
+<script src="../../tools/media-helper/client.js?v=4"></script>
+<script src="../../tools/media-helper/engine.js?v=8"></script>
+<script src="../../tools/media-helper/track.js?v=10"></script>
+<script src="reel.js?v=7"></script>
+<script src="app.js?v=5"></script>
 <script src="../../shared/ot-corner.js?v=9" defer></script>
 </body>
 </html>

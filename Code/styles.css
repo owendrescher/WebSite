@@ -102,9 +102,19 @@ a { color: inherit; text-decoration: none; }
 .core p .room { visibility: hidden; }
 .core.is-showing p { color: #f5f8fb; }
 
-.pages { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.pages { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+
+.pages .here { position: absolute; top: 0; left: 0; border-radius: 10px; background: var(--accent); }
+
+/* ---------- switching pages: the old one fades away over the new (app.js) ---------- */
+.is-turning .pages a { transition: none; }
+.is-turning::view-transition { pointer-events: none; }
+.is-turning::view-transition-new(root) { animation: none; }
+.is-turning::view-transition-old(root) { animation: turn-out 240ms ease-out both; mix-blend-mode: normal; }
+@keyframes turn-out { to { opacity: 0; } }
 
 .pages a {
+  position: relative;
   display: grid;
   place-items: center;
   height: 32px;
@@ -117,7 +127,24 @@ a { color: inherit; text-decoration: none; }
 }
 
 .pages a:hover { color: #fff; background: color-mix(in oklab, var(--high) 34%, transparent); }
-.pages a[aria-current] { color: var(--floor); background: var(--accent); }
+.pages a[aria-current] { color: var(--floor); background: none; }
+
+/* ---------- the finder (app.js) ---------- */
+.glass { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 12px; color: color-mix(in oklab, #f5f8fb 68%, var(--high)); background: none; cursor: pointer; transition: background 160ms, color 160ms; }
+.glass:hover { color: #fff; background: color-mix(in oklab, var(--high) 34%, transparent); }
+.glass svg, .finder svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.finder { width: min(480px, calc(100vw - 24px)); max-height: min(560px, calc(100dvh - 24px)); margin: max(12px, 14dvh) auto auto; padding: 0; overflow: hidden; border: 1px solid color-mix(in oklab, var(--accent) 34%, transparent); border-radius: 22px; color: #f5f8fb; background: color-mix(in oklab, var(--floor) 88%, var(--high)); }
+.finder[open] { display: flex; flex-direction: column; }
+.finder::backdrop { background: color-mix(in srgb, var(--floor, #050b13) 62%, transparent); }
+.finder input { flex: none; width: 100%; height: 58px; padding: 0 20px; border: 0; border-bottom: 1px solid color-mix(in oklab, var(--accent) 22%, transparent); outline: none; color: inherit; background: none; font: 500 1.1rem "Space Grotesk", system-ui, sans-serif; }
+.finder input::placeholder { color: color-mix(in oklab, #f5f8fb 62%, var(--high)); }
+#found { overflow-y: auto; overscroll-behavior: contain; padding: 8px; }
+#found a { display: flex; align-items: center; gap: 13px; min-height: 44px; padding: 0 12px; border-radius: 12px; font-weight: 700; cursor: pointer; }
+#found a:hover { background: color-mix(in oklab, var(--high) 24%, transparent); }
+#found a[aria-selected="true"] { background: color-mix(in oklab, var(--high) 52%, transparent); }
+#found svg { flex: none; }
+#found small { margin-left: auto; font-size: 0.85rem; font-weight: 500; color: color-mix(in oklab, #f5f8fb 76%, var(--high)); }
+#found p { margin: 0; padding: 14px 12px; }
 
 /* Minimized pages, to go back to. */
 .resume { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
@@ -213,7 +240,7 @@ a { color: inherit; text-decoration: none; }
   text-align: center;
   transform: translate(-50%, -50%);
   opacity: 0;
-  transition: opacity 360ms calc(var(--order) * 22ms);
+  transition: opacity 240ms calc(var(--order) * 12ms);
 }
 
 .is-wheel.is-ready .mark { opacity: 1; }
@@ -229,6 +256,7 @@ a { color: inherit; text-decoration: none; }
 
 /* ---------- tiles: phones, tablets and short windows ---------- */
 body:not(.is-wheel) .wheel {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   gap: 10px;
@@ -236,7 +264,8 @@ body:not(.is-wheel) .wheel {
   margin: 0 auto;
 }
 
-body:not(.is-wheel) .core { grid-column: 1 / -1; padding: 44px 20px 22px; }
+body:not(.is-wheel) .core { grid-column: 1 / -1; padding: 44px 20px 22px; position: sticky; z-index: 2; top: var(--pin, 0); }
+body:not(.is-wheel) .core:has(.resume:not([hidden])) { padding-bottom: 12px; }
 body:not(.is-wheel) .core p .room { display: none; }
 
 body:not(.is-wheel) .panel {
@@ -260,6 +289,7 @@ body:not(.is-wheel) .blurb { align-self: start; font-size: 0.88rem; line-height:
 
 /* All five page names on one line on a phone. */
 @media (max-width: 480px) {
+  .finder { margin-top: 12px; }
   body:not(.is-wheel) .core { padding-inline: 8px; }
   .pages { gap: 1px; }
   .pages a { padding: 0 5px; font-size: min(3.5vw, 0.9rem); }

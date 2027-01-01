@@ -206,6 +206,8 @@
 +Give each syllable nearly equal weight|com-for-ta-ble, evenly|syllable-timed, syllable
 +Turn TH into T or D, in the south|think = tink|/θ/, dental, [t]
 +Merge ship and sheep|ship = sheep|/iː/, merge, merg
++Hiss a final S that other accents buzz|boys = boyce|voiceless, i.e.
++Turn the ZH in conclusion into SH|conclusion = conclooshun|conclusion
 >I think this thing is better than the other one.
 @india|India|India|English|Indian English
 ~One name for many accents. Hindi, Tamil and Bengali speakers all differ.
@@ -545,7 +547,8 @@
 >Il est arrivé à midi avec septante francs.
 @africanfrench|West Africa|Ivory Coast|French|African French
 ~Many accents, sharing clear syllables.
-+Roll the R with the tongue tip|rouge, rolled|[r], alveolar, rolled, trill
++Roll the R with the tongue tip|rouge, rolled|alveolar trill
++Or scrape it softly further back, as some speakers do|Paris = Paghis|voiced velar fricative
 >Le frère de Mariam est rentré du marché très tard.
 @nordestino|Northeast Brazil|Brazil|Portuguese|Northeastern Brazilian Portuguese;Brazilian Portuguese
 ~Open vowels, musical and warm.
@@ -576,3 +579,95 @@
 +Drop short vowels and let consonants pile up|kitāb = ktab|short vowel, vowels
 +Keep Q or turn it into G|qāl = gal|/q/, /ɡ/, [ɡ]
 >كيفاش داير اليوم؟
+@bahamas|Bahamas|Bahamas|English|Bahamian English
+~Vowels halfway between American and British ones. Older speakers drop R, and younger ones often keep it.
++Drop R unless a vowel follows it|car = cah|non-rhotic
++Flatten the vowel in ride into one long AH, as many Black Bahamians do|ride = rahd|[äː]
++Open the vowel in man and bath toward AH|man = mahn|[ä]
++Hold the vowel in lake steady|lake = lehk|eː
+>I tried to park the car by the lake at nine.
+@bermuda|Bermuda|Bermuda|English|Bermudian English
+~A mid-Atlantic mix. It's known for its swapped V and W, which gave a comic glossary its title, Bermewjan Vurds.
++Swap V and W|words = vurds|Bermewjan Vurds
++Say TH as F or V|think = fink, mother = muvver|[θ]
++Drop R unless a vowel follows it|harbour = hahbuh|non-rhotic
+>We were very lucky with the weather in the harbour.
+@guyana|Guyana|Guyana|English|Guyanese Creole
+~Everyday Guyanese speech runs from standard English to Creole, and most people move between them.
++Turn TH into T or D|them = dem|Th-stopping
++Drop H at the start of words|house = 'ouse|H dropping, H-dropping
++Trim groups of consonants at the end of words|hand = han'|Cluster reduction
+>He held that old hat in his hand the whole month.
+@liberia|Liberia|Liberia|English|Liberian English
+~Liberia's English began with settlers from the United States. It likes syllables that end in a vowel.
++Leave off the last T or D|boat = boa'|syllable-final
++Turn TH into T or D at the start of a word|thing = ting|interdental
++Turn CH into SH, except at the start of a word|kitchen = kishen|affricates
++Drop R at the end of a word or before a consonant|car = cah|not pronounced at the end
++End happy with EH|happy = happeh|happy
+>The teacher put the hot food in the kitchen at thirty past eight.
+@sierraleone|Sierra Leone|Sierra Leone|English|Krio language
+~Shaped by Krio, the language most of the country shares.
++Trim groups of consonants|hand = han'|Consonant cluster reduction
++Let a vowel go through the nose and swallow the N after it|sun = suh(n)|nasalized
++Give words a high or low tone, as Krio does|come here, each word on its own level|tonal
+>The man left his hand in the sand when the sun went down.
+@falklands|Falkland Islands|Falkland Islands|English|Falkland Islands English
+~Close to southern England, with touches of Australia and New Zealand.
++Drop R unless a vowel follows it|farm = fahm|non-rhotic
++Start the PRICE vowel in the middle of the mouth|price = pruh-eece|[prəɪs], prəɪs
++Add a syllable to words like grown|grown = grow-en|extra
++Let statements rise at the end|We went to the farm?|rising
+>I've known the farm my whole life, it's quite nice.
+@belize|Belize|Belize|English|Belizean Creole
+~Belizean Kriol and English sit side by side, and the accent carries Kriol habits into English.
++Put a small Y after K and G before AH|car = kyah|palatalize the velar
++Trim groups of consonants at the end of words|fast = fas'|clusters are reduced, reduce consonant clusters
++Drop R at the end of a word|water = watah|always deleted
+>The car went past the garden to get cold water.
+@nicaragua|Nicaragua, El Salvador and Honduras|Nicaragua|Spanish|Central American Spanish;Nicaraguan Spanish
+~Soft and breathy. S at the end of a syllable often turns into a puff of air.
++Breathe S at the end of a syllable|los amigos = loh amigoh|aspirat, glottal
++Say J as a soft English H|trabajo = trabaho|glottal, /h/
++Say a final N at the back of the mouth, as in sing|pan = pang|velar
++Use vos|tú tienes = vos tenés|vos
+>Los muchachos trabajan con el pan.
+@guatemala|Guatemala|Guatemala|Spanish|Guatemalan Spanish
+~It keeps its S clearer than its neighbours do.
++Buzz the rolled RR, with little or no roll|carro, with a buzzed RR|assibilate
++Keep S at the end of a syllable|los amigos, with both S sounds clear|weakened less
++Say a final N at the back of the mouth, as in sing|pan = pang|velar
++Say J as a soft English H|trabajo = trabaho|glottal
+>El carro rojo está con los amigos.
+@costarica|Costa Rica|Costa Rica|Spanish|Costa Rican Spanish
+~Easy to spot by its R, which comes close to an American one.
++Say RR much like an American R|carro, with an American-sounding R|American English
++Blend TR in the same way|cuatro, close to an English TR|cuatro
++Say a final N at the back of the mouth, as in sing|pan = pang|Velarization
+>La ropa está en el carro con cuatro panes.
+@panama|Panama|Panama|Spanish|Panamanian Spanish
+~Closer to the Caribbean than to the rest of Central America.
++Breathe S at the end of a syllable|cascada = cahcada|debuccalization, kahˈkaða
++Turn CH into SH in relaxed speech|muchacho = mushasho|deaffrication
++Drop a final D in relaxed speech|verdad = verdá|deleted
++Say a final N at the back of the mouth, as in sing|pan = pang|velarized
+>Los muchachos de la ciudad comen pan.
+@dominican|Santo Domingo|Dominican Republic|Spanish|Dominican Spanish
+~Very fast Caribbean Spanish that lets go of most syllable endings.
++Drop S at the end of a syllable|los niños = lo niño|Aspiration or disappearance
++Turn R into L at the end of a syllable, in the capital|puerta = puelta|(L)
++Run short words together|para dónde vas = pa'nde va|contraction
+>Los niños van para la puerta verde.
+@equatorialguinea|Equatorial Guinea|Equatorial Guinea|Spanish|Equatoguinean Spanish
+~Spanish learned beside Bantu languages, and closer to Spain's than to Latin America's.
++Give D a firm stop between vowels|cada, with a hard D|stop [d]
++Tap RR only once|perro = pero|merged
++Keep S clear at the end of a syllable|los libros, with both S sounds clear|alveolar [s]
++Keep the TH of Spain in cinco and zapato|cinco = thinko|distinguished from
+>Cada perro come cinco veces los lunes.
+@mauritius|Mauritius|Mauritius|French|Mauritian Creole
+~French with the sounds of Mauritian Creole, the island's shared language. Formal French here softens all of this.
++Turn CH into S, and J into Z|chat = sat, jour = zour|depalatalised
++Say the vowel in rue as EE|rue = rie|unrounded
++Let T and D lean toward CH and J before EE|petit = pechi|palatalisation
+>J'ai dit au petit chat de rester dans la rue.

@@ -182,7 +182,7 @@ function renderCreator() {
         <div><p class="eyebrow">${creator.edit ? "Edit Character" : "Create Your Character"}</p><h2>${escapeHtml(draft.name) || "New Adventurer"}</h2></div>
         <div class="creator-head-actions">
           <button type="button" data-act="randomize">Randomize</button>
-          ${creatorRequired ? `<button type="button" data-act="quickstart">Quick Start</button>` : `<button type="button" data-act="cancel">Cancel</button>`}
+          ${creatorRequired ? `<button type="button" data-act="quickstart">Quick Start</button>` : `<button type="button" class="x-close" data-act="cancel" title="Close without saving" aria-label="Close without saving">&times;</button>`}
         </div>
       </header>
       <nav class="creator-steps">${CREATOR_STEPS.map(([id, label], index) => `<button type="button" data-step="${id}" class="${id === step ? "on" : ""}"><i>${index + 1}</i>${label}</button>`).join("")}</nav>
@@ -288,7 +288,7 @@ function creatorRaceStep(draft) {
   const race = RACES[draft.raceId];
   let details = "";
   if (race.subraces) {
-    details += `<h3>Subrace</h3><div class="choice-grid small">${Object.entries(race.subraces).map(([id, sub]) => choiceCard(`data-subrace="${id}"`, sub.name, bonusText(sub.bonus) || "Choose your increases", draft.subraceId === id)).join("")}</div>`;
+    details += `<h3>Subrace</h3><div class="choice-grid small">${Object.entries(race.subraces).map(([id, sub]) => choiceCard(`data-subrace="${id}"`, sub.name, sub.note || bonusText(sub.bonus) || "Choose your increases", draft.subraceId === id)).join("")}</div>`;
   }
   if (draft.raceId === "dragonborn") {
     details += `<h3>Draconic Ancestry</h3><div class="choice-grid small">${Object.entries(DRACONIC_ANCESTRIES).map(([id, entry]) => choiceCard(`data-draconic="${id}"`, entry.name, `${entry.damage}, ${entry.save.toUpperCase()} save`, draft.draconic === id)).join("")}</div>`;
@@ -867,10 +867,9 @@ function renderSheet() {
           ${spellAbility() || racialSpells().length ? `<button type="button" data-sheet="spellbook" class="${magicChoicesPending() ? "glow" : ""}">Spellbook${magicChoicesPending() ? ` (${magicChoicesPending()})` : ""}</button>` : ""}
           <button type="button" data-sheet="edit">Edit Character</button>
           <button type="button" data-sheet="new">New Character</button>
-          <button type="button" data-sheet="close" aria-label="Close">&times;</button>
+          <button type="button" class="x-close" data-sheet="close" title="Close (Esc)" aria-label="Close">&times;</button>
         </div>
       </header>
-      ${player.pendingAsi > 0 ? `<div class="asi-box"><b>Ability Score Improvement!</b> Choose ${player.pendingAsi} point${player.pendingAsi > 1 ? "s" : ""}: ${ABILITIES.map(({ key, name }) => `<button type="button" data-asi="${key}" ${player.stats[key] >= 20 ? "disabled" : ""}>${name} +1</button>`).join("")}</div>` : ""}
       <div class="sheet-vitals">
         ${[["HP", `${player.hp}/${player.maxHp}`], ["AC", player.ac], ["Speed", `${player.speed} ft`], ["Initiative", modSign(abilityMod("dex"))], ["Proficiency", `+${player.proficiencyBonus}`], ["Passive Perception", passivePerception()], ["Hit Dice", `${player.hitDiceLeft}/${player.level} d${cls.hitDie}`], ["Size", race.size], ["Gold", player.gold], ["XP", `${player.xp}/${player.level < xpThresholds.length - 1 ? nextLevelXp(player.level) : "Max"}`]].map(([label, value]) => `<div><small>${label}</small><b>${value}</b></div>`).join("")}
       </div>
@@ -936,16 +935,6 @@ function handleSheetClick(event) {
   } else if (data.save) {
     const result = rollD20(data.save, undefined, `${data.save.toUpperCase()} save`, { save: true, bonus: saveModifier(data.save) - abilityMod(data.save) });
     logEvent("Roll", `${data.save.toUpperCase()} save: ${result.total}.`);
-  } else if (data.asi) {
-    if (player.pendingAsi > 0) {
-      player.pendingAsi -= 1;
-      player.asiGains = player.asiGains || {};
-      player.asiGains[data.asi] = (player.asiGains[data.asi] || 0) + 1;
-      player.stats[data.asi] += 1;
-      player.maxHp = maxHitPointsFor(player.record, player.level, player.stats);
-      updateHud();
-      renderSheet();
-    }
   }
 }
 

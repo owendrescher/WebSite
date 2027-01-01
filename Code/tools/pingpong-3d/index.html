@@ -6,35 +6,52 @@
 <title>Pingpong 3D</title>
 <link rel="icon" type="image/svg+xml" href="../../shared/icons/pingpong.svg?v=49ed0d">
 <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261228">
+<link rel="stylesheet" href="styles.css?v=20270103d">
 </head>
 <body>
 <canvas id="game" aria-label="Table tennis table"></canvas>
-<div class="board" aria-live="polite">
-  <span id="you-serve">You</span><b id="you">0</b><b id="them">0</b><span id="them-serve">Them</span>
+<div class="top">
+  <div class="board" aria-live="polite">
+    <span id="you-name">You</span><b id="you">0</b><b id="them">0</b><span id="them-name">Them</span>
+  </div>
+  <p id="incoming" aria-label="Their shot"></p>
 </div>
 <p id="message" role="status"></p>
-<div class="face" title="Your paddle's angle"><svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="46"/><path d="M-46 0H46M0-46V46"/><g id="needle"><circle r="9"/></g></svg><span id="shot"></span></div>
+<div class="face">
+  <p id="shot" aria-label="Your shot"></p>
+  <i>Topspin</i>
+  <svg id="dial" viewBox="-50 -50 100 100" role="img" aria-label="Paddle angle. Drag to set it"><circle r="47"/><path d="M-47 0H47M0-47V47"/><g id="needle"><circle r="9"/></g></svg>
+  <i>Backspin</i>
+</div>
 <div class="set">
   <div id="levels"><button type="button" data-level="0">Easy</button><button type="button" data-level="1">Club</button><button type="button" data-level="2">Pro</button></div>
-  <button id="help-open" type="button">How to play</button>
-  <button id="restart" type="button">New match</button>
+  <button id="practice" type="button">Practice</button>
+  <button id="help-open" type="button">Controls</button>
+  <button id="restart" type="button">Restart</button>
 </div>
 <dialog id="help">
   <h1>Pingpong 3D</h1>
-  <p>Get the paddle behind the ball and it hits. Where the ball goes depends on how the paddle is moving and which way it faces.</p>
+  <p>The paddle follows your mouse or finger. Get it near the ball and it hits.</p>
   <dl>
-    <dt>Move</dt><dd>Mouse, or one finger</dd>
-    <dt>Aim and spin</dt><dd>Swipe left or right as you hit</dd>
-    <dt>Hit harder</dt><dd>Swipe up the screen. Too hard goes long</dd>
-    <dt>Turn the paddle</dt><dd>Scroll, two fingers, or A and D. W and S tilt it</dd>
-    <dt>Face it straight again</dt><dd>Double-click, or X</dd>
+    <dt class="top-tint">Swipe up</dt><dd>Hit harder, with topspin</dd>
+    <dt class="back-tint">Swipe down</dt><dd>Soft slice with backspin</dd>
+    <dt class="side-tint">Swipe sideways</dt><dd>Aim that way, with a curve</dd>
   </dl>
-  <p>First to 11, two clear. Serve changes every two points.</p>
+  <p>Swipe as the white ring closes on the ball.</p>
+  <details>
+    <summary>Angle the paddle yourself</summary>
+    <p>Hold the mouse button and drag, slide two fingers on a touchpad, or drag the dial on a phone. The paddle lines itself up while you do. W, A, S and D work too. The angle lasts for one shot.</p>
+  </details>
+  <div class="options">
+    <label>Swing strength <input id="strength" type="range" min=".5" max="2" step=".05"></label>
+    <label><input id="flip" type="checkbox"> Flip scroll direction</label>
+    <label><input id="sound" type="checkbox"> Sound</label>
+  </div>
   <form method="dialog"><button>Play</button></form>
 </dialog>
 <script src="../../shared/vendor/three.min.js"></script>
-<script src="app.js?v=20261228"></script>
+<script src="physics.js?v=20270103d"></script>
+<script src="app.js?v=20270103d"></script>
 <script src="../../shared/ot-corner.js?v=9" defer></script>
 </body>
 </html>

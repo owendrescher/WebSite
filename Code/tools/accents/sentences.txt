@@ -1,0 +1,513 @@
+# @accent id     then one sentence a line:  instruction numbers (as ordered in accents.txt) | sentence // meaning, if it isn't in English
+# {word=how it is said} marks a changed word. {word} marks a word that carries the feature but keeps its spelling.
+@rp
+1,2,3,4|{Father=Fahthuh} {parked=pahked} the {car=cah} on the {grass=grahss} and {asked=ahsked} for a {lot} of {hot} water, so we {won't=wuh-oont} {go=guh-oo} home yet.
+1|My {sister=sistuh} left her {purse=puhse} in the {car=cah} {park=pahk} for an {hour=ow-uh}.
+1|The {car is=cah ris} outside, and {her uncle=huh runcle} is waiting.
+2|We {can't=cahn't} {dance=dahnce} on the {path=pahth} until {after=ahftuh} the last {class=clahss}.
+3|{Tom} {got} a {lot} of {hot} {coffee} from the {shop}.
+4|{Joe=Juh-oo} {won't=wuh-oont} {go=guh-oo} {home=huh-oom} until the {snow=snuh-oo} stops.
+@cockney
+1,2,3,4|{I think=I fink} my {brother=bruvver} left {half=arf} a {bottle=bo'oo} of {milk=miwk} at {home='ome}.
+1|{Three=Free} {thousand=fousand} people came {with=wiv} my {mother=muvver} on {Thursday=Fursday}.
+2|{Betty=Be'y} {bought a=bough' a} {bit of=bi' of} {better=be'er} {butter=bu'er}.
+3|{Harry='Arry} {has='as} {hurt='urt} {his='is} {hand='and} {behind=be'ind} the {house='ouse}.
+4|{Bill=Biw} will {sell=sew} the {small=smaw} {bottle=bo'oo} of {milk=miwk} at the {football=footbaw}.
+@mle
+1,2,3,4|{They=Dey} were with {them=dem} {three=free} guys at my {house}, parking the {car}.
+1|{No} {way}, {don't} {go} {home} by {train} {today}.
+2|{That=Dat} {thing=ting} is {the=da} best {thing=ting} {they=dey} ever did.
+3|{He} {has} {had} {his} {head} down in the {house} for {half} an hour.
+4|The {cars} {can't} park by the {corner} {café}.
+@westcountry
+1,2,3|The {farmer's} {first} {car} is {parked} {over} by the {barn} in {Somerset=Zummerzet}, and that's a good {idea=ideal}.
+1|My {father} {never} {heard} the {horses} {turn} {over} by the {far} {river}.
+2|{Sunday=Zunday} {seven=zeven} {farmers=varmers} {found=vound} a {silver=zilver} {sixpence=zixpence}.
+3|{Anna=Annal} had an {idea=ideal} about the {area=areal} near {Asda=Asdal}.
+@brummie
+1,2,3,4|{I'd=Oid} {like=loik} to {stay=stoy} for a {cup=coop} of tea at the {singing=sing-ging} club on {Friday=Froiday} {night=noight}.
+1|{I=Oi} {like=loik} {driving=droiving} at {night=noight} when it's {quite=quoite} {quiet=quoiet}.
+2|They {say=sigh} the {train=trine} is {late=lite} again {today=to-die}.
+3|The {singer=sing-ger} is {bringing=bring-ging} a {long=long-g} {ring=ring-g}.
+4|My {mother=moother} {loves=looves} a {cup=coop} of tea with {butter=bootter} on {bun=boon}.
+@scouse
+1,2,3,4|{Her=Hair} {brother} {bought=bots} a {book=bookh} and a {bag of chicken=bag o' chickhen} at {work=wairkh}, and it was {very=veddy} good, {that=thats}.
+1|{Jack=Jackh} put the {cake=caykh} {back=bach} by the {black=blach} {clock=clokh}.
+2|{What=Whats} did you {get=gets} for {that=thats} {coat=coats}?
+3|The {nurse=nairse} {wears} a {fur=fair} {shirt=shairt} at {work=wairkh}.
+4|I'm {very=veddy} {sorry=soddy}, {Harry=Haddy}, there's a {red} {lorry=loddy}.
+@yorkshire
+2,3,4|I'm {going=gorin'} {down the=down t'} {road=rord} for a {bath} and some {cake=kehk}.
+2|We had a {laugh} on the {grass} {after} the last {dance}.
+3|{No=Nor}, {don't=dornt} {go=gor} {home=orm} in the {snow=snor} {today=todeh}.
+4|He's {in the=in t'} garden, then he's {off to the=off t'} {pub} {on the=on t'} bus.
+@geordie
+1,2,3,4|My {mother=moothah} {makes=meeuhks} a lovely {paper=pay'pah} {boat=boo-uht} for the {water=wattah}.
+1|The {baker=bay'kah} dropped a {bottle=bot'le} of {pepper=pep'pah} on the {paper=pay'pah}.
+2|{Dave=Dee-uhv} {came=kee-uhm} {home=hoo-uhm} {late=lee-uht} with a red {face=fee-uhs}.
+3|The {water=wattah} is {over=ovah} there, next to my {brother=broothah} and {sister=sistah}.
+4|{Come=Coom} on, {love=loov}, have a {cup=coop} of tea with your {mother=moothah}.
+@southwales
+1,2,3|The {money=mun-ney} is {very} {good=good}, so {don't=dohnt} {go=goh} {away=aweh} on {Sunday=Sun-ney}.
+1|It's {lovely=luv-vely} having {money=mun-ney} for a {better=bet-ter} {supper=sup-per}.
+2|{No=Noh}, {wait=weht}, the {train=trehn} {goes=gohz} to the {coast=cohst} {today=todeh}.
+3|{Rhys} is {very} {sorry} about the {red} {lorry}.
+@scottish
+1,2,3,4,5|{Which=Hwich} {girl=girrl} {heard=herrd} the {bird=birrd} by the {loch} in the {good=guid} {early=errly} {morning=morrning}?
+1|The {nurse=nurrse} {heard=herrd} the {third=thirrd} {word=wurrd} {perfectly=perrfectly}.
+2|{Look} at the {moon}, it's {full} and it's {good} {food} for a {fool}.
+3|They walked from the {loch} in {Lochaber} to {Auchtermuchty}.
+4|I {need} a {seat}, but my {knees} {agreed} to {breathe} a while.
+5|{What=Hwat} {white=hwite} {whale=hwale}, and {where=hwere}, and {when=hwen}?
+@glasgow
+1,2,3,4|I {don't=dinnae} {think=fink} there's a {lot of=lo' ae} {good=gid} {water=wa'er} in the {bottom=bo'om} of {that=tha'} {boat=boa'}.
+1|{Scott=Sco'} {got a=go' a} {bottle=bo'le} of {water=wa'er} {at the=a' the} {party=par'y}.
+2|I {think=fink} {three=free} {things=fings} went missing on {Thursday=Fursday}.
+3|{Look}, the {moon} is {good} and {full} above the {school}.
+4|I {do not=dinnae} {know=ken}, and I {cannot=cannae} say what I {would not=widnae} do.
+@doric
+1,2|{Fit} like the day? {Far} are ye gaun wi' that {steen}? // How are you today? Where are you going with that stone?
+1|{Fa} is that, {fit} is he deein, and {far} is he fae? // Who is that, what is he doing, and where is he from?
+2|There's only {een} big {steen} left, and I'm gaun {hame} my {leen}. // There's only one big stone left, and I'm going home alone.
+@belfast
+1,2,3,4|{How=High} are {you=yü} {now=nigh}, and what are you {doing=dü-in} {down=dine} {here=hirr} in {town=tine}?
+1|{Your} {father's} {car} is {parked} {here} by the {corner}.
+2|{You=Yü} {two=tü} should {move=müve} the {food=füd} to the {school=skül} {soon=sün}.
+3|He {found=find} a {brown=brine} {cow=kigh} {outside=ite-side} the {house=hise}.
+4|I'm away to the shops {now}. It's raining {again}. She's a {doctor}.
+@dublin
+1,2,3,4|I {think=tink} {the=de} {weather's=wedder's} {better=besher} on {the=de} {other=udder} side of {the=de} {city=cishy} {after all}.
+1|The {girl} {heard} the {first} {bird} on the {corner} by the {car}.
+2|{This=Dis} is {the=de} {third=turd} {thing=ting} {they=dey} {thought=taut} of.
+3|{Betty=Beshy} put a {bit of=bish of} {butter=busher} in the {water=washer}.
+4|{Bill} will {tell} them {all} the {milk} is {still} {cold}.
+@cork
+1,2,3|Come {HERE} to me, did you {get=git} {the=de} bread and {TEN=TIN} {pens=pins}?
+1|I'm {GOING} home now, {boy}, and I'll {SEE} you after.
+2|{When=Whin} did {Ben=Bin} {send=sind} the {pen=pin} to {them=dim}?
+3|{That=Dat} is {the=de} {thing=ting} {they=dey} {think=tink} about.
+@genam
+1,2,3,4|My {mother} {can't} {stop=stahp} {getting=gedding} {hot=haht} {water=wadder} all over the {city=siddy}.
+1|Her {first} {car} is {parked} near the {corner} {store}.
+2|{Betty=Beddy} {bought a=boughd a} {little=liddle} {bottle=boddle} of {better=bedder} {butter=budder}.
+3|We {laughed} on the {path} {after} the last {dance} {class}.
+4|{Tom=Tahm} {got a=gahd a} {lot of=lahd of} {hot=haht} {coffee} at the {shop=shahp}.
+@nyc
+1,2,4|I {bought=bwawt} {this=dis} {coffee=cawfee} and {talked=tawked} to my {daughter=dawtuh} on {the=da} {corner=cawnuh}.
+1|{Park=Pahk} the {car=cah} {over=ovuh} {there=deh-uh}, near the {water=wawtuh}.
+2|{All=Awl} the {dogs=dawgs} {walked=wawked} past the {office=awffice} with the {coffee=cawfee}.
+4|{These=Dese} guys and {those=dose} guys, {they=dey} know {the=da} place.
+@boston
+1,2,3,4|I {parked=pahked} the {car=cah} in the {yard=yaad} {after=aftuh} I {caught=cot} that {idea of=idear of} yours.
+1|{Your=Yaw} {brother=brothuh} is {never=nevuh} {here=hee-uh} on the {first=fuhst} {morning=mawning}.
+2|{Mark's=Maak's} {car=caa} is {parked=paaked} {far=faa} from {Harvard=Haavad} {Yard=Yaad}.
+3|{Don} {caught} the {dog} on the {cot} when {Dawn} {got} the {coffee}.
+4|I {saw a=sawr a} {pizza and=pizzer and} had no {idea it=idear it} was yours.
+@philly
+1,2,3,4|I'm {going=geh-oing} {home=heh-ohm} to get a bottle of {water=wooder} for my {mad=mee-ad} {brother}.
+1|The {nurse} {heard} {her} {father} {park} the {car}.
+2|The {water=wooder} in the {water=wooder} ice is {colder} than the {water=wooder} in the river.
+3|{Oh=Eh-oh} {no=neh-oh}, {don't=deh-ohnt} {go=geh-oh} {home=heh-ohm} {alone=aleh-ohn}.
+4|{Dad} was {sad}, then {mad=mee-ad}, then {glad=glee-ad}, and never {bad=bee-ad}.
+@south
+1,2,3,4|{I'd=Ahd} {like=lahk} to {buy=bah} a {pen=pin} and {ride=rahd} {my=mah} {red=ray-id} bike {to} the {boat}.
+1|{I=Ah} {tried=trahd} to {drive=drahv} {five=fahv} {miles=mahls} on a {fine=fahn} {night}.
+2|{Ben=Bin} will {send=sind} {ten=tin} {pens=pins} to {them=thim}.
+3|{Bill=Bee-ul} {fed=fay-id} the {dog} in the {bed=bay-id} by the {hill=hee-ul}.
+4|{You} {two} {know} the {boat} {goes} {home} {soon}.
+@appalachia
+1,2,3,4|There was a {bright=braht} {light=laht} {right=raht} by the {fire=far} in the {hollow=holler} when we went {hunting=a-huntin'}.
+1|{I=Ah} {like=lahk} a {nice=nahss} {white=waht} {light=laht} at {night=naht}.
+2|The {tires=tars} caught {fire=far} {over} {there} by the {barn}.
+3|He was {running=a-runnin'} and {jumping=a-jumpin'} and {singing=a-singin'} all day.
+4|That {fellow=feller} by the {window=winder} has {yellow=yeller} {potatoes=taters}.
+@chicago
+1,2,3|{That=Theh-it} {cat=keh-it} {sat=seh-it} on {top=taap} of the {bus=baws} and got {hot=haat}.
+1|{Dad=Deh-id} {had=heh-id} a {bad=beh-id} {snack=sneh-ick} in the {back=beh-ick} of the {van=veh-in}.
+2|{Bob=Baab} {got=gaat} a {lot=laat} of {socks=saax} at the {shop=shaap}.
+3|The {bus=baws} was {stuck=stawck} in {mud=mawd} for {lunch=lawnch}.
+@minnesota
+1,2,3|{Oh=Oh}, I {don't=dohnt} {know=noh}, the {boat=boht} is {late=leht} with your {bag=bayg}.
+1|{Oh=Ohh} {no=noh}, the {boat=boht} {goes=gohz} {slow=sloh} in the {snow=snoh}.
+2|They {say=seh} it {may=meh} {rain=rehn} at the {lake=lehk} {today=todeh}.
+3|He put the {flag=flayg} and the {tag=tayg} in the {bag=bayg}.
+@california
+1,2,3|{Dude}, {no}, I {caught=cot} the {best=bast} {boat} and {went=want} to the beach.
+1|{Don} {caught=cot} the {dog} {walking=wahking} near the {cot} at {dawn=don}.
+2|{Dude}, {you} {two} {know} the {boat} {goes} {so} {slow}.
+3|My {best=bast} {friend=frand} {left=laft} his {dress=drass} on the {bed=bad}.
+@canada
+1,2,3|He was {out=uh-oot} and {about=abuh-oot} {writing=ruh-eeting} about the {ice=uh-ees} when he {caught=cot} a cold.
+1|There's a {mouse=muh-oos} {out=uh-oot} {south=suh-ooth} of the {house=huh-oos}, but the {cow} is {loud}.
+2|The {white=whuh-eet} {light=luh-eet} was {quite=quh-eet} {nice=nuh-ees}, so we {ride} at {nine}.
+3|{Dawn=Don} {caught=cot} {Don} by the {cot} and they {talked=tocked}.
+@newfoundland
+1,2|What are you at with all {them=dem} {things=tings} and {eggs=heggs} in {the=da} {house='ouse}?
+1|{That=Dat} {thing=ting} {there=dere} is {the=da} {third=turd} one {this=dis} {month=mont'}.
+2|{Harry='Arry} {ate=hate} {eight=height} {eggs=heggs} at {home='ome} with {Ed=Head}.
+@australia
+1,2,3,4|{No} way, {mate=mite}, the {food=füd} is {better=bedduh} a {day=die} {away=a-why} by {car=cah}.
+1|My {sister's=sistuh's} {car=cah} is {parked=pahked} {over=ovuh} by the {water=wawduh}.
+2|They {say=sigh} the {train=trine} to the {lake=like} is {late=lite} {today=to-die}.
+3|{You=Yü} {two=tü} should {move=müve} the {food=füd} to the {pool=pül} {soon=sün}.
+4|{Get a=Gedda} {little=liddle} {bit of=bidda} {better=bedduh} {butter=budduh}.
+@nz
+1,2,3,4|{Ten=Tin} {fish=fush} and {chips=chups} in the {back=beck} of the {red=rid} {van=ven}, with a {beer=bear}.
+1|{This=Thus} {big=bug} {fish=fush} {is=uz} {six=sux} {inches=unches} thick.
+2|My {best=bist} {friend=frind} {left=lift} the {red=rid} {pen=pin} on the {bed=bid}.
+3|{Dad=Ded} {had=hed} a {black=bleck} {cat=ket} in the {back=beck} of the {van=ven}.
+4|Come {here=hair} and have a {beer=bear}, {dear=dare}, it's {near=nair} the {chair}.
+@southafrica
+1,2,3|He {sits=suts} in the {dark=dork} {car=caw} {park=pork} with a {big=bug} {kit} of {chips=chups}.
+1|{This=Thus} {kid} {sits=suts} with a {big=bug} {kiss} for {his} {sister=suster}.
+2|The {car=caw} in the {dark=dork} {park=pork} is {far=for} from the {farm=form}.
+3|{Peter} {put} {ten} {pots} of {tea} on the {cart}.
+@india
+1,2,3,4|We {will=vill} {visit} {Delhi} on {Wednesday=Vednesday} {with=vit} {the=da} whole {team}.
+1|My {doctor} {told} me {today} to {take} {two} {tablets}.
+2|I {think=tink} {that=dat} {the=da} {three=tree} of {them=dem} {thought=tot} so.
+3|{We=Ve} {went=vent} to a {very=wery} {warm=varm} {village=willage} by the river.
+4|{Peter=Beeter} {can=gan} {pay} for the {two} {cups} of {tea} and {cake}.
+@singapore
+1,2,3,4|{Three=Tree} of {them=dem} {went} {there=dere} {to·ge·ther=to·ge·der} {al·rea·dy}, {so=soh} {how lah}?
+1|The {com·for·ta·ble} {ve·ge·ta·rian} {res·tau·rant} is {in·te·res·ting}.
+2|{They=Dey} {both=bohf} went {with=wif} {the=de} {three=tree} {things=tings}.
+3|{No=Noh}, {wait=weht}, {don't=dohn} {go=goh} by {train=trehn} {today=todeh}.
+4|Can, {lah}. So fast, {ah}? He got say, {meh}? Like that, {lor}.
+@jamaica
+2,3|{Take=Tyehk} the {cat=kyat} to the {gate=gyeht} and {go=gwuo} {home=huom} to {bake=byehk} a {cake=kyehk}.
+2|{Dave=Dyehv} came {home=huom} {late=lyeht} with a {boat=buot} and a red {face=fyehs}.
+3|The {cat=kyat} {can't=kyaan} get past the {car=kyaar} in the {garden=gyaaden}.
+@viennese
+1,2,3|{Ich weiß=I wääß} nicht, ob das {kleine=gleine} {Haus=Hoos} noch {frei=frää} ist. // I don't know whether the small house is still free.
+1|{Meine=Määne} {Zeit=Zäät} ist {leider=läädar} {vorbei=vorbää}. // My time is unfortunately up.
+2|Die {Frau=Froo} geht {auch=ooch} aus dem {Haus=Hoos} zum {Baum=Boom}. // The woman also goes out of the house to the tree.
+3|Der {kleine=gleine} {Knabe=Gnabe} {kriegt=griegt} ein {Kleid=Gleid}. // The little boy gets a dress.
+@tyrol
+1,2|{Kommst=Kchommscht} du morgen mit dem {Kind=Kchind} auf die Alm? // Are you coming to the mountain pasture with the child tomorrow?
+1|Der {Koch=Kchoch} {kauft=kchauft} {Kaffee=Kchaffee} und {Kuchen=Kchuchen}. // The cook buys coffee and cake.
+2|Du {bist=bischt} {fast=fascht} der {Beste=Beschte} {Gast=Gascht}. // You're nearly the best guest.
+@bavarian
+1,3|{Ich=I} sag dir die {richtige} {Straße}, {ich=i} fahr {grad} {rüber}. // I'll tell you the right street, I'm just driving over.
+1|Der {rote} {Roller} {rollt} über die {Brücke}. // The red scooter rolls over the bridge.
+3|{Ich=I} weiß, was {ich=i} will, und {ich=i} komm gleich. // I know what I want, and I'm coming right away.
+@berlin
+1,2,3|{Ich=Ick} {glaube=jloobe}, das ist {ganz=janz} {gut=jut}, und du {auch=ooch}. // I believe that's quite good, and so are you.
+1|Eine {gut=jut} {gebratene=jebratene} {Gans=Jans} ist eine {gute=jute} {Gabe=Jabe} {Gottes=Jottes}. // A well-roasted goose is a good gift from God.
+2|{Ich=Ick} weiß, dass {ich=ick} {mich=mir} irre. // I know that I'm mistaken.
+3|Ich {kaufe=koofe} {auch=ooch} einen {Baum=Boom} und {laufe=loofe} heim. // I'm also buying a tree and walking home.
+@swissgerman
+1,2,3|{Ich} möchte {nicht} {noch} {acht} {Wochen} auf die {Mutter=Mut-ter} in der {Strasse} warten. // I don't want to wait another eight weeks for mother in the street.
+1|{Ich} spreche {nicht} gern über {welche} {Milch} oder welches {Licht}. // I don't like talking about which milk or which light.
+2|Der {grosse} {Strassenplan} {heisst} {ausserdem} anders. // The big street map has another name too.
+3|Meine {Mutter=Mut-ter} {kann=kan-n} {immer=im-mer} {Wasser=Was-ser} holen. // My mother can always fetch water.
+@saxon
+1,2|{Können=Gönnen} wir am {Montag} {zusammen} {Karten=Garden} spielen, oder ein {Brot} {kaufen=gaufen}? // Can we play cards together on Monday, or buy a loaf?
+1|{Peter=Beder} {packt=baggd} die {Karten=Garden} in die {Tasche=Dasche}. // Peter packs the cards in the bag.
+2|Der {große} {rote} {Mond} steht {so} {hoch} {oben}. // The big red moon stands so high up.
+@quebec
+1,2,3,4|{Tu=Tsu} {dis=dzis} que la {petite=ptsit} {fête=fa-ête} est {finie} depuis {midi=midzi}, et {moi=moé} aussi? // You're saying the little party has been over since noon, and me too?
+1|{Lundi=Lundzi}, {tu=tsu} {dis=dzis} que {Martine=Martsine} est {partie=partsie}. // On Monday you say that Martine has left.
+2|La {petite} {fille} {vite} sur la {route} au {sud}. // The little girl, quick on the road to the south.
+3|Ma {mère=ma-ère} et mon {père=pa-ère} sont à la {fête=fa-ête} de {Pâques=Pa-ôques}. // My mother and father are at the Easter party.
+4|{Toi=Toé} et {moi=moé}, on {boit=boé} quelque chose ce {soir=swaèr}. // You and I are having a drink tonight.
+@marseille
+1,2,3|{Demain=Demaing} {matin=mating}, une {petite} {brise} souffle sur la {côte} {rose}. // Tomorrow morning, a little breeze blows on the pink coast.
+1|{Une} {petite} {fille} {mange} {une} {belle} {pomme} {rouge}. // A little girl eats a fine red apple.
+2|Le {copain=copaing} de {Martin=Marting} prend du {pain=paing} et du {vin=ving}. // Martin's friend has some bread and wine.
+3|Une {autre} {chose} {rose} est à {gauche}. // Another pink thing is on the left.
+@belgianfrench
+1,2,3,4|Il y a {huit=wit} {maîtres=maîîtres} et {septante} élèves dans le train {brun}. // There are eight teachers and seventy pupils in the brown train.
+1|{Un} {brin} d'herbe {brun} et {un} parfum {commun}. // A brown blade of grass and a common scent.
+2|Le {maître=maîître} va {mettre} sa {tête=têête} sur la {patte} et la {pâte=pââte}. // The teacher will put his head on the paw and the dough.
+3|À {huit=wit} heures, les {huit=wit} amis mangent des {huîtres=wîtres}. // At eight o'clock the eight friends eat oysters.
+4|Elle a {septante-deux} ans et lui {nonante-trois}. // She is seventy-two and he is ninety-three.
+@rioplatense
+1,2,3,4|{Yo ya llegué=Sho sha shegué}, vos {esperame=ehperáme} en la {calle=cashe}, {¿sabés?} // I'm here already, wait for me in the street, all right?
+1|{Ella=Esha} {se llama=se shama} {Yolanda=Sholanda} y {lleva=sheva} las {llaves=shaves}. // Her name is Yolanda and she has the keys.
+2|{Estos=Ehtos} {mosquitos=mohquitos} {están=ehtán} en el {bosque=bohque}. // These mosquitoes are in the woods.
+3|Vos {tenés}, vos {querés}, vos {podés}, así que {vení}. // You have, you want, you can, so come.
+4|¿Qué {haCÉS}, cómo {anDÁS}, todo {BIEN}? // What are you up to, how's it going, all good?
+@andalusian
+1,2,3|{Los=Loh} {niños=niño} {están=ehtán} {cansados=cansao} de {hacer=asé} {las=lah} {cosas=cosa}. // The children are tired of doing things.
+1|{Los=Loh} {amigos=amigo} de {mis=mih} {primos=primo} {están=ehtán} en {las=lah} {fiestas=fiehta}. // My cousins' friends are at the parties.
+2|He {comprado=comprao} un {helado=helao}, pero {todo=to} se ha {quedado=quedao} {pegado=pegao}. // I bought an ice cream, but it all got stuck.
+3|{Cinco=Sinco} {cervezas=servesa} y una {taza=tasa} en la {plaza=plasa}. // Five beers and a cup in the square.
+@mexicocity
+1,2,3|{Entonces=Entons's}, {estos} {atletas=a·tle·tas} {pues=ps} sí llegaron antes, {muchas=much's} {gracias=graci's}. // So these athletes did arrive earlier, many thanks.
+1|{Estos} {mismos} {señores} {están} {listos} {después} de las {seis}. // These same gentlemen are ready after six.
+2|{Gracias=Graci's}, {pues=ps} son {las cosas=las cos's} de {antes=ants}. // Thanks, well, they're the old things.
+3|El {atleta=a·tle·ta} de {Tlaxcala} come en {Tlalpan}. // The athlete from Tlaxcala eats in Tlalpan.
+@cuba
+1,2,3|¿{Por qué=Pokké} tú no me {esperas=eperah} en el {parque=pakke} con {Carmen=Cammeng}? // Why don't you wait for me in the park with Carmen?
+1|{Los=Loh} {dos=doh} {buses=buseh} salen a {las=lah} {seis=seih}. // The two buses leave at six.
+2|{Alberto=Abbetto} come {carne=canne} en el {parque=pakke} {porque=pokke} quiere. // Alberto eats meat in the park because he wants to.
+3|{Ramón=Ramong} come {pan=pang} con {jamón=jamong} en el {avión=aviong}. // Ramón eats bread with ham on the plane.
+@chile
+1,2,3|¿Cómo {estás=ehtái}? ¿{Sabes=Sabí} dónde {están=ehtán} {las=lah} {mujeres=mujiereh}? // How are you? Do you know where the women are?
+1|{Los=Loh} {otros=otroh} {están=ehtán} {más=máh} {lejos=lejoh}. // The others are further away.
+2|La {gente=giente} {general=gieneral} elige a la {mujer=mujier}. // People in general choose the woman.
+3|¿Qué {querís}, {podís} venir, {tenís} tiempo? // What do you want, can you come, do you have time?
+@madrid
+1,2,3|{Gracias=Grathias}, {José} quiere {cinco=thinco} {cervezas=therbethas} y un {zumo=thumo}. // Thanks, José wants five beers and a juice.
+1|{Cinco=Thinco} {cervezas=therbethas} y un {zumo=thumo} de {cereza=thereza}, {gracias=grathias}. // Five beers and a cherry juice, please.
+2|El {jueves} {Jorge} come {jamón} con {gente} {joven}. // On Thursday Jorge eats ham with young people.
+3|{Seis} {señores} {salen} de {casa} {solos}. // Six men leave home alone.
+@lisbon
+1,2,3|{Os=Ush} {pequenos=p'kenush} {restaurantes=rshtaurantsh} {estão=shtão} {fechados=f'chadush} {às=àsh} {segundas=s'gundash}. // The small restaurants are closed on Mondays.
+1|O {telefone=tl'fon} do {professor=pr'fssor} é {diferente=dif'rent}. // The teacher's phone is different.
+2|{Os=Ush} {dois=doish} {estão=shtão} {mais=maish} {tristes=trishtsh}. // The two of them are sadder.
+3|O {carro} do {Ricardo} {corre} na {rua}. // Ricardo's car runs down the street.
+@carioca
+2,3|O {tio=chio} do {Rio=Hio} {disse=jisse} que a {noite=noichi} é {quente=quenchi}. // The uncle from Rio said the night is warm.
+2|{Bom dia=Bom jia}, {tia=chia}, a {gente=genchi} {pede=peji} {leite=leichi}. // Good morning, auntie, we'd like some milk.
+3|O {carro=caho} do {Roberto=Hobehto} {corre=cohe} no {Rio=Hio} de {verão}. // Roberto's car races in summery Rio.
+@caipira
+1,2,3|A {mulher=muié} abriu a {porta} com {calma=carma} no {interior}. // The woman opened the door calmly in the countryside.
+1|A {porta} {verde} do {interior} ficou {aberta}. // The green country door was left open.
+2|O {filho=fio} da {velha=véia} {trabalha=trabaia} com {palha=paia}. // The old woman's son works with straw.
+3|{Calma=Carma}, o {almoço=armoço} {volta=vorta} no {sol=sor}. // Calm down, lunch will be back in the sun.
+@florence
+1,2,3|Una {Coca-Cola=Hoha-Hola} con la {cannuccia=hannuccia} corta, e {poi} la {casa=hasa} è {finita=finitha}. // A Coke with the short straw, and then the house is finished.
+1|La mia {amica=amiha} {cucina=huscina} {poco=poho} a {casa=hasa}. // My friend cooks little at home.
+2|Il {marito=maritho} ha {dato=datho} il {vestito=vestitho} al {nipote=nifothe}. // The husband gave the suit to his nephew.
+3|{Con} {Carlo} {in casa}, {che} {calma}! // With Carlo at home, how calm!
+@naples
+1,2,3|{Stasera=Shtasera} {scendo} a {prendere=prènderə} una {pizza=pizzə} {cu ll'amici=cu ll'amicə} a {Napoli=Napulə}. // Tonight I'm going down for a pizza with friends in Naples.
+1|{Napoli=Napulə} è {bella=bellə} e il {mare=marə} è {sempre=sempə} {vicino=vicinə}. // Naples is beautiful and the sea is always near.
+2|La {scuola=shcola} {scura=shcura} è {sporca=shporca}, che {schifo=shchifo}! // The dark school is dirty, how disgusting!
+3|È {cchiù} {bella} {'a ccasa} o {'o mmare}? // What's nicer, home or the sea?
+@rome
+1,2,3|{Il gatto=Er gatto} {della=daa} {guerra=guera} {deve=deve} {andare a dormire=annà a dormì}. // The war cat has to go to sleep.
+1|{Il cane=Er cane} {del=der} {soldato=sordato} {salta=sarta} {al=ar} {volo=volo}. // The soldier's dog jumps in flight.
+2|La {guerra=guera} per la {terra=tera} e il {ferro=fero}. // The war for land and iron.
+3|Devo {andare=annà} a {mangiare=magnà} e poi a {dormire=dormì}. // I have to go and eat and then sleep.
+@flemish
+1,2|{Goedemorgen}, hoe {gaat} het met de {grote} {groene} {wagen}? // Good morning, how is the big green car?
+1|Ik {ga} {graag} met {goede} {gasten} {weg}. // I like going out with good guests.
+2|{Wij} {willen} {weten} {wat} er in het {water} {was}. // We want to know what was in the water.
+@skane
+1,2|Jag {har=haur} aldrig sett en {röd} {båt=baut} på {Råå=Rauå} hamn. // I've never seen a red boat in Råå harbour.
+1|Den {röda} {räven} {springer} {runt} i {regnet}. // The red fox runs around in the rain.
+2|Det är {bra=brau} att {ha=hau} en {stor=steor} {båt=baut}. // It's good to have a big boat.
+@beijing
+1,2|{咱们=zám} 去{哪儿=nǎr}{玩儿=wánr}，{不知道=bùrdào}。 // Where shall we go and play? I don't know.
+1|这{花儿=huār}{一点儿=yìdiǎnr}也不贵，在{哪儿=nǎr}买的？ // These flowers aren't expensive at all, where did you buy them?
+2|我{不知道=bùrdào}{他们=tām}{什么时候=shémshíhou}来。 // I don't know when they're coming.
+@taiwan
+1,2,3|{是不是=sì bú sì}{十四=sí sì}個{老師=lǎosī}在{哪裡=nǎlǐ}等{朋友=péngyǒu}？ // Is it fourteen teachers waiting for friends, and where?
+1|{這=zè}是{老師=lǎosī}的{車=cē}，不{是=sì}我的。 // This is the teacher's car, not mine.
+2|你在{哪裡=nǎlǐ}？我們去{玩=wán}{一下=yíxià}。 // Where are you? Let's go and play for a bit.
+3|我的{朋友=péngyǒu}很{喜歡=xǐhuān}這個{東西=dōngxī}。 // My friend likes this thing a lot.
+@kansai
+1,2,3|なんで{やねん}。{目=mē}が{あかへん}、{ほんまに}{雨}{や}。 // Why? My eyes won't open, and it really is rain.
+1|{雨}の{橋}で{箸}を{買う}。 // Buying chopsticks on the bridge in the rain. Listen for each word starting high or low.
+2|{目=mē}と{手=tē}と{歯=hā}が{痛い}。 // My eyes, hands and teeth hurt.
+3|そう{や}、知ら{へん}し、行か{へん}{で}。 // That's right, I don't know, and I'm not going.
+@busan
+1,2|{밥} 뭇나? {어데=eudé} 가노? {말}이 없노. // Have you eaten? Where are you going? You're quiet.
+1|{말}이 {말}을 한다. // The horse speaks. The two words differ only by their tune.
+2|{어른=eureun}이 {음식=eomsik}을 {더=deu} 먹는다. // The grown-up eats more food.
+@egypt
+1,2|{القهوة=el-'ahwa} {جميلة=gamīla} {قوي='awi} النهارده. // The coffee is very nice today.
+1|{الجو=eg-gaww} {جميل=gamīl} في {الجنينة=eg-genēna}. // The weather is lovely in the garden.
+2|{قال='āl} إن {قلبه='albu} في {القاهرة=el-'āhira}. // He said his heart is in Cairo.
+@levant
+1,2,3|{القهوة=l-'ahwe} {بالمدرسة=bil-madrase} على {الجبل=zh-zhabal}. // The coffee is at the school on the mountain.
+1|{قال='āl} {قديش='addēsh} {القلم=l-'alam}؟ // Did he say how much the pen is?
+2|{المدرسة=l-madrase} {كبيرة=kbīre} {وحلوة=w helwe}. // The school is big and pretty.
+3|{الجار=zh-zhār} {جاب=zhāb} {جبنة=zhibne} من {الجبل=zh-zhabal}. // The neighbour brought cheese from the mountain.
+@kenya
+1,2|The {teacher=teechah} asked the {girls=galz} to {work=wak} {together=togethah} in the {garden=gahden}.
+1|My {father's=fahthah's} {car=cah} is {parked=pahked} {over=ovah} {there=theh}.
+2|The {first=fast} {bird=bad} {heard=had} the {bad} {nurse=nas}.
+@ghana
+1,2|{The=De} {three=tree} {brothers=brodas} {come=com} to {the=de} market {with=wif} one {cup=cop}.
+1|{Come=Com} and have {some=som} {lunch=lonch} before the {sun=son} is {up=op}.
+2|I {think=tink} {both=bof} of {them=dem} like {this=dis} {thing=ting}.
+@malaysia
+1,2,3|{Just=Jus} {ask=as} {them=dem}, {the=de} {three=tree} shops {must=mus} be open, {lah}.
+1|I {must=mus} {find=fine} the {last=las} {test=tes} and {send=sen} it {first=firs}.
+2|{They=Dey} {think=tink} {this=dis} is {the=de} {third=turd} one.
+3|Come, eat {lah}. Don't worry {lah}. Can {lah}.
+@philippines
+1,2,3|My {brother} is {ha·ving=ha·bing} {cof·fee=cop·pee} with his {friends=prens} from the {of·fice=op·pis}.
+1|{Her} {car} is {very} {far} from the {river}.
+2|The {com·for·ta·ble} {ve·ge·ta·ble} {res·tau·rant} is {in·te·res·ting}.
+3|{Five=Pibe} {families=pamilies} {visit=bisit} the {very=bery} {fine=pine} {village=billage}.
+@pakistan
+1,2|{The=Da} {weather=wedder} {over} {there=dere} was {warm} on {Thursday=Tursday}.
+1|My {father's} {car} is {parked} {near} the {river}.
+2|I {think=tink} {the=da} {three=tree} of {them=dem} {thought=tot} about {this=dis}.
+@srilanka
+1,2|{We} {went} over to {the=da} {village=willage} to {visit=wisit} {this=dis} uncle.
+1|The {vine=wine} in the {valley=walley} is {very=wery} {wet}.
+2|{They=Dey} {think=tink} {that=dat} {this=dis} is {the=da} {third=turd} one.
+@hongkong
+1,2,3,4|{I think=I fink} {the=de} {last=las'} {train=twain} {leaves} at {e·le·ven} {to·night}, {right=light}?
+1|{They=Dey} {think=fink} {three=free} of {them=dem} like {this=dis} {thing=fing}.
+2|{Stop=Sto'} and {put=pu'} the {cup=cu'} {back=ba'} on the {desk=des'}.
+3|The {night=light} {light} is on the {right=light}, {near=lear} the {glass=grass}.
+4|{Ev·ry·bo·dy} is {com·for·ta·ble} in the {com·pu·ter} room.
+@trinidad
+1,2|We {going} down by the {shore=shaw} to {lime} with some {FRIENDS}.
+1|I {going} {HOME}. She at the {MARket}. We reach {alREAdy}.
+2|The {car=cah} is {parked=pahked} {far=fah} from my {sister's=sistah's} {yard=yahd}.
+@barbados
+1,2|The {water=wa'er} by the {harbour} is {hot=ho'} at {that=tha'} {hour}.
+1|My {father} {parked} the {car} {far} from the {harbour}.
+2|{Get=Ge'} {that=tha'} {cat=ca'} {out=ou'} of the {boat=boa'}, {right=righ'}?
+@norfolk
+1,2|{That=Tha'} was a {beautiful=bootiful} {new=noo} suit he had on {Tuesday=Toosday}, and {it's=that's} blue.
+1|The {new=noo} {music=moosic} on {Tuesday=Toosday} was {beautiful=bootiful}, a {few=foo} said.
+2|{It=That} rained all day, and {it=that} looks like {it=that} will again.
+@northwales
+1,2|{His=Hiss} {cousins=cussins} {always=alwayss} {visit=vissit} on {very} {rainy} {Tuesdays=Tuesdayss}.
+1|The {zoo=soo} {is=iss} {busy=bissy} {because=becoss} {it's} {easy=eessy} to reach.
+2|{Robert} is {very} {sorry} the {red} {lorry} {broke} down.
+@texas
+1,2,3|{Y'all} {might=maht} {ride=rahd} out there {tonight=tonaht} with {ten=tin} {men=min}? We're {fixin' to}.
+1|{I=Ah} {like=lahk} {driving=drahvin'} {my=mah} {wide=wahd} {white=whaht} truck at {night=naht}.
+2|{Ben=Bin} {went=wint} to {get=git} {ten=tin} {pens=pins}.
+3|{Y'all} {fixin' to} eat? I'm {fixin' to} cook.
+@pittsburgh
+1,2,3|{Yinz} went {downtown=dahntahn} to that {house=hahs} by the {steel=stiw} {mill=miw}?
+1|I {found=fahnd} a {brown=brahn} {couch=cahch} {outside=ahtside} the {house=hahs}.
+2|{Paul=Paw} will {call=caw} about the {little=littoo} {steel=stiw} {bottle=bottoo}.
+3|Are {yinz} going, or are {yinz} staying?
+@neworleans
+1,2|{Where=Wheh} are {those=dose} {oysters=ersters} from, {darling=dawlin'}?
+1|{Your=Yaw} {mother's=muddah's} {car=caw} is by the {door=daw} on the {corner=cawnuh}.
+2|{This=Dis} and {that=dat}, and {those=dose} over {there=deh}.
+@hawaii
+1,2|{That=Dat} {brother=braddah} over {there=deah} knows {the=da} {better=bettah} beach.
+1|I {think=tink} {they=dey} like {this=dis} {thing=ting} more {than=dan} {that=dat}.
+2|The {water=watah} is {better=bettah} {over=ovah} by the {harbor=hahbah}.
+@colombia
+1,2|¿{Usted} sabe a qué hora salen {los buses} para {las fiestas}? // Do you know what time the buses leave for the parties?
+1|{Los} {amigos} de {mis} {primos} {están} {listos}. // My cousins' friends are ready.
+2|¿{Usted} {quiere} un tinto, amor? ¿{Usted} ya {comió}? // Do you want a coffee, love? Have you eaten?
+@caracas
+1,2|Vamos {para la=pa' la} playa con {todos=todoh} {los=loh} {muchachos=muchachoh}. // Let's go to the beach with all the boys.
+1|{Los=Loh} {amigos=amigoh} {están=ehtán} {más=máh} {tristes=trihteh}. // The friends are sadder.
+2|Vente {para acá=pa'cá}, no {para allá=pa'llá}, que esto es {para ti=pa' ti}. // Come here, not there, this is for you.
+@puertorico
+1,2,3|El {carro=cajo} {verde=velde} {está=ehtá} {parado} en la {puerta=puelta}. // The green car is standing at the door.
+1|{Carlos=Callos} va a {comer=comel} {arte=alte} en {Puerto=Puelto} Rico. // Carlos is going to take in some art in Puerto Rico.
+2|El {perro=pejo} {corre=coje} por el {barrio=bajio} tras el {carro=cajo}. // The dog runs through the neighbourhood after the car.
+3|{Estás=Ehtah} con {los=loh} {muchachos=muchachoh} {estos=ehtoh}. // You're with these boys.
+@peru
+1,2|La {gente=hente} come {pescado=pehcado} {fresco=frehco} los {sábados}. // People eat fresh fish on Saturdays.
+1|{Estos=Ehtos} {mosquitos=mohquitos} {buscan=buhcan} {pescado=pehcado} en {las casas}. // These mosquitoes look for fish in the houses.
+2|El {jueves=hueves} la {gente=hente} {joven=hoven} {trabaja=trabaha}. // On Thursday young people work.
+@swissfrench
+1,2|Mon {amie=amiie} est {arrivée=arrivéée} avec {septante} francs. // My friend arrived with seventy francs.
+1|{Septante} et vingt font {nonante}. // Seventy and twenty make ninety.
+2|L'{année=annéée} est {finie=finiie} pour mon {amie=amiie}. // The year is over for my friend.
+@nordestino
+1,2|O {menino=mènino} {tímido} {comeu=còmeu} pão de {dia}. // The shy boy ate bread by day.
+1|O {menino=mènino} {recebeu=rècèbeu} um {presente=prèsente} {colorido=còlòrido}. // The boy got a colourful present.
+2|{Bom dia}, {tia}, o {tio} {disse} que {sentia}. // Good morning, auntie, uncle said he was sorry.
+@sicily
+1,2|A nonna {bedda} prepara {subito=subbito} il {caffè}. // The lovely grandmother makes the coffee right away.
+1|Chi {bedda} {jaddina} supra dda {coddina}! // What a lovely hen on that little hill!
+2|{Subito=Subbito} {dopo=doppo} {la cena=la ccena} {la gente=la ggente} parla di {roba=robba}. // Straight after dinner people talk about things.
+@milan
+1,2|La {casa=caza} di {Susanna=Suzana} è {bella=bela} e {spaziosa=spazioza}. // Susanna's house is beautiful and roomy.
+1|{Scusi=Scuzi}, la {chiesa=chieza} è {quasi=quazi} {chiusa=chiuza}. // Excuse me, the church is nearly closed.
+2|La {palla=pala} {rossa=rosa} è nella {stalla=stala} della {nonna=nona}. // The red ball is in grandmother's stable.
+@hamburg
+1,2|{Moin}, der {Zug=Zuch} nach Bremen fährt jeden {Tag=Tach} am {Nachmittag=Nachmittach}. // Hello, the train to Bremen leaves every afternoon.
+1|{Moin}, na, wie geht's? {Moin}, muss ja. // Hi, how are you? Hi, can't complain.
+2|Guten {Tag=Tach}, der {Weg=Wech} zum {Flugzeug=Fluchzeuch} ist {genug=genuch}. // Hello, the way to the plane is long enough.
+@morocco
+1,2|{الكتاب=l-ktab} {قال=gal} لي {كبير=kbir}. // The book, he told me, is big.
+1|{الكتاب=l-ktab} {كبير=kbir} {وكثير=w ktir}. // The book is big, and there's plenty of it.
+2|{قال=gal} لي {القهوة=l-qehwa} {قريبة=qriba}. // He told me the café is nearby.
+@nigeria
+1,4,5|{The boys=Di boyce} {com-for-ta-bly} came to a {con-clu-sion=con-cloo-shun}.
+1|It was a {com-for-ta-ble} and {in-te-rest-ing} {con-ver-sa-tion}.
+4|The {boys=boyce} left their {keys=keess} and {bags=backs} by the {doors=doorss}.
+5|I {usually=ushually} watch {television=televishon} for {pleasure=plesha}.
+@africanfrench
+1,2|La {rue=rrue} {est} derrière le {marché=maghché}. // The street is behind the market.
+1|Le {riz=rriz} {rouge=rrouge} est très {bon}. // The red rice is very good.
+2|{Paris=Paghis} est une {très=tghès} {grande=ghande} ville. // Paris is a very big city.
+@bahamas
+1,2,3,4|The {man=mahn} {tried=trahd} to {park=pahk} the {car=cah} by the {lake=lehk}.
+1|My {father=fathah} left the {car=cah} in the {yard=yahd}.
+2|{I=Ah} {tried=trahd} to {ride=rahd} at {five=fahv}.
+3|That {man=mahn} {can=cahn} {stand=stahnd} in the {bath=bahth}.
+4|They {paid=pehd} to {stay=steh} by the {lake=lehk}.
+@bermuda
+1,2,3|The {weather=vevvuh} was {very=wery} good for my {brother=bruvvuh} at the {harbour=hahbuh}.
+1|{We=Ve} {were=vuh} {very=wery} {well=vell} in the {village=willage}.
+2|I {think=fink} my {mother=muvver} has {three=free} {things=fings}.
+3|The {car=cah} is {parked=pahked} {near=neah} the {harbour=hahbuh}.
+@guyana
+1,2,3|{He='E} left {that=dat} {old=ol'} {hat='at} in {the=de} {house='ouse}.
+1|{They=Dey} {think=tink} {that=dat} {thing=ting} is {the=de} best.
+2|{He='E} went {home='ome} with a {heavy='eavy} {heart='eart}.
+3|Put your {hand=han'} on the {last=las'} {desk=des'}.
+@liberia
+1,2,3,4,5|{The=De} {teacher=teasha} was {happy=happeh} with the {hot=ho'} {food=foo'}.
+1|Put the {hot=ho'} {bread=brea'} on the {boat=boa'}.
+2|{That=Da'} {thing=ting} is for {them=dem}.
+3|The {teacher=teasha} is in the {kitchen=kishen} with the {watches=washes}.
+4|{Your=Yoh} {car=cah} is by the {door=doh}.
+5|The {city=citeh} was {happy=happeh} and {busy=busseh}.
+@sierraleone
+1,2,3|The {man=ma(n)} put his {hand=han'} in the {sand=san'}.
+1|The {last=las'} {desk=des'} is by the {left=lef'} {hand=han'} wall.
+2|The {sun=suh(n)} came {down=dow(n)} on the {moon=moo(n)}.
+3|{Come} {here} and {sit} {down}.
+@falklands
+1,2,3,4|I've {known=know-en} the {farm=fahm} {price=pruh-eece} for {years?=yeahs?}
+1|The {car=cah} is {parked=pahked} by the {farm=fahm}.
+2|What's the {price=pruh-eece} of a {nice=nuh-eece} {light=luh-eet}?
+3|The wind has {blown=blow-en} and the grass has {grown=grow-en}.
+4|We went down to the {harbour? ↗}
+@belize
+1,2,3|The {car=kyah} went {past=pas'} the {garden=gyahden} for {cold=cole} {water=watah}.
+1|The {car=kyah} is in the {garden=gyahden}.
+2|He ran {fast=fas'} to the {last=las'} {desk=des'}.
+3|My {father=fahdah} wants more {water=watah} and {butter=buttah}.
+@nicaragua
+1,2,3,4|{Vos tenés=Voh tenéh} {los=loh} {panes=paneh} del {trabajo=trabaho}, {Juan=Huang}. // You have the loaves from work, Juan.
+1|{Los=Loh} {amigos=amigoh} {están=ehtán} en {las=lah} {casas=casah}. // The friends are in the houses.
+2|El {jefe=hefe} {trabaja=trabaha} en la {caja=caha}. // The boss works at the till.
+3|El {camión=camiong} va {con=cong} {pan=pang}. // The truck carries bread.
+4|¿{Vos} {querés} café o {preferís} agua? // Do you want coffee, or would you rather have water?
+@guatemala
+1,2,3,4|El {carro} {rojo=roho} va {con=cong} {los} {amigos}. // The red car is going with the friends.
+1|El {perro} {corre} por la {carretera}. // The dog runs along the road.
+2|{Los} {amigos} compran {las} {flores}. // The friends buy the flowers.
+3|El {camión=camiong} va {con=cong} {pan=pang}. // The truck carries bread.
+4|El {jefe=hefe} {trabaja=trabaha} en la {caja=caha}. // The boss works at the till.
+@costarica
+1,2,3|{Cuatro} {perros} {van=vang} en el {carro}. // Four dogs are in the car.
+1|La {ropa} {roja} está en el {carro}. // The red clothes are in the car.
+2|{Tres} {trenes} salen a las {cuatro}. // Three trains leave at four.
+3|El {camión=camiong} va {con=cong} {pan=pang}. // The truck carries bread.
+@panama
+1,2,3,4|{Los=Loh} {muchachos=mushashoh} de la {ciudad=ciudá} comen {pan=pang}. // The boys from the city eat bread.
+1|{Las=Lah} {cascadas=cahcadah} {están=ehtán} cerca. // The waterfalls are nearby.
+2|El {muchacho=mushasho} toma {leche=leshe} por la {noche=noshe}. // The boy drinks milk at night.
+3|Es {verdad=verdá}, {usted=usté} conoce la {ciudad=ciudá}. // It's true, you know the city.
+4|El {camión=camiong} va {con=cong} {pan=pang}. // The truck carries bread.
+@dominican
+1,2,3|{Los niños=Lo niño} van {para=pa'} la {puerta=puelta}. // The children are going to the door.
+1|{Los=Lo} {amigos=amigo} compran {las=la} {flores=flore}. // The friends buy the flowers.
+2|{Cierra} la {puerta=puelta} {verde=velde} del {cuarto=cualto}. // Close the green door of the room.
+3|¿{Para dónde vas=Pa'nde va}? {Voy a=Vuá} comer. // Where are you going? I'm going to eat.
+@equatorialguinea
+1,2,3,4|{Cada} {perro=pero} come {cinco=thinko} {peces=pethes} {los} lunes. // Each dog eats five fish on Mondays.
+1|{Cada} {lado} de la casa es de {madera}. // Every side of the house is wooden.
+2|El {perro=pero} {corre=core} por la {tierra=tiera}. // The dog runs over the ground.
+3|{Los} {amigos} compran {las} {flores}. // The friends buy the flowers.
+4|{Cinco=Thinko} {zapatos=thapatos} en la {plaza=platha}. // Five shoes in the square.
+@mauritius
+1,2,3|Le {petit=pechi} {chat=sat} {joue=zoue} dans la {rue=rie}. // The little cat plays in the street.
+1|{Je=Ze} {cherche=serse} {Jean=Zan} {chaque=sake} {jour=zour}. // I look for Jean every day.
+2|{Tu=Ti} as {vu=vi} la {lune=line} dans la {rue=rie} ? // Did you see the moon in the street?
+3|{Dis=Djis} au {petit=pechi} de {partir=parchir}. // Tell the little one to leave.

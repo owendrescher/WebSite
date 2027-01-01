@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <script src="../shared/ot-load.js?v=6"></script>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
     <title>Waymark Vale</title>
     <link rel="icon" type="image/svg+xml" href="../shared/icons/waymark-vale.svg?v=467d76">
     <meta name="theme-color" content="#14100c">
@@ -49,6 +49,8 @@
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="subclasses.css">
     <link rel="stylesheet" href="living.css">
+    <link rel="stylesheet" href="phone.css">
+    <link rel="stylesheet" href="menus.css">
     <script defer src="rules.js"></script>
     <script defer src="app.js"></script>
     <script defer src="isles.js"></script>
@@ -106,10 +108,13 @@
     <script defer src="subclasses-4.js"></script>
     <script defer src="wildshape.js"></script>
     <script defer src="subclassui.js"></script>
+    <script defer src="feats.js"></script>
     <script defer src="closeup.js"></script>
     <script defer src="lasting.js"></script>
     <script defer src="goods.js"></script>
+    <script defer src="manners.js"></script>
     <script defer src="talk.js"></script>
+    <script defer src="feelings.js"></script>
     <script defer src="fate.js"></script>
     <script defer src="needs.js"></script>
     <script defer src="crafting.js"></script>
@@ -121,6 +126,9 @@
     <script defer src="smooth.js"></script>
     <script defer src="pages.js"></script>
     <script defer src="potions.js"></script>
+    <script defer src="phone.js"></script>
+    <script defer src="portrait.js"></script>
+    <script defer src="questline.js"></script>
     <script defer src="testarea.js"></script>
     <script defer src="devconsole.js"></script>
   </head>
@@ -210,7 +218,7 @@
           <p class="eyebrow">Kit</p>
           <h2>Inventory</h2>
         </div>
-        <button id="toggleKitButton" type="button" title="Toggle kit" aria-label="Toggle kit">&times;</button>
+        <button id="toggleKitButton" class="x-close" type="button" title="Close (I)" aria-label="Close">&times;</button>
       </header>
       <div id="kitBody" class="kit-body"></div>
     </aside>
@@ -270,9 +278,9 @@
         <canvas id="npcFace" aria-hidden="true"></canvas>
         <h2 id="npcName">Name</h2>
         <p id="npcRole" class="talk-role">Villager</p>
-        <div id="npcAttitude" class="attitude-meter" aria-label="Attitude"></div>
+        <p id="npcAttitude" class="vibe" aria-live="polite"></p>
         <dl class="talk-about">
-          <div><dt>Mood</dt><dd id="npcMood">Wary</dd></div>
+          <div hidden><dt>Mood</dt><dd id="npcMood">Wary</dd></div>
           <div><dt>Home</dt><dd id="npcHome">Green Cottage</dd></div>
           <div><dt>Work</dt><dd id="npcWork">Village Green</dd></div>
           <div hidden><dt>People</dt><dd><span id="npcAncestry">Human</span> <span id="npcGender">Woman</span></dd></div>
@@ -289,7 +297,7 @@
           <footer><p id="tradeSay" aria-live="polite"></p><button id="tradeBack" type="button">Back to talking</button></footer>
         </div>
       </div>
-      <button id="closeNpc" class="talk-close" type="button" title="Close (Esc)" aria-label="Close">&times;</button>
+      <button id="closeNpc" class="x-close" type="button" title="Close (Esc)" aria-label="Close">&times;</button>
     </section>
 
     <section id="encounterPanel" class="hud talk-panel encounter-panel faceless hidden" aria-label="Scene">
@@ -305,13 +313,16 @@
         </div>
         <div class="talk-replies"><div id="encounterOptions" class="reply-list encounter-options"></div></div>
       </div>
-      <button id="closeEncounter" class="talk-close" type="button" title="Close (Esc)" aria-label="Close">&times;</button>
+      <button id="closeEncounter" class="x-close" type="button" title="Close (Esc)" aria-label="Close">&times;</button>
     </section>
 
     <section id="helpPanel" class="hud help-panel hidden" aria-label="Controls">
       <header>
-        <h2>Controls</h2>
-        <button id="helpClose" type="button" title="Close (?)" aria-label="Close">&times;</button>
+        <div>
+          <p class="eyebrow">Help</p>
+          <h2>Controls</h2>
+        </div>
+        <button id="helpClose" class="x-close" type="button" title="Close (?)" aria-label="Close">&times;</button>
       </header>
       <dl id="helpList"></dl>
     </section>
@@ -320,8 +331,11 @@
     <div id="journalBackdrop" class="overlay-backdrop hidden" aria-hidden="true"></div>
     <section id="journalPanel" class="hud journal-panel hidden" aria-label="Journal">
       <header class="journal-head">
-        <h2>Journal</h2>
-        <button id="journalClose" type="button" title="Close (J)" aria-label="Close">&times;</button>
+        <div>
+          <p class="eyebrow">Stories</p>
+          <h2>Journal</h2>
+        </div>
+        <button id="journalClose" class="x-close" type="button" title="Close (J)" aria-label="Close">&times;</button>
       </header>
       <nav id="journalLands" class="journal-lands" aria-label="Lands"></nav>
       <div id="journalTales" class="journal-tales"></div>
@@ -334,7 +348,7 @@
           <p class="eyebrow">Loot</p>
           <h2 id="lootTitle">Spoils</h2>
         </div>
-        <button id="lootClose" type="button" title="Leave the rest" aria-label="Close">&times;</button>
+        <button id="lootClose" class="x-close" type="button" title="Leave the rest" aria-label="Close">&times;</button>
       </header>
       <p id="lootSubtitle" class="loot-subtitle"></p>
       <div id="lootGrid" class="loot-grid"></div>
@@ -349,6 +363,7 @@
 
     <section id="mapPanel" class="map-panel hidden" aria-label="World map">
       <canvas id="mapCanvas" class="map-canvas"></canvas>
+      <button id="mapClose" class="x-close" type="button" title="Close (M)" aria-label="Close map">&times;</button>
       <header class="map-header">
         <h2>Map of the Known World</h2>
         <div class="map-tools" role="group" aria-label="Map view">
@@ -361,7 +376,6 @@
           <button id="mapCenter" type="button" title="Center on you">You</button>
           <button id="mapZoomOut" type="button" title="Zoom out" aria-label="Zoom out">&minus;</button>
           <button id="mapZoomIn" type="button" title="Zoom in" aria-label="Zoom in">+</button>
-          <button id="mapClose" type="button" title="Close (M)" aria-label="Close map">&times;</button>
         </div>
         <input id="mapSearch" class="map-search" type="search" list="mapPlaces" placeholder="Find a place" aria-label="Find a place" autocomplete="off">
         <datalist id="mapPlaces"></datalist>
@@ -396,7 +410,7 @@
           <p class="eyebrow" id="questPanelInn">Hearth &amp; Harrow</p>
           <h2>Tavernkeep's Work</h2>
         </div>
-        <button id="closeQuest" type="button" title="Close" aria-label="Close">&times;</button>
+        <button id="closeQuest" class="x-close" type="button" title="Close" aria-label="Close">&times;</button>
       </header>
       <p id="questIntro"></p>
       <div id="questList" class="quest-list"></div>
@@ -408,7 +422,7 @@
           <p id="minigameType" class="eyebrow">Challenge</p>
           <h2 id="minigameTitle">Task</h2>
         </div>
-        <button id="closeMinigame" type="button" title="Close" aria-label="Close">&times;</button>
+        <button id="closeMinigame" class="x-close" type="button" title="Close" aria-label="Close">&times;</button>
       </header>
       <p id="minigameText"></p>
       <div id="minigameStage" class="minigame-stage"></div>

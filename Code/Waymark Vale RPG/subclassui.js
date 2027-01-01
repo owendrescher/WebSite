@@ -76,7 +76,7 @@ function renderPath(keepScroll) {
   const seen = keepScroll ? [box.querySelector(".path-list")?.scrollTop, box.querySelector(".path-detail")?.scrollTop, box.querySelector(".path-list")?.scrollLeft] : null;
   const row = ([level, name, text]) => `<li class="${level > player.level ? "locked" : ""}"><b>Level ${level}: ${escapeHtml(name)}.</b> ${escapeHtml(text)}</li>`;
   box.innerHTML = `<div class="sheet" role="dialog" aria-label="Choose your ${SUBCLASS_WORD[draft.classId]}">
-    <header class="sheet-head"><div><p class="eyebrow">Level ${player.level} ${CLASSES[draft.classId].name}</p><h2>Choose your ${SUBCLASS_WORD[draft.classId]}</h2></div><button type="button" data-path="close" aria-label="Close">&times;</button></header>
+    <header class="sheet-head"><div><p class="eyebrow">Level ${player.level} ${CLASSES[draft.classId].name}</p><h2>Choose your ${SUBCLASS_WORD[draft.classId]}</h2></div><button type="button" class="x-close" data-path="close" aria-label="Close">&times;</button></header>
     <div class="path-body">
       <div class="path-list">${Object.entries(SUBCLASSES[draft.classId]).map(([id, entry]) => `<button type="button" data-path-id="${id}" class="${id === draft.subclassId ? "on" : ""}"><strong>${escapeHtml(entry.name)}</strong><span>${escapeHtml(entry.text || entry.blurb || "")}</span></button>`).join("")}</div>
       <div class="path-detail"><p class="lead"><b>${escapeHtml(def.name)}.</b> ${escapeHtml(def.text || def.blurb || "")}</p>
@@ -253,19 +253,24 @@ function setSubclass(id, picks) {
 // A button that stays up until you've chosen.
 function pathNudge() {
   let chip = document.getElementById("pathChip");
-  const owed = !!player.record && !combatState && subclassOwed();
+  const word = !player.record || combatState ? "" : subclassOwed() ? `Choose your ${SUBCLASS_WORD[player.classId]}` : typeof improvementOwed === "function" && improvementOwed() ? (player.pendingAsi > 0 ? "Improve, or choose a feat" : "Choose a feat") : "";
+  const owed = !!word;
   if (!owed) {
     chip?.remove();
     return;
   }
-  if (chip) return;
+  if (chip) {
+    if (chip.textContent !== word) chip.textContent = word;
+    return;
+  }
   chip = document.createElement("button");
   chip.id = "pathChip";
   chip.type = "button";
-  chip.textContent = `Choose your ${SUBCLASS_WORD[player.classId]}`;
+  chip.textContent = word;
   chip.addEventListener("click", () => {
     chip.blur();
-    openPath();
+    if (subclassOwed()) openPath();
+    else openImprove();
   });
   document.body.append(chip);
 }

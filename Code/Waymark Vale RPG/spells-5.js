@@ -878,8 +878,8 @@ defineSpells([
   {
     id: "greater_restoration", name: "Greater Restoration", level: 5, school: "abjuration", classes: ["bard", "cleric", "druid"],
     range: "touch", target: "creature", affects: "ally",
-    text: "Your touch undoes one lasting harm: a charm or petrification, a curse, a lowering of ability scores or hit point maximum, or one level of exhaustion.",
-    short: "End charm, petrification, a curse, or 1 exhaustion.",
+    text: "Your touch undoes one lasting harm: a charm or petrification, a curse, or a lowering of ability scores or hit point maximum.",
+    short: "End charm, petrification, or a curse.",
     fx: { color: "#9fe0c8", glow: "#ffffff", cast: "pray", impact: "heal", particle: "star" },
     run: async (ctx) => {
       const target = ctx.targets[0] || player;

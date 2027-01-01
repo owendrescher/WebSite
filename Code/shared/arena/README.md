@@ -38,7 +38,7 @@ That replay leaves out injuries and starting goalies. The NBA weights were too c
 
 ## Shared look across the four sites
 
-- `shared/header.css` places the league switch, date controls, search, options, lab link, page tabs and other buttons. All four sites (MLB, NFL, NHL, NBA) use its `hd-*` classes, so a button moved there moves everywhere. Load it last.
+- `shared/header.css` places the league switch, date controls, search, options, lab link, page tabs and other buttons. All five sites (MLB, NFL, NHL, NBA, UFC) use its `hd-*` classes, so a button moved there moves everywhere. Load it last.
 - `shared/skin.css` gives the older MLB and NFL pages the flat panel look used by `arena.css`. It holds styling only.
 
 ## No scrolling: `shared/pages.js` and `shared/pages.css`
@@ -55,6 +55,7 @@ On windows wider than 1000px no screen scrolls. `pages.js` measures each box lis
 Loaded last on all four main sites. The labs do not load them.
 
 - `spirit.js` turns a team's real colors into four safe ones: `--t` (fill), `--td` (deep), `--t2` (trim), `--tx` (text on dark). Near-black colors are lifted so they stay visible. NHL and NBA get them through `A.palette` in `core.js`; MLB and NFL elements are tagged `.tm` by the logo inside them. To color a new element, add its selector to `TEAMS`.
+- The line under the header is one plain color, not the day's teams.
 - `spirit.css` sets the type: condensed bold for team codes and numbers, condensed italic capitals for headings, bold Segoe UI for names, regular Segoe UI for details.
 - After changing either file, raise its `?v=` number in the five main HTML files.
 

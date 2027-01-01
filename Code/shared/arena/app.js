@@ -21,7 +21,7 @@
       <main class="main">
         <header class="top hd">
           <h1 class="hd-title">${S.name} Game Center</h1>
-          <nav class="hd-leagues" aria-label="Switch league">${[["mlb", "../mlb/light_mlb.html"], ["nfl", "../nfl/database.html"], ["nhl", "../nhl/index.html"], ["nba", "../nba/index.html"]].map(([id, to]) => (id === S.id ? `<span aria-current="page">${id}</span>` : `<a href="${to}">${id}</a>`)).join("")}</nav>
+          <nav class="hd-leagues" aria-label="Switch league">${[["mlb", "../mlb/light_mlb.html"], ["nfl", "../nfl/database.html"], ["nhl", "../nhl/index.html"], ["nba", "../nba/index.html"], ["ufc", "../ufc/index.html"]].map(([id, to]) => (id === S.id ? `<span aria-current="page">${id}</span>` : `<a href="${to}">${id}</a>`)).join("")}</nav>
           <button class="hd-prev" data-do="step" data-by="-1" aria-label="Back a day">‹</button><input class="hd-field" id="day" type="date" aria-label="Date"><button class="hd-next" data-do="step" data-by="1" aria-label="Forward a day">›</button><button class="hd-today" data-do="today">Today</button>
           <span class="hd-note" id="summary"></span>
           <button class="hd-search" data-do="search" aria-label="Search players" data-tip="Search players  ( / )">${LENS}</button>

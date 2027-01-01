@@ -1009,7 +1009,7 @@ function introSubtitle(fight) {
 }
 
 function rollInitiative(fight) {
-  const heroRoll = rollD20("dex", null, "Initiative", { dis: fight.options.alerted ? "caught off guard" : player.gear?.needs?.rest < 20 ? "tired" : undefined });
+  const heroRoll = rollD20("dex", null, "Initiative", { dis: fight.options.alerted ? "caught off guard" : NEEDS_ON && player.gear?.needs?.rest < 20 ? "tired" : undefined });
   for (const fighter of fight.fighters) {
     if (fighter.hero) fighter.init = heroRoll.total;
     else fighter.init = 1 + Math.floor(Math.random() * 20) + fighter.initBonus;
@@ -1208,6 +1208,7 @@ async function walkPath(mover, steps, onStep) {
       await opportunityAttack(threat, mover);
     }
     if (!fightLive(fight) || !fighterAlive(mover)) return false;
+    if (mover.haltedAt !== undefined && mover.haltedAt === fight.turnSerial) return false;
     await walkStep(mover, step);
     onStep?.(step);
     await zonesOnEnter(mover);

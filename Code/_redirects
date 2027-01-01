@@ -42,7 +42,6 @@
 /plays/*  /tools/curtain-up/:splat  200
 /shop-talk/*  /tools/shop-talk/:splat  200
 /pingpong/*  /tools/pingpong-3d/:splat  200
-/slots/*  /tools/crazy-slots/:splat  200
 /cost-of-capital/*  /tools/cost-of-capital/:splat  200
 /idioms/*  /tools/idiom-collector/:splat  200
 /flags/*  /tools/flag-designer/:splat  200

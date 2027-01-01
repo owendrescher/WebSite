@@ -1,0 +1,224 @@
+/* One look for every menu. Loaded last, so this is where a frame, a title, a close button, an
+   ordinary button, a tab or a reply gets its appearance; the other files only arrange things.
+   There are two materials: leather for things you handle (pack, sheet, crafting, spells), paper
+   for things you read (talk, quests, journal, map). Everything else about them is the same.
+   :is(#menus, ...) matches nothing extra: the id only makes these rules outrank the older ones. */
+
+:root {
+  --menu-leather: linear-gradient(180deg, #2f2319, #1d160f);
+  --menu-paper: linear-gradient(180deg, #efe1be, #dfca99);
+  --menu-round: 8px;
+  --menu-shade: rgba(10, 7, 4, 0.66);
+  --button: linear-gradient(180deg, #54402a, #35281b);
+  --button-hot: linear-gradient(180deg, #6d5233, #453422);
+  --button-gold: linear-gradient(180deg, #f4d78a, #cf9f45);
+  --x: 34px;
+  --x-in: 14px;
+}
+html.phone { --x: 44px; --x-in: 6px; }
+
+/* ------------------------------------------------------ Frames */
+
+:is(#menus, .kit-panel, .loot-panel, .help-panel, .craft-panel, .spellbook, .spell-panel, .sheet, .creator, .potion-shelf, .phone-menu) { background: var(--menu-leather); border-color: var(--brass-dim); }
+:is(#menus, .quest-panel, .minigame-panel, .journal-panel, .map-card, .talk-panel) { background: var(--menu-paper); border-color: var(--brass-dim); }
+html:not(.phone) :is(#menus, .kit-panel, .loot-panel, .help-panel, .craft-panel, .spellbook, .spell-panel, .sheet, .creator, .potion-shelf, .quest-panel, .minigame-panel, .journal-panel, .map-card, .talk-panel) { border-style: solid; border-width: 1px; border-radius: var(--menu-round); box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55); }
+:is(#menus, .overlay-backdrop, .loot-backdrop, .character-overlay, .spellbook-overlay, #phoneShade) { background: var(--menu-shade); }
+:is(.sheet, .creator, .spellbook) { position: relative; }
+
+/* ------------------------------------------------------ Titles */
+
+:is(#menus, .kit-panel > header, .loot-panel > header, .help-panel > header, .craft-panel > header, .journal-head, .quest-panel > header, .minigame-panel > header, .phone-menu > header, .spellbook-head, .sheet-head, .creator-head, .encounter-panel .talk-main > header) h2 { margin: 0; color: var(--brass-bright); font: 700 1.35rem/1.15 var(--serif); text-shadow: none; }
+:is(#menus, .journal-head, .quest-panel > header, .minigame-panel > header, .encounter-panel .talk-main > header) h2 { color: #2a1c08; }
+:is(#menus, .kit-panel, .loot-panel, .help-panel, .craft-panel, .spellbook, .sheet, .creator, .journal-head, .quest-panel, .minigame-panel, .encounter-panel) :is(header .eyebrow, .eyebrow:first-child) { margin: 0 0 2px; color: var(--brass); font: 600 0.72rem/1.2 var(--serif); letter-spacing: 0.1em; text-transform: uppercase; }
+:is(#menus, .journal-head, .quest-panel, .minigame-panel, .encounter-panel) :is(header .eyebrow, .eyebrow:first-child) { color: #8f2f2c; }
+.journal-tale:not(.main) header .eyebrow.eyebrow.eyebrow { color: #2a5f7e; }
+/* Room for the way out, which sits in the corner over everything. */
+html:not(.phone) :is(#menus, .kit-panel > header, .loot-panel > header, .help-panel > header, .craft-panel > header, .journal-head, .quest-panel > header, .minigame-panel > header, .spell-panel > header) { min-height: 36px; padding-right: 40px; }
+html:not(.phone) :is(#menus, .sheet-head, .spellbook-head, .creator-head:has(.x-close)) { padding-right: 56px; }
+html.phone :is(#menus, .kit-panel > header, .loot-panel > header, .help-panel > header, .craft-panel > header, .journal-head, .quest-panel > header, .minigame-panel > header, .phone-menu > header, .spell-panel > header) { min-height: 44px; padding-right: 50px; }
+html.phone :is(#menus, .spellbook-head > div:first-child, .creator-head:has(.x-close)) { padding-right: 50px; }
+:is(#menus, .potion-shelf > header) { align-items: center; min-height: 30px; padding-right: 44px; }
+.map-card h3 { padding-right: 34px; }
+html.phone .map-card :is(h3, h3 + p) { padding-right: 44px; }
+
+/* ------------------------------------------------------ The way out */
+
+/* The same button in the same corner of every menu. It's drawn, not typed, so no font can change it. */
+button.x-close {
+  position: absolute !important;
+  top: var(--x-in) !important;
+  right: var(--x-in) !important;
+  z-index: 4;
+  flex: none !important;
+  width: var(--x) !important;
+  min-width: var(--x) !important;
+  height: var(--x) !important;
+  min-height: var(--x) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden;
+  color: transparent !important;
+  font-size: 0 !important;
+  cursor: pointer;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' stroke='%23f5ead0' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M3 3l10 10M13 3L3 13'/%3E%3C/svg%3E") center / 14px no-repeat, var(--button) !important;
+  border: 1px solid var(--brass-dim) !important;
+  border-radius: 5px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 236, 190, 0.17), 0 2px 3px rgba(0, 0, 0, 0.3) !important;
+  opacity: 1;
+  transform: none !important;
+}
+button.x-close:hover { border-color: var(--brass-bright) !important; filter: brightness(1.25); }
+button.x-close::before, button.x-close::after { display: none !important; }
+html.phone button.x-close { top: calc(var(--x-in) + var(--sat)) !important; right: calc(var(--x-in) + var(--sar)) !important; background-size: 18px, auto !important; }
+/* Panels that come up from the bottom have no notch to clear, and the map has a frame. */
+html.phone :is(.phone-menu, .potion-shelf, .map-card, .detail-actions) button.x-close { top: 6px !important; }
+html:not(.phone) #mapClose { top: 16px !important; right: 18px !important; }
+html.phone #mapClose { top: calc(8px + var(--sat)) !important; right: calc(8px + var(--sar)) !important; }
+
+/* ------------------------------------------------------ Buttons and tabs */
+
+:is(#menus, .detail-actions, .kit-panel > header, .loot-footer, .sheet-actions, .creator-head-actions, .creator-foot, .path-foot, .bench-foot, .map-tools, .map-card-actions, .map-layers, .journal-actions, .quest-card, .service-card, .talk-trade footer) button:not(.x-close),
+:is(#menus, .kit-sides, .pack-tabs, .doll-sets, .pill-row, .spellbook-tabs, .creator-steps, .facing-row, .look-tabs) button {
+  color: var(--ink);
+  background: var(--button);
+  border: 1px solid var(--brass-dim);
+  border-radius: 5px;
+  box-shadow: inset 0 1px 0 rgba(255, 236, 190, 0.14);
+  font-family: var(--serif);
+  font-weight: 600;
+  text-shadow: none;
+  cursor: pointer;
+}
+:is(#menus, .detail-actions, .kit-panel > header, .loot-footer, .sheet-actions, .creator-head-actions, .creator-foot, .path-foot, .bench-foot, .map-tools, .map-card-actions, .map-layers, .journal-actions, .quest-card, .service-card, .talk-trade footer, .kit-sides, .pack-tabs, .doll-sets, .pill-row, .spellbook-tabs, .creator-steps, .facing-row, .look-tabs) button:hover:not(:disabled) { background: var(--button-hot); border-color: var(--brass-bright); }
+/* The one that does it, and the tab you're on. */
+:is(#menus, .detail-actions, .loot-footer, .creator-foot, .path-foot, .bench-foot, .spellbook, .spell-panel, .caravan-panel) button:is(.primary, .loot-take),
+:is(#menus, .kit-sides, .pack-tabs, .doll-sets, .pill-row, .spellbook-tabs, .creator-steps, .facing-row, .look-tabs, .map-tools, .map-layers, .journal-actions, .journal-lands) button:is(.on, [aria-pressed="true"]),
+#deathRoll#deathRoll { color: #241806; background: var(--button-gold); border-color: var(--brass-bright); font-weight: 700; }
+:is(#menus, .detail-actions, .loot-footer, .creator-foot, .path-foot, .bench-foot, .spellbook, .spell-panel, .caravan-panel) button:is(.primary, .loot-take):hover:not(:disabled) { background: linear-gradient(180deg, #ffeab0, #dfb158); }
+:is(#menus, .kit-panel, .loot-panel, .craft-panel, .spellbook, .spell-panel, .sheet, .creator, .potion-shelf, .quest-panel, .minigame-panel, .journal-panel, .map-card, .talk-trade) button:disabled { cursor: default; opacity: 0.45; }
+:is(#menus, .journal-lands) button { border-radius: 5px; font-family: var(--serif); }
+
+/* The same thin scrollbar wherever one is needed. */
+:is(.kit-panel, .loot-panel, .help-panel, .craft-panel, .spellbook, .sheet, .creator, .quest-panel, .minigame-panel, .journal-panel, .talk-panel, .map-card), :is(.kit-panel, .craft-panel, .spellbook, .sheet, .creator, .journal-panel, .talk-panel) * { scrollbar-width: thin; scrollbar-color: var(--brass-dim) transparent; }
+
+/* ------------------------------------------------------ Replies: what kind of thing it is */
+
+:is(#menus, .reply-list) [data-manner] { --soft: rgba(255, 244, 220, 0.78); --ink: #fff6e4; }
+:is(#menus, .reply-list) [data-manner="friendly"] { --tile: linear-gradient(180deg, #557439, #3b5525); --edge: #2c411a; --mark: "\2665\FE0E"; }
+:is(#menus, .reply-list) [data-manner="hostile"] { --tile: linear-gradient(180deg, #93392a, #662316); --edge: #48170e; --mark: "\2694\FE0E"; }
+:is(#menus, .reply-list) [data-manner="sly"] { --tile: linear-gradient(180deg, #674a7d, #47305a); --edge: #321f42; --mark: "\263E\FE0E"; }
+:is(#menus, .reply-list) [data-manner="curious"] { --tile: linear-gradient(180deg, #43677f, #2d4a5e); --edge: #1f3646; --mark: "?"; }
+:is(#menus, .reply-list) [data-manner="money"] { --tile: linear-gradient(180deg, #87622a, #644719); --edge: #49320f; --mark: "\25CF"; }
+:is(#menus, .reply-list) button:not(.page-bar button) { grid-template-columns: 20px minmax(0, 1fr) auto; }
+html.phone :is(#menus, .reply-list) button:not(.page-bar button) { grid-template-columns: minmax(0, 1fr) auto; }
+:is(#menus, .reply-list) button[data-manner]::after { display: block !important; grid-row: 1; grid-column: -2; align-self: center; color: var(--soft); content: var(--mark); font: 0.95rem/1 var(--sans); }
+
+/* ------------------------------------------------------ The quest on your name card */
+
+#questLine { display: none; }
+.character-panel.collapsed #questLine { display: flex; gap: 4px; margin-top: 6px; }
+html.phone .character-panel.collapsed #questLine { grid-column: 1 / -1; min-width: 0; margin-top: 5px; }
+#questLine button { color: var(--ink); cursor: pointer; background: rgba(0, 0, 0, 0.26); border: 1px solid var(--line); border-radius: 5px; }
+#questLine button:hover { border-color: var(--brass); }
+#questLine .quest-line-main { display: flex; flex: 1; gap: 6px; align-items: center; min-width: 0; height: 28px; padding: 0 7px 0 3px; text-align: left; }
+#questLine .quest-pin { flex: none; width: 20px; height: 20px; font-size: 0.6rem; font-style: normal; }
+#questLine span { flex: 1; overflow: hidden; font-size: 0.78rem; text-overflow: ellipsis; white-space: nowrap; }
+#questLine small { flex: none; color: var(--brass-bright); font-size: 0.74rem; font-weight: 600; }
+#questLine svg { flex: none; width: 13px; height: 13px; fill: var(--brass-bright); transition: transform 200ms; }
+#questLine .quest-line-next { flex: none; width: 30px; height: 28px; padding: 0; }
+#questLine .quest-line-next[hidden] { display: none; }
+#questLine .quest-line-next svg { fill: none; stroke: var(--brass-bright); stroke-width: 2; }
+html:not(.phone) #questLine .quest-line-main { height: auto; min-height: 30px; padding-block: 3px; }
+html:not(.phone) #questLine span { display: -webkit-box; line-height: 1.2; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+html:not(.phone) #questLine .quest-line-next { height: auto; }
+html:not(.phone) .potion-shelf .x-close { top: 7px !important; right: 9px !important; }
+html.phone #questLine :is(.quest-line-main, .quest-line-next) { height: 32px; }
+html.phone #questLine .quest-line-next { width: 42px; }
+html.phone.tall .journal-lands { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 6px; }
+html.phone.tall .path-foot { flex-wrap: wrap; }
+html.phone.tall .path-foot p { flex: 1 0 100%; }
+html.phone.tall .path-foot button { flex: 1; min-height: 44px; }
+html.phone :is(#pathOverlay, #featOverlay) { padding: 0; }
+html.phone :is(#pathOverlay, #featOverlay) > * { width: 100%; max-width: none; height: 100%; max-height: none; border: 0; border-radius: 0; }
+
+/* ------------------------------------------------------ How somebody seems */
+
+.vibe { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 2px 0 9px; color: #e6d3a8; font-size: 0.82rem; line-height: 1.25; }
+.vibe span { font-family: var(--serif); font-style: italic; }
+.vibe b { padding: 1px 7px; color: #f6e7c2; font: 600 0.72rem/1.5 var(--sans); background: #43677f; border: 1px solid #1f3646; border-radius: 3px; }
+.vibe.stale b { background: #4b4438; border-color: #2c261c; opacity: 0.8; }
+.vibe small { color: #c9b487; font-size: 0.7rem; }
+
+/* ------------------------------------------------------ Talking on a phone held upright
+   The window is as tall as what's in it and sits at the bottom, under your thumb. */
+
+html.phone.tall :is(#npcPanel, #encounterPanel) { top: auto; height: auto; max-height: 100%; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); border-top: 2px solid var(--brass-dim); box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.45); }
+html.phone.tall #encounterPanel.faceless { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+html.phone.tall #npcPanel:has(#npcServicePanel:not(:empty)) { top: 0; height: 100%; }
+html.phone.tall .talk-who { grid-template: auto auto minmax(0, 1fr) / 84px minmax(0, 1fr); align-content: start; }
+html.phone.tall .talk-who canvas { width: 84px; height: 84px; }
+html.phone.tall .talk-who .talk-role { margin-bottom: 2px; }
+html.phone.tall .talk-who .vibe { align-self: start; margin-bottom: 6px; }
+html.phone.tall .talk-main { min-height: 0; }
+html.phone.tall .talk-main > header { padding: 10px 56px 0 14px; }
+html.phone.tall #npcPanel .talk-log { flex: 0 0 auto; min-height: 76px; max-height: 32dvh; padding: 10px 14px; }
+html.phone.tall .talk-scroll { flex: 0 1 auto; min-height: 60px; max-height: 48dvh; }
+html.phone.tall .talk-scroll .talk-log { flex: 0 0 auto; padding: 8px 14px 10px; overflow: visible; }
+html.phone.tall #encounterText { padding: 6px 14px 12px; }
+html.phone.tall .talk-replies { flex: 0 1 auto; min-height: 0; max-height: none; padding-bottom: var(--sab); }
+html.phone.tall .reply-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; height: auto; padding: 8px; }
+html.phone.tall .reply-list > * { grid-column: span 2; }
+html.phone.tall .reply-list > :is(.more, .leave):not(:only-child) { grid-column: span 1; }
+@media (min-width: 560px) { html.phone.tall .reply-list > button { grid-column: span 1; } }
+
+/* ------------------------------------------------------ Improving, and feats */
+
+.feat-side { display: flex; flex-direction: column; gap: 8px; min-height: 0; padding: 10px; border-right: 1px solid var(--brass-dim); }
+.feat-list { display: flex; flex: 1 1 0; flex-direction: column; gap: 5px; min-height: 0; overflow-y: auto; }
+#featOverlay .path-body { grid-template-columns: 330px minmax(0, 1fr); }
+#featOverlay .sheet { height: min(720px, calc(100vh - 28px)); }
+:is(.feat-list button:not(.page-bar button), .feat-raise) { flex: 0 0 auto; padding: 7px 10px; color: var(--ink); text-align: left; cursor: pointer; background: rgba(0, 0, 0, 0.22); border: 1px solid var(--brass-dim); border-radius: 5px; }
+:is(.feat-list, .feat-side) > button strong { display: block; font-family: var(--serif); font-size: 0.96rem; }
+:is(.feat-list, .feat-side) > button span { display: -webkit-box; overflow: hidden; color: var(--muted); font-size: 0.74rem; line-height: 1.3; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+:is(.feat-list, .feat-side) > button.on { background: #5d4525; border-color: var(--brass-bright); }
+.feat-list button.lacking { opacity: 0.55; }
+.feat-kinds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.feat-kinds button { min-height: 30px; padding: 0 4px; color: var(--ink); font-size: 0.78rem; cursor: pointer; background: rgba(0, 0, 0, 0.22); border: 1px solid var(--brass-dim); border-radius: 4px; }
+.feat-kinds button.on { color: #1d1406; background: linear-gradient(180deg, #f0cf80, #c9983f); border-color: var(--brass-bright); }
+.feat-need { margin: 4px 0; color: var(--muted); font-size: 0.82rem; }
+.feat-need.lacking { color: #ff9d86; }
+.raise-list { display: grid; gap: 6px; max-width: 520px; }
+.raise-list > div { display: grid; grid-template-columns: minmax(0, 1fr) auto 44px 44px; gap: 8px; align-items: center; padding: 4px 4px 4px 12px; border: 1px solid var(--brass-dim); border-radius: 5px; }
+.raise-list > div.on { background: #5d4525; border-color: var(--brass-bright); }
+.raise-list button { min-height: 40px; color: var(--ink); font-size: 1.2rem; cursor: pointer; background: rgba(0, 0, 0, 0.3); border: 1px solid var(--brass-dim); border-radius: 4px; }
+.raise-list button:disabled { cursor: default; opacity: 0.35; }
+.improve-call { display: flex; gap: 10px; align-items: baseline; justify-content: center; width: 100%; min-height: 40px; padding: 6px 14px; color: #1d1406; cursor: pointer; background: linear-gradient(180deg, #f0cf80, #c9983f); border: 0; }
+.improve-call b { font-family: var(--serif); font-size: 1rem; }
+.improve-call span { font-size: 0.8rem; }
+.feat-back { display: none; }
+@media (max-width: 760px) {
+  #featOverlay .path-body { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+  #featOverlay .feat-side { border-right: 0; }
+  #featOverlay .sheet:not(.detail) :is(.path-detail, .path-foot), #featOverlay .sheet.detail .feat-side { display: none; }
+  .feat-back { display: block; }
+  .feat-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; }
+  .feat-kinds button { min-height: 38px; }
+}
+html.phone.wide .feat-kinds button, html.phone.wide .feat-raise { min-height: 34px; padding-block: 2px; }
+html.phone.wide .feat-raise span { display: none; }
+
+/* Held sideways: who it is and what they say on the left, what you could say on the right. */
+html.phone.wide #npcPanel { grid-template: auto minmax(0, 1fr) / minmax(0, 0.72fr) minmax(0, 1fr); }
+html.phone.wide #npcPanel .talk-main { display: contents; }
+html.phone.wide #npcPanel .talk-who { display: grid; grid-area: 1 / 1; grid-template: auto auto minmax(0, 1fr) / 84px minmax(0, 1fr); column-gap: 10px; align-content: start; padding: 0 8px 0 0; }
+html.phone.wide #npcPanel .talk-who canvas { grid-row: 1 / 4; width: 84px; height: 84px; }
+html.phone.wide #npcPanel .talk-who > :not(canvas) { margin-inline: 0; }
+html.phone.wide #npcPanel .talk-who .talk-about { display: none; }
+html.phone.wide #npcPanel .talk-log { grid-area: 2 / 1; padding: 10px 14px; }
+html.phone.wide #npcPanel .talk-replies { grid-area: 1 / 2 / 3 / 3; }
+html.phone.wide #npcPanel .talk-trade { grid-area: 1 / 2 / 3 / 3; }
+html.phone.wide #npcPanel:has(#npcServicePanel:not(:empty)) { grid-template-columns: 210px minmax(0, 1fr); }
+html.phone.wide .talk-log li:first-child, html.phone.wide .talk-scroll > :first-child { margin-top: 0; }
+html.phone.wide .feat-kinds { grid-template-columns: repeat(6, 1fr); }
+
+#sheetOverlay .improve-call { color: #1d1406; background: linear-gradient(180deg, #f0cf80, #c9983f); border-radius: 0; }

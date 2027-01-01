@@ -370,7 +370,7 @@ function wakeAfter({ kind, gold, lost }) {
   const notes = [];
   if (gold) notes.push(`- ${gold} gold gone`);
   if (lost.length) notes.push(`- Missing: ${lost.join(", ")}`);
-  if (kind === "dead") notes.push("- One level of exhaustion. A long rest helps");
+  if (kind === "dead" && NEEDS_ON) notes.push("- One level of exhaustion. A long rest helps");
   advanceWorldTime({ dead: 600, robbed: 240, brawl: 60 }[kind]);
   logEvent("Fate", `${{ dead: "You died, and were brought back", robbed: "You were left for dead", brawl: "You were knocked out" }[kind]}. ${gold ? `${gold} gold gone. ` : ""}${lost.length ? `Lost: ${lost.join(", ")}.` : ""}`);
   showStoryPanel({ eyebrow: worldTimeLabel(), title: { dead: "Brought Back", robbed: "Left for Dead", brawl: "Knocked Out" }[kind], text, notes, options: [{ label: "Get up", leave: true, run: closeSkillSite }] });

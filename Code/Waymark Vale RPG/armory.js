@@ -236,7 +236,7 @@ function slotsFor(item) {
   if (item.type === "weapon") {
     if (item.ammo || (item.style === "ranged")) return ["ranged"];
     const list = ["weapon"];
-    if (item.light && !item.twoHanded) list.push("shield");
+    if ((item.light || (hasFeat("dual") && item.style !== "ranged")) && !item.twoHanded) list.push("shield");
     if (item.thrown) list.push("ranged");
     return item.slot === "ranged" ? ["ranged", ...list.filter((slot) => slot !== "ranged")] : list;
   }
